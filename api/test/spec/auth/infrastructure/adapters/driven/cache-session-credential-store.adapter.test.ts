@@ -1,8 +1,8 @@
 import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
 import { KeyValueStore } from '@core/cache/key-value-store'
+import { CredentialDecryptor } from '@core/crypto/credential-decryptor'
+import { CredentialEncryptor } from '@core/crypto/credential-encryptor'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
-import { CredentialDecryptor } from '@shared/domain/credential-decryptor'
-import { CredentialEncryptor } from '@shared/domain/credential-encryptor'
 import { UserTypeEnum } from '@shared/domain/user-type'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

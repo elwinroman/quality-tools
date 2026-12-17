@@ -1,5 +1,6 @@
 import cryptocodeUtil from '@core/utils/cryptocode.util'
-import { CredentialDecryptor } from '@shared/domain/credential-decryptor'
+
+import { CredentialDecryptor } from './credential-decryptor'
 
 /**
  * Implementación para entornos donde las credenciales se guardan encriptadas.

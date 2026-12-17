@@ -3,9 +3,9 @@ import { ForSessionCredentials } from '@auth/domain/ports/driven/for-session-cre
 import { AccessTokenDecoded, ForTokenManagement } from '@auth/domain/ports/driven/for-token-management.port'
 import { ForTokenRevocation } from '@auth/domain/ports/driven/for-token-revocation.port'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
+import { ForbiddenException } from '@core/exceptions/http/forbidden.exception'
 import { Logger } from '@observability/domain/logger'
 import { LoggerContext, LoggerContextUpdate } from '@observability/domain/logger-context'
-import { ForbiddenException } from '@shared/application/exceptions/forbidden.exception'
 import { describe, expect, it, vi } from 'vitest'
 
 // Guarda invertida: la factory de `vi.mock` solo se ejecuta si algún módulo del grafo

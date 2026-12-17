@@ -9,8 +9,9 @@ import { FavoritoManagerService } from '@favorito/application/favorito-manager.s
 import { GetAllFavoritosUseCase } from '@favorito/application/use-cases/get-all-favorito.use-case'
 import { RegisterFavoritoUseCase } from '@favorito/application/use-cases/register-favorito.use-case'
 import { MSSQLFavoritoRepositoryAdapter } from '@favorito/infrastructure/adapters/driven/mssql-favorito-repository.adapter'
+import { SysobjectIdResolverAdapter } from '@favorito/infrastructure/adapters/driven/sysobject-id-resolver.adapter'
 import { logger } from '@observability/infrastructure/logging/logger-instance'
-import { MssqlSysObjectIdRepositoryAdapter } from '@shared/infrastructure/adapters/driven/mssql-sysobject-id-repository.adapter'
+import { sysobjectIdResolver } from '@sysobject/infrastructure/adapters/driving/proxies/composition-root'
 
 import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'
 
@@ -33,7 +34,7 @@ const compositionRoot = () => {
     JWT_REFRESH_TOKEN_TTL,
   )
   const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
-  const sysobjectRepository = new MssqlSysObjectIdRepositoryAdapter(mssqlQueryRunner, currentStoreContextResolver)
+  const sysobjectRepository = new SysobjectIdResolverAdapter(sysobjectIdResolver)
   // El alcance necesita el server de instancia del usuario (cServer), resuelto desde dbo.Usuario.
   const userRepository = new MssqlUserRepositoryAdapter(mssqlQueryRunner, mssqlQueryRunner)
 

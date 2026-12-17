@@ -2,7 +2,7 @@ import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-c
 import { MSSQLConnection } from '@core/store/mssql-connection'
 import { MSSQLQueryRunner } from '@core/store/mssql-query-runner'
 import { UserTypeEnum } from '@shared/domain/user-type'
-import { MssqlSysObjectIdRepositoryAdapter } from '@shared/infrastructure/adapters/driven/mssql-sysobject-id-repository.adapter'
+import { MssqlSysObjectIdRepositoryAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-sysobject-id-repository.adapter'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const credentials = { host: 'host', database: 'database', user: 'user', password: 'password' }
