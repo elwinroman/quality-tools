@@ -1,9 +1,8 @@
 import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
-import { MSSQLExecutor } from '@core/store/mssql-query-runner'
+import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
 import { ForSysUsertableRepository } from '@sysobject/domain/ports/driven/for-sysusertable-repository.port'
 import { Column, ExtendedProperty, ForeignKey, Index, UsertableSysObject } from '@sysobject/domain/schemas/usertable'
-import sql from 'mssql'
 
 import {
   columnExtendedPropertyRowMapper,
@@ -22,7 +21,7 @@ import {
 
 export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableRepository {
   constructor(
-    private readonly executor: MSSQLExecutor,
+    private readonly queryGateway: ForQuerying,
     private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
@@ -46,17 +45,16 @@ export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableReposi
           AND A.name = @name
       `
 
-    const res = await this.executor.query({
-      credentials: store.credentials,
-      userType: store.type,
+    const res = await this.queryGateway.query({
+      store,
       statement: stmt,
       parameters: [
-        { name: 'schema', type: sql.VarChar(128), value: schema },
-        { name: 'name', type: sql.VarChar(128), value: name },
+        { name: 'schema', type: { kind: 'varchar', length: 128 }, value: schema },
+        { name: 'name', type: { kind: 'varchar', length: 128 }, value: name },
       ],
     })
 
-    const row = decodeRow(res.recordset, UsertableSysObjectRowSchema)
+    const row = decodeRow(res.rows, UsertableSysObjectRowSchema)
 
     if (!row) return null
 
@@ -98,11 +96,10 @@ export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableReposi
         WHERE B.class = 1 -- (1: OBJECT_OR_COLUMN)
           AND A.object_id = @id
       `
-    const res = await this.executor.query({
-      credentials: store.credentials,
-      userType: store.type,
+    const res = await this.queryGateway.query({
+      store,
       statement: stmt,
-      parameters: [{ name: 'id', type: sql.Int, value: id }],
+      parameters: [{ name: 'id', type: { kind: 'integer' }, value: id }],
     })
 
     // el batch devuelve dos recordsets; cada uno se valida antes de mapear
@@ -133,14 +130,13 @@ export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableReposi
         INNER JOIN sys.columns				      D ON D.column_id = B.referenced_column_id AND D.object_id = B.referenced_object_id
         WHERE A.object_id = @id
       `
-    const res = await this.executor.query({
-      credentials: store.credentials,
-      userType: store.type,
+    const res = await this.queryGateway.query({
+      store,
       statement: stmt,
-      parameters: [{ name: 'id', type: sql.Int, value: id }],
+      parameters: [{ name: 'id', type: { kind: 'integer' }, value: id }],
     })
 
-    return decodeRows(res.recordset, ForeignKeyRowSchema).map(foreignKeyRowMapper)
+    return decodeRows(res.rows, ForeignKeyRowSchema).map(foreignKeyRowMapper)
   }
 
   async getIndexesById(id: number): Promise<Index[]> {
@@ -166,16 +162,15 @@ export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableReposi
         WHERE A.object_id = @id
         ORDER BY C.name, B.key_ordinal
       `
-    const res = await this.executor.query({
-      credentials: store.credentials,
-      userType: store.type,
+    const res = await this.queryGateway.query({
+      store,
       statement: stmt,
-      parameters: [{ name: 'id', type: sql.Int, value: id }],
+      parameters: [{ name: 'id', type: { kind: 'integer' }, value: id }],
     })
 
     const indexMap = new Map<string, Index>()
 
-    for (const index of decodeRows(res.recordset, IndexRowSchema).map(indexRowMapper)) {
+    for (const index of decodeRows(res.rows, IndexRowSchema).map(indexRowMapper)) {
       const existing = indexMap.get(index.name)
 
       if (existing) {
@@ -199,13 +194,12 @@ export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableReposi
         FROM sys.extended_properties
         WHERE major_id = @id AND minor_id = 0
       `
-    const res = await this.executor.query({
-      credentials: store.credentials,
-      userType: store.type,
+    const res = await this.queryGateway.query({
+      store,
       statement: stmt,
-      parameters: [{ name: 'id', type: sql.Int, value: id }],
+      parameters: [{ name: 'id', type: { kind: 'integer' }, value: id }],
     })
 
-    return decodeRows(res.recordset, UsertableExtendedPropertyRowSchema).map(usertableExtendedPropertyRowMapper)
+    return decodeRows(res.rows, UsertableExtendedPropertyRowSchema).map(usertableExtendedPropertyRowMapper)
   }
 }

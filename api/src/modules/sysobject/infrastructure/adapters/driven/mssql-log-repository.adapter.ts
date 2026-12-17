@@ -1,31 +1,29 @@
 import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
-import { MSSQLExecutor } from '@core/store/mssql-query-runner'
+import type { ForCommanding } from '@core/store/ports/for-commanding.port'
 import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/driven/for-log-repository.port'
-import sql from 'mssql'
 
 export class MssqlLogRepositoryAdapter implements ForLogRepository {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 
-  constructor(private readonly executor: MSSQLExecutor) {}
+  constructor(private readonly commandGateway: ForCommanding) {}
 
   async createSearchLog(logSearch: SearchLog): Promise<boolean> {
     const stmt = `
         INSERT INTO dbo.LogBusqueda (idUsuario, idTipoAccion, cDatabase, cSchema, cBusqueda, cType, lProduccion, dFechaBusqueda)
         VALUES (@idUser, @actionType, @database, @schema, @search, @type, @isProduction, @createdAt)
       `
-    const res = await this.executor.query({
-      credentials: this.db.credentials,
-      userType: this.db.type,
+    const res = await this.commandGateway.execute({
+      store: this.db,
       statement: stmt,
       parameters: [
-        { name: 'idUser', type: sql.Int, value: logSearch.idUser },
-        { name: 'actionType', type: sql.Int, value: logSearch.actionType },
-        { name: 'database', type: sql.VarChar(64), value: logSearch.database },
-        { name: 'schema', type: sql.VarChar(64), value: logSearch.schema },
-        { name: 'search', type: sql.VarChar(128), value: logSearch.search },
-        { name: 'type', type: sql.Char(2), value: logSearch.type },
-        { name: 'isProduction', type: sql.Bit, value: logSearch.isProduction },
-        { name: 'createdAt', type: sql.DateTime, value: logSearch.createdAt },
+        { name: 'idUser', type: { kind: 'integer' }, value: logSearch.idUser },
+        { name: 'actionType', type: { kind: 'integer' }, value: logSearch.actionType },
+        { name: 'database', type: { kind: 'varchar', length: 64 }, value: logSearch.database },
+        { name: 'schema', type: { kind: 'varchar', length: 64 }, value: logSearch.schema },
+        { name: 'search', type: { kind: 'varchar', length: 128 }, value: logSearch.search },
+        { name: 'type', type: { kind: 'char', length: 2 }, value: logSearch.type },
+        { name: 'isProduction', type: { kind: 'boolean' }, value: logSearch.isProduction },
+        { name: 'createdAt', type: { kind: 'datetime' }, value: logSearch.createdAt },
       ],
     })
 

@@ -1,8 +1,14 @@
 import { ALLOWED_ORIGINS, PORT } from './config/enviroment'
 import { shutdownLogger } from './core/observability/infrastructure/logging/logger-instance'
 import { shutdownTelemetry, startTelemetry } from './core/observability/infrastructure/telemetry/opentelemetry-telemetry'
+import { registerConnectionErrorTranslator } from './core/store/schemas/connection-error-translator'
+import { authConnectionErrorTranslator } from './modules/auth/infrastructure/connection-error.translator'
 
 async function bootstrap(): Promise<void> {
+  // La interpretación de negocio de los errores de conexión se registra antes de
+  // que cualquier conexión pueda usarse: la plataforma queda genérica y auth aporta su regla.
+  registerConnectionErrorTranslator(authConnectionErrorTranslator)
+
   // La autoinstrumentacion OTEL debe iniciar antes de importar Express/HTTP.
   startTelemetry()
 

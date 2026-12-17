@@ -1,5 +1,6 @@
 import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
-import { MSSQLExecutor, MSSQLParameter } from '@core/store/mssql-query-runner'
+import type { ForQuerying } from '@core/store/ports/for-querying.port'
+import type { DatabaseParameter, QueryResult } from '@core/store/schemas/query'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
 import { ForSysObjectRepository } from '@sysobject/domain/ports/driven/for-sysobject-repository.port'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
@@ -29,7 +30,7 @@ import {
 
 export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepository {
   constructor(
-    private readonly executor: MSSQLExecutor,
+    private readonly queryGateway: ForQuerying,
     private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
@@ -75,17 +76,16 @@ export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepository {
           AND A.name = @name
       `
 
-    const res = await this.executor.query({
-      credentials: store.credentials,
-      userType: store.type,
+    const res = await this.queryGateway.query({
+      store,
       statement: stmt,
       parameters: [
-        { name: 'schema', type: sql.VarChar(128), value: schema },
-        { name: 'name', type: sql.VarChar(128), value: name },
+        { name: 'schema', type: { kind: 'varchar', length: 128 }, value: schema },
+        { name: 'name', type: { kind: 'varchar', length: 128 }, value: name },
       ],
     })
 
-    const row = decodeRow(res.recordset, SysObjectRowSchema)
+    const row = decodeRow(res.rows, SysObjectRowSchema)
 
     if (!row) return null
 
@@ -105,23 +105,22 @@ export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepository {
         INNER JOIN sys.database_principals	C ON C.principal_id = A.grantee_principal_id
         WHERE B.object_id = @id
       `
-    const res = await this.executor.query({
-      credentials: store.credentials,
-      userType: store.type,
+    const res = await this.queryGateway.query({
+      store,
       statement: stmt,
-      parameters: [{ name: 'id', type: sql.Int, value: id }],
+      parameters: [{ name: 'id', type: { kind: 'integer' }, value: id }],
     })
 
-    return decodeRows(res.recordset, PermissionRolRowSchema).map(permissionRolRowMapper)
+    return decodeRows(res.rows, PermissionRolRowSchema).map(permissionRolRowMapper)
   }
 
   async findByNameAndType(name: string, types: ValidTypeSysObject[]): Promise<SysObjectSummary[]> {
     const { store } = await this.currentStoreContextResolver.resolve()
 
-    const parameters: MSSQLParameter[] = []
+    const parameters: DatabaseParameter[] = []
     const typeParams = types.map((type, index) => {
       const param = `type${index}`
-      parameters.push({ name: param, type: sql.VarChar(2), value: type })
+      parameters.push({ name: param, type: { kind: 'varchar', length: 2 }, value: type })
       return `@${param}`
     })
 
@@ -141,10 +140,10 @@ export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepository {
         ORDER BY peso,name
       `
 
-    parameters.push({ name: 'name', type: sql.VarChar(128), value: name })
-    const res = await this.executor.query({ credentials: store.credentials, userType: store.type, statement: stmt, parameters })
+    parameters.push({ name: 'name', type: { kind: 'varchar', length: 128 }, value: name })
+    const res = await this.queryGateway.query({ store, statement: stmt, parameters })
 
-    return decodeRows(res.recordset, SysObjectSummaryRowSchema).map(sysObjectSummaryRowMapper)
+    return decodeRows(res.rows, SysObjectSummaryRowSchema).map(sysObjectSummaryRowMapper)
   }
 
   async findDependentsBySchemaAndName(name: string, schema: string): Promise<SysObjectRelationsResult<SysObjectDependent>> {
@@ -168,8 +167,8 @@ export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepository {
           object_name
       `
 
-    const parameters = [{ name: 'fullName', type: sql.VarChar(192), value: fullName }]
-    let res: sql.IResult<unknown>
+    const parameters: DatabaseParameter[] = [{ name: 'fullName', type: { kind: 'varchar', length: 192 }, value: fullName }]
+    let res: QueryResult<unknown>
     let warning: SysObjectRelationsWarning | undefined
     const getFallbackDependents = async () => {
       const fallbackStmt = `
@@ -192,20 +191,19 @@ export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepository {
             object_name
         `
 
-      return this.executor.query<unknown>({
-        credentials: store.credentials,
-        userType: store.type,
+      return this.queryGateway.query<unknown>({
+        store,
         statement: fallbackStmt,
         parameters: [
           ...parameters,
-          { name: 'schema', type: sql.VarChar(128), value: schema },
-          { name: 'name', type: sql.VarChar(128), value: name },
+          { name: 'schema', type: { kind: 'varchar', length: 128 }, value: schema },
+          { name: 'name', type: { kind: 'varchar', length: 128 }, value: name },
         ],
       })
     }
 
     try {
-      res = await this.executor.query({ credentials: store.credentials, userType: store.type, statement: stmt, parameters })
+      res = await this.queryGateway.query({ store, statement: stmt, parameters })
     } catch (err) {
       if (!this.isIncompleteDependencyMetadataError(err)) throw err
 
@@ -213,7 +211,7 @@ export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepository {
       res = await getFallbackDependents()
     }
 
-    const data = decodeRows(res.recordset, SysObjectRelationRowSchema).map(sysObjectRelationRowMapper)
+    const data = decodeRows(res.rows, SysObjectRelationRowSchema).map(sysObjectRelationRowMapper)
 
     return warning ? { data, meta: { warning } } : { data }
   }
@@ -240,8 +238,8 @@ export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepository {
           object_name
       `
 
-    const parameters = [{ name: 'fullName', type: sql.VarChar(192), value: fullName }]
-    let res: sql.IResult<unknown>
+    const parameters: DatabaseParameter[] = [{ name: 'fullName', type: { kind: 'varchar', length: 192 }, value: fullName }]
+    let res: QueryResult<unknown>
     let warning: SysObjectRelationsWarning | undefined
     const getFallbackDependencies = async () => {
       const fallbackStmt = `
@@ -261,16 +259,15 @@ export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepository {
             object_name
         `
 
-      return this.executor.query<unknown>({
-        credentials: store.credentials,
-        userType: store.type,
+      return this.queryGateway.query<unknown>({
+        store,
         statement: fallbackStmt,
         parameters,
       })
     }
 
     try {
-      res = await this.executor.query({ credentials: store.credentials, userType: store.type, statement: stmt, parameters })
+      res = await this.queryGateway.query({ store, statement: stmt, parameters })
     } catch (err) {
       if (!this.isIncompleteDependencyMetadataError(err)) throw err
 
@@ -278,7 +275,7 @@ export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepository {
       res = await getFallbackDependencies()
     }
 
-    const data = decodeRows(res.recordset, SysObjectRelationRowSchema).map(sysObjectRelationRowMapper)
+    const data = decodeRows(res.rows, SysObjectRelationRowSchema).map(sysObjectRelationRowMapper)
 
     return warning ? { data, meta: { warning } } : { data }
   }

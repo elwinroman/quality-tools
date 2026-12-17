@@ -21,7 +21,7 @@ export class CurrentStoreContextResolverAdapter implements ForCurrentStoreContex
       },
       store: {
         credentials: { ...cached.credentials },
-        type: cached.type,
+        origin: cached.origin,
       },
     }
   }

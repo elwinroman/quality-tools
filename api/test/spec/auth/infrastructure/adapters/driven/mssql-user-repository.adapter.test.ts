@@ -1,30 +1,27 @@
 import { User } from '@auth/domain/schemas/user'
 import { MssqlUserRepositoryAdapter } from '@auth/infrastructure/adapters/driven/mssql-user-repository.adapter'
-import type { MSSQLExecutor, MSSQLTransactionContext, MSSQLTransactionRunner } from '@core/store/mssql-query-runner'
-import type { StoreUserSchema } from '@shared/domain/store'
-import type { UserType } from '@shared/domain/user-type'
+import type { CommandTransactionContext, ForCommanding } from '@core/store/ports/for-commanding.port'
+import type { ForQuerying } from '@core/store/ports/for-querying.port'
+import type { StoreCredentials } from '@shared/domain/store'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@core/store/get-static-store-credentials', () => ({
+vi.mock('@core/store', () => ({
+  DatabaseName: { APP: 'APP' },
   getStaticDatabaseCredentials: () => ({
     credentials: { host: 'host', database: 'database', user: 'user', password: 'password' },
-    type: 'internal',
+    origin: 'application',
   }),
 }))
 
 describe('MssqlUserRepositoryAdapter.getOrCreate', () => {
-  const executor = { query: vi.fn(), execute: vi.fn() } as unknown as MSSQLExecutor
-  const transactionQuery = vi.fn()
+  const queryGateway = { query: vi.fn(), queryStoredProcedure: vi.fn() } as unknown as ForQuerying
+  const transactionExecute = vi.fn()
   const rollback = vi.fn()
 
-  const transactionRunner: MSSQLTransactionRunner = {
-    async runInTransaction<T>(
-      _credentials: StoreUserSchema,
-      _userType: UserType,
-      operation: (context: MSSQLTransactionContext) => Promise<T>,
-    ): Promise<T> {
-      return operation({ query: transactionQuery, execute: vi.fn(), rollback } as unknown as MSSQLTransactionContext)
-    },
+  const commandGateway: ForCommanding = {
+    execute: vi.fn(),
+    runInTransaction: async <T>(_store: StoreCredentials, operation: (context: CommandTransactionContext) => Promise<T>): Promise<T> =>
+      operation({ execute: transactionExecute, rollback }),
   }
 
   beforeEach(() => {
@@ -33,8 +30,8 @@ describe('MssqlUserRepositoryAdapter.getOrCreate', () => {
   })
 
   it('debería solicitar rollback y devolver null cuando el MERGE no devuelve una fila', async () => {
-    transactionQuery.mockResolvedValue({ recordset: [] })
-    const adapter = new MssqlUserRepositoryAdapter(executor, transactionRunner)
+    transactionExecute.mockResolvedValue({ rows: [] })
+    const adapter = new MssqlUserRepositoryAdapter(queryGateway, commandGateway)
 
     const user = User.create({
       user: 'usuario',

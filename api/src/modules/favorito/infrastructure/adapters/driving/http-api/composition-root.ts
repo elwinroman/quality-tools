@@ -5,7 +5,7 @@ import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
 import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
 import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
-import { mssqlQueryRunner } from '@core/store/mssql-query-runner-instance'
+import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
 import { FavoritoService } from '@favorito/application/favorito.service'
 import { GetAllFavoritosUseCase } from '@favorito/application/use-cases/get-all-favorito.use-case'
 import { RegisterFavoritoUseCase } from '@favorito/application/use-cases/register-favorito.use-case'
@@ -23,7 +23,7 @@ import { RegisterFavoritoController } from './controllers/register-favorito/regi
  *************************************/
 const compositionRoot = () => {
   // DRIVEN
-  const repository = new MSSQLFavoritoRepositoryAdapter(mssqlQueryRunner, mssqlQueryRunner) // repositorio de favorito
+  const repository = new MSSQLFavoritoRepositoryAdapter(mssqlQueryGateway, mssqlCommandGateway) // repositorio de favorito
   const cacheRepository = new ValkeyCacheRepository()
   const credentialDecryptor = createCredentialDecryptor()
   const credentialEncryptor = createCredentialEncryptor()
@@ -36,7 +36,7 @@ const compositionRoot = () => {
   const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
   const sysobjectRepository = new SysobjectIdResolverAdapter(sysobjectIdResolver)
   // El alcance necesita el server de instancia del usuario (cServer), resuelto desde dbo.Usuario.
-  const userRepository = new MssqlUserRepositoryAdapter(mssqlQueryRunner, mssqlQueryRunner)
+  const userRepository = new MssqlUserRepositoryAdapter(mssqlQueryGateway, mssqlCommandGateway)
 
   // USE CASES
   const registerFavoritoUC = new RegisterFavoritoUseCase(repository, logger)

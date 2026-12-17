@@ -3,7 +3,7 @@ import { DatabaseErrorMappingException } from '@core/exceptions/store/database-e
 import { DatabasePreparedStatementErrorException } from '@core/exceptions/store/database-prepared-statement-error.exception'
 import { DatabaseRequestErrorException } from '@core/exceptions/store/database-request-error.exception'
 import { DatabaseTransactionErrorException } from '@core/exceptions/store/database-transaction-error.exception'
-import { mapMSSQLError } from '@core/store/map-mssql-error'
+import { mapMSSQLError } from '@core/store/mssql/map-mssql-error.mapper'
 import sql from 'mssql'
 import { describe, expect, it } from 'vitest'
 

@@ -1,10 +1,11 @@
 import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
-import { MSSQLExecutor, MSSQLParameter, MSSQLTransactionRunner } from '@core/store/mssql-query-runner'
+import type { ForCommanding } from '@core/store/ports/for-commanding.port'
+import type { ForQuerying } from '@core/store/ports/for-querying.port'
+import type { DatabaseParameter } from '@core/store/schemas/query'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
 import { ForFavoritoRepository } from '@favorito/domain/ports/driven/for-favorito-repository.port'
 import { Favorito, FavoritoFilterRepo, FavoritoRepoInput, FavoritoRepoResponse } from '@favorito/domain/schemas/favorito'
 import { Meta } from '@shared/domain/schemas/meta'
-import sql from 'mssql'
 
 import {
   FavoritoEntityRow,
@@ -21,8 +22,8 @@ export class MSSQLFavoritoRepositoryAdapter implements ForFavoritoRepository {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 
   constructor(
-    private readonly executor: MSSQLExecutor,
-    private readonly transactionRunner: MSSQLTransactionRunner,
+    private readonly queryGateway: ForQuerying,
+    private readonly commandGateway: ForCommanding,
   ) {}
 
   async createOrUpdate(favoritoRepoInput: FavoritoRepoInput): Promise<{ data: FavoritoRepoResponse } | null> {
@@ -99,23 +100,23 @@ export class MSSQLFavoritoRepositoryAdapter implements ForFavoritoRepository {
     // Todo el batch corre en una transacción: en autocommit el lock de rango de
     // UPDLOCK/HOLDLOCK se suelta entre statements, así que el find-or-create del
     // alcance y el upsert de Favorito no quedarían protegidos juntos.
-    return this.transactionRunner.runInTransaction(this.db.credentials, this.db.type, async ({ query }) => {
-      const res = await query<FavoritoRow>({
+    return this.commandGateway.runInTransaction(this.db, async ({ execute }) => {
+      const res = await execute<FavoritoRow>({
         statement: stmt,
         parameters: [
-          { name: 'idUser', type: sql.Int, value: favoritoRepoInput.idUser },
-          { name: 'schema', type: sql.VarChar(64), value: favoritoRepoInput.schema },
-          { name: 'objectName', type: sql.VarChar(128), value: favoritoRepoInput.objectName },
-          { name: 'type', type: sql.Char(2), value: favoritoRepoInput.type },
-          { name: 'date', type: sql.DateTime, value: favoritoRepoInput.date },
-          { name: 'isActive', type: sql.Bit, value: favoritoRepoInput.isActive },
-          { name: 'serverName', type: sql.VarChar(64), value: favoritoRepoInput.scope.serverName },
-          { name: 'databaseName', type: sql.VarChar(64), value: favoritoRepoInput.scope.databaseName },
+          { name: 'idUser', type: { kind: 'integer' }, value: favoritoRepoInput.idUser },
+          { name: 'schema', type: { kind: 'varchar', length: 64 }, value: favoritoRepoInput.schema },
+          { name: 'objectName', type: { kind: 'varchar', length: 128 }, value: favoritoRepoInput.objectName },
+          { name: 'type', type: { kind: 'char', length: 2 }, value: favoritoRepoInput.type },
+          { name: 'date', type: { kind: 'datetime' }, value: favoritoRepoInput.date },
+          { name: 'isActive', type: { kind: 'boolean' }, value: favoritoRepoInput.isActive },
+          { name: 'serverName', type: { kind: 'varchar', length: 64 }, value: favoritoRepoInput.scope.serverName },
+          { name: 'databaseName', type: { kind: 'varchar', length: 64 }, value: favoritoRepoInput.scope.databaseName },
         ],
       })
 
-      // sin fila no hay nada que desactivar: es o-op legítimo
-      const favoritoRow = decodeRow(res.recordset, FavoritoRowSchema)
+      // sin fila no hay nada que desactivar: es no-op legítimo
+      const favoritoRow = decodeRow(res.rows, FavoritoRowSchema)
 
       if (!favoritoRow) return null
 
@@ -137,15 +138,15 @@ export class MSSQLFavoritoRepositoryAdapter implements ForFavoritoRepository {
       return { data: [], meta: { total: 0, limit } }
     }
 
-    const parameters: MSSQLParameter[] = [
-      { name: 'idUser', type: sql.Int, value: filter.idUser },
-      { name: 'limit', type: sql.Int, value: limit },
-      { name: 'serverName', type: sql.VarChar(64), value: filter.context.serverName },
-      { name: 'databaseName', type: sql.VarChar(64), value: filter.context.databaseName },
+    const parameters: DatabaseParameter[] = [
+      { name: 'idUser', type: { kind: 'integer' }, value: filter.idUser },
+      { name: 'limit', type: { kind: 'integer' }, value: limit },
+      { name: 'serverName', type: { kind: 'varchar', length: 64 }, value: filter.context.serverName },
+      { name: 'databaseName', type: { kind: 'varchar', length: 64 }, value: filter.context.databaseName },
     ]
     const typePlaceholders = typeValues.map((value, index) => {
       const name = `type${index}`
-      parameters.push({ name, type: sql.Char(2), value })
+      parameters.push({ name, type: { kind: 'char', length: 2 }, value })
       return `@${name}`
     })
 
@@ -191,13 +192,12 @@ export class MSSQLFavoritoRepositoryAdapter implements ForFavoritoRepository {
         CROSS JOIN TotalRegistrosCTE C
         ORDER BY A.dFecha DESC
       `
-    const res = await this.executor.query<FavoritoListRow>({
-      credentials: this.db.credentials,
-      userType: this.db.type,
+    const res = await this.queryGateway.query<FavoritoListRow>({
+      store: this.db,
       statement: stmt,
       parameters,
     })
-    const rows = decodeRows(res.recordset, FavoritoListRowSchema)
+    const rows = decodeRows(res.rows, FavoritoListRowSchema)
     const data = rows.map(row => favoritoRowMapper(row))
 
     const meta = {
@@ -224,14 +224,13 @@ export class MSSQLFavoritoRepositoryAdapter implements ForFavoritoRepository {
         INNER JOIN dbo.FavoriteScope s ON s.FavoriteScopeId = f.FavoriteScopeId
         WHERE f.idFavorito = @id
       `
-    const res = await this.executor.query<FavoritoEntityRow>({
-      credentials: this.db.credentials,
-      userType: this.db.type,
+    const res = await this.queryGateway.query<FavoritoEntityRow>({
+      store: this.db,
       statement: stmt,
-      parameters: [{ name: 'id', type: sql.Int, value: id }],
+      parameters: [{ name: 'id', type: { kind: 'integer' }, value: id }],
     })
 
-    const row = decodeRow(res.recordset, FavoritoEntityRowSchema)
+    const row = decodeRow(res.rows, FavoritoEntityRowSchema)
 
     if (!row) return null
 

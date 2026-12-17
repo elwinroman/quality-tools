@@ -1,6 +1,7 @@
 import type { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
-import type { MSSQLExecutor, MSSQLQueryCommand } from '@core/store/mssql-query-runner'
-import { UserTypeEnum } from '@shared/domain/user-type'
+import type { ForQuerying } from '@core/store/ports/for-querying.port'
+import type { SqlCommand } from '@core/store/schemas/query'
+import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -40,17 +41,17 @@ function createFixture(
   intervalRows: unknown[] = [INTERVAL_ROW],
   observedAtRows: unknown[] = [OBSERVED_AT_ROW],
 ) {
-  const query = vi.fn(async (_command: MSSQLQueryCommand) => ({ recordsets: [configurationRows, intervalRows, observedAtRows] }))
-  const executor: MSSQLExecutor = {
-    query: query as unknown as MSSQLExecutor['query'],
-    execute: vi.fn() as MSSQLExecutor['execute'],
+  const query = vi.fn(async (_command: SqlCommand) => ({ recordsets: [configurationRows, intervalRows, observedAtRows] }))
+  const queryGateway: ForQuerying = {
+    query: query as unknown as ForQuerying['query'],
+    queryStoredProcedure: vi.fn(),
   }
   const resolve = vi.fn(async () => ({
     authContext: { userId: 1, sessionId: 'session' },
-    store: { credentials, type: UserTypeEnum.External },
+    store: { credentials, origin: CredentialOrigin.User },
   }))
   const currentStoreContextResolver: ForCurrentStoreContextResolving = { resolve }
-  const adapter = new MssqlQueryStoreOptionsRepositoryAdapter(executor, currentStoreContextResolver)
+  const adapter = new MssqlQueryStoreOptionsRepositoryAdapter(queryGateway, currentStoreContextResolver)
   return { adapter, query, resolve }
 }
 
@@ -62,8 +63,7 @@ describe('MssqlQueryStoreOptionsRepositoryAdapter', () => {
 
     expect(resolve).toHaveBeenCalledOnce()
     const command = query.mock.calls[0][0]
-    expect(command.credentials).toBe(credentials)
-    expect(command.userType).toBe(UserTypeEnum.External)
+    expect(command.store).toEqual({ credentials, origin: CredentialOrigin.User })
     expect(command.parameters).toBeUndefined()
   })
 

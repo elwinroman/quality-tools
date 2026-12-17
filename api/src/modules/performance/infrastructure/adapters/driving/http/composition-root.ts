@@ -3,7 +3,7 @@ import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapter
 import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
 import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
 import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
-import { mssqlQueryRunner } from '@core/store/mssql-query-runner-instance'
+import { mssqlQueryGateway } from '@core/store/composition-root'
 
 import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'
 import { GetQueryStoreOptionsUseCase } from '@/modules/performance/application/use-cases/get-query-store-options.use-case'
@@ -26,7 +26,7 @@ const compositionRoot = () => {
     JWT_REFRESH_TOKEN_TTL,
   )
   const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
-  const optionsRepository = new MssqlQueryStoreOptionsRepositoryAdapter(mssqlQueryRunner, currentStoreContextResolver)
+  const optionsRepository = new MssqlQueryStoreOptionsRepositoryAdapter(mssqlQueryGateway, currentStoreContextResolver)
 
   // USE CASES
   const getQueryStoreOptionsUC = new GetQueryStoreOptionsUseCase(optionsRepository)

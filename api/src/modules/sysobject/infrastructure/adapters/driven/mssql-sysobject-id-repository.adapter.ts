@@ -1,14 +1,14 @@
 import type { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
-import type { MSSQLExecutor, MSSQLParameter } from '@core/store/mssql-query-runner'
+import type { ForQuerying } from '@core/store/ports/for-querying.port'
+import type { DatabaseParameter } from '@core/store/schemas/query'
 import { decodeRows } from '@core/utils/decode-recordset.util'
 import type { ForResolvingSysObjectIds, SysObjectIdentifier } from '@sysobject/domain/ports/driving/for-resolving-sysobject-ids.port'
-import sql from 'mssql'
 
 import { sysobjectIdRowMapper, SysObjectIdRowSchema } from './sysobject-id.mapper'
 
 export class MssqlSysObjectIdRepositoryAdapter implements ForResolvingSysObjectIds {
   constructor(
-    private readonly executor: MSSQLExecutor,
+    private readonly queryGateway: ForQuerying,
     private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
@@ -23,9 +23,9 @@ export class MssqlSysObjectIdRepositoryAdapter implements ForResolvingSysObjectI
     // en el entorno, así que se evita depender de las funciones JSON. El ordinal conserva el orden de
     // entrada. El tope de 2100 parámetros de SQL Server no se alcanza: la lista que llega acá es corta
     // (2 parámetros por objeto).
-    const parameters: MSSQLParameter[] = sysObjects.flatMap((row, index) => [
-      { name: `schema${index}`, type: sql.VarChar(255), value: row.schema },
-      { name: `name${index}`, type: sql.VarChar(255), value: row.name },
+    const parameters: DatabaseParameter[] = sysObjects.flatMap((row, index) => [
+      { name: `schema${index}`, type: { kind: 'varchar', length: 255 }, value: row.schema },
+      { name: `name${index}`, type: { kind: 'varchar', length: 255 }, value: row.name },
     ])
     const valueRows = sysObjects.map((_, index) => `(${index}, @schema${index}, @name${index})`).join(', ')
 
@@ -36,13 +36,12 @@ export class MssqlSysObjectIdRepositoryAdapter implements ForResolvingSysObjectI
       `
 
     // `ORDER BY v.ordinal ASC` sobre el índice de entrada conserva una fila por objeto en el orden original
-    const res = await this.executor.query({
-      credentials: store.credentials,
-      userType: store.type,
+    const res = await this.queryGateway.query({
+      store,
       statement: stmt,
       parameters,
     })
 
-    return decodeRows(res.recordset, SysObjectIdRowSchema).map(sysobjectIdRowMapper)
+    return decodeRows(res.rows, SysObjectIdRowSchema).map(sysobjectIdRowMapper)
   }
 }

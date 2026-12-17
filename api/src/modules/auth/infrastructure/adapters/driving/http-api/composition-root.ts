@@ -21,7 +21,7 @@ import { createCredentialDecryptor } from '@core/crypto/create-credential-decryp
 import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
 import { loggerContext } from '@core/observability/infrastructure/context/logger-context.adapter'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
-import { mssqlQueryRunner } from '@core/store/mssql-query-runner-instance'
+import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
 
 import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'
 
@@ -37,8 +37,8 @@ import { SwitchDatabaseController } from './switch-database/switch-database.cont
  *************************************/
 const compositionMock = () => {
   // DRIVEN
-  const storeRepositoty = new MssqlStoreRepositoryAdapter(mssqlQueryRunner) // repositorio
-  const userRepository = new MssqlUserRepositoryAdapter(mssqlQueryRunner, mssqlQueryRunner) // repositorio
+  const storeRepositoty = new MssqlStoreRepositoryAdapter(mssqlQueryGateway) // repositorio
+  const userRepository = new MssqlUserRepositoryAdapter(mssqlQueryGateway, mssqlCommandGateway) // repositorio
   const cacheRepository = new ValkeyCacheRepository()
   const jwtTokenManager = new JwtTokenManagerAdapter()
   const tokenRevocationStore = new CacheTokenRevocationStoreAdapter(cacheRepository)

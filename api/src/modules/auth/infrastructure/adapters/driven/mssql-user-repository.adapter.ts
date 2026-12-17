@@ -1,10 +1,9 @@
 import { ForUserRepository } from '@auth/domain/ports/driven'
 import { PersistedUser, PrimitiveUser } from '@auth/domain/schemas/user'
-import { DatabaseName } from '@core/store'
-import { getStaticDatabaseCredentials } from '@core/store/get-static-store-credentials'
-import { MSSQLExecutor, MSSQLTransactionRunner } from '@core/store/mssql-query-runner'
+import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
+import type { ForCommanding } from '@core/store/ports/for-commanding.port'
+import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { decodeRow } from '@core/utils/decode-recordset.util'
-import sql from 'mssql'
 
 import { userRowMapper, UserRowSchema } from './user.mapper'
 
@@ -12,12 +11,12 @@ export class MssqlUserRepositoryAdapter implements ForUserRepository {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 
   constructor(
-    private readonly executor: MSSQLExecutor,
-    private readonly transactionRunner: MSSQLTransactionRunner,
+    private readonly queryGateway: ForQuerying,
+    private readonly commandGateway: ForCommanding,
   ) {}
 
   async getOrCreate(user: PrimitiveUser, _userDatabase: string): Promise<PersistedUser | null> {
-    return this.transactionRunner.runInTransaction(this.db.credentials, this.db.type, async ({ query, rollback }) => {
+    return this.commandGateway.runInTransaction(this.db, async ({ execute, rollback }) => {
       const stmt = `
         MERGE INTO dbo.Usuario AS target
         USING (
@@ -43,19 +42,19 @@ export class MssqlUserRepositoryAdapter implements ForUserRepository {
             INSERTED.cServer, INSERTED.cAliasServer, INSERTED.dFechaRegistro, INSERTED.lVigente;
       `
 
-      const res = await query({
+      const res = await execute({
         statement: stmt,
         parameters: [
-          { name: 'hashId', type: sql.Char(32), value: user.hashId.getValue },
-          { name: 'user', type: sql.VarChar(64), value: user.user },
-          { name: 'host', type: sql.VarChar(64), value: user.host },
-          { name: 'aliasHost', type: sql.VarChar(64), value: user.aliasHost },
-          { name: 'createdAt', type: sql.DateTime2, value: user.createdAt },
-          { name: 'isActive', type: sql.Bit, value: user.isActive },
+          { name: 'hashId', type: { kind: 'char', length: 32 }, value: user.hashId.getValue },
+          { name: 'user', type: { kind: 'varchar', length: 64 }, value: user.user },
+          { name: 'host', type: { kind: 'varchar', length: 64 }, value: user.host },
+          { name: 'aliasHost', type: { kind: 'varchar', length: 64 }, value: user.aliasHost },
+          { name: 'createdAt', type: { kind: 'datetime2' }, value: user.createdAt },
+          { name: 'isActive', type: { kind: 'boolean' }, value: user.isActive },
         ],
       })
 
-      const row = decodeRow(res.recordset, UserRowSchema)
+      const row = decodeRow(res.rows, UserRowSchema)
 
       if (!row) {
         await rollback()
@@ -82,14 +81,13 @@ export class MssqlUserRepositoryAdapter implements ForUserRepository {
         FROM dbo.Usuario
         WHERE idUsuario = @id
       `
-    const res = await this.executor.query({
-      credentials: this.db.credentials,
-      userType: this.db.type,
+    const res = await this.queryGateway.query({
+      store: this.db,
       statement: stmt,
-      parameters: [{ name: 'id', type: sql.Int, value: id }],
+      parameters: [{ name: 'id', type: { kind: 'integer' }, value: id }],
     })
 
-    const row = decodeRow(res.recordset, UserRowSchema)
+    const row = decodeRow(res.rows, UserRowSchema)
 
     if (!row) return null
 

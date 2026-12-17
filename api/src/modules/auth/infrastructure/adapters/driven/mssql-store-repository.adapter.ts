@@ -1,9 +1,9 @@
 import { ForStoreRepository } from '@auth/domain/ports/driven'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
-import { MSSQLExecutor } from '@core/store/mssql-query-runner'
+import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
-import { StoreUserSchema } from '@shared/domain/store'
-import { UserTypeEnum } from '@shared/domain/user-type'
+import { CredentialOrigin } from '@shared/domain/credential-origin'
+import { StoreCredentials, StoreUserSchema } from '@shared/domain/store'
 
 import { PREPROD_DBNAME } from '@/config/enviroment'
 
@@ -17,9 +17,10 @@ import {
 } from './store.mapper'
 
 export class MssqlStoreRepositoryAdapter implements ForStoreRepository {
-  constructor(private readonly executor: MSSQLExecutor) {}
+  constructor(private readonly queryGateway: ForQuerying) {}
 
   async getDetails(credential: StoreUserSchema): Promise<StoreInfo> {
+    const store: StoreCredentials = { credentials: credential, origin: CredentialOrigin.User }
     const stmt = `
         SELECT
           name,
@@ -29,9 +30,9 @@ export class MssqlStoreRepositoryAdapter implements ForStoreRepository {
         FROM sys.sysdatabases
         WHERE dbid = DB_ID()
       `
-    const res = await this.executor.query({ credentials: credential, userType: UserTypeEnum.External, statement: stmt })
+    const res = await this.queryGateway.query({ store, statement: stmt })
 
-    const row = decodeRow(res.recordset, StoreDetailsRowSchema)
+    const row = decodeRow(res.rows, StoreDetailsRowSchema)
 
     // la consulta siempre devuelve una fila para la base activa
     if (!row) throw new Error('[auth] La consulta de detalles no devolvió filas.')
@@ -40,6 +41,7 @@ export class MssqlStoreRepositoryAdapter implements ForStoreRepository {
   }
 
   async getPermission(credential: StoreUserSchema): Promise<PermissionStore> {
+    const store: StoreCredentials = { credentials: credential, origin: CredentialOrigin.User }
     const stmt = `
         SELECT viewdefinition_permission =
           CAST(
@@ -55,9 +57,9 @@ export class MssqlStoreRepositoryAdapter implements ForStoreRepository {
               END
           AS bit)
       `
-    const res = await this.executor.query({ credentials: credential, userType: UserTypeEnum.External, statement: stmt })
+    const res = await this.queryGateway.query({ store, statement: stmt })
 
-    const row = decodeRow(res.recordset, StorePermissionRowSchema)
+    const row = decodeRow(res.rows, StorePermissionRowSchema)
 
     // la consulta siempre devuelve una fila
     if (!row) throw new Error('[auth] La consulta de permisos no devolvió filas.')
@@ -66,6 +68,7 @@ export class MssqlStoreRepositoryAdapter implements ForStoreRepository {
   }
 
   async getDatabases(credential: StoreUserSchema): Promise<string[] | null> {
+    const store: StoreCredentials = { credentials: credential, origin: CredentialOrigin.User }
     const stmt = `
         SELECT name
         FROM sys.databases
@@ -73,9 +76,9 @@ export class MssqlStoreRepositoryAdapter implements ForStoreRepository {
           AND name NOT IN ('tempdb', 'model', 'msdb')
         ORDER BY name
       `
-    const res = await this.executor.query({ credentials: credential, userType: UserTypeEnum.External, statement: stmt })
+    const res = await this.queryGateway.query({ store, statement: stmt })
 
-    const rows = decodeRows(res.recordset, DatabaseNameRowSchema)
+    const rows = decodeRows(res.rows, DatabaseNameRowSchema)
 
     if (rows.length === 0) return null
 

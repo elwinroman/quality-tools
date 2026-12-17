@@ -1,4 +1,5 @@
 import { getRequestLogContext } from '@core/observability/infrastructure/context/request-log-context.storage'
+import { getDatabaseErrorAnnotation } from '@core/store/schemas/database-error'
 import * as Sentry from '@sentry/node'
 
 import { SENTRY_REPORTING_ENABLED } from '@/config/enviroment'
@@ -13,9 +14,6 @@ export const SENTRY_STATEMENT_TRUNCATION_MARKER = '… [statement truncated]'
 
 /** Clave del contexto de Sentry que describe la operación de base de datos que falló. */
 export const SENTRY_DATABASE_OPERATION_CONTEXT = 'Database operation'
-
-/** Delimitador visible entre los frames de la aplicación y el stack original del driver. */
-export const SENTRY_ORIGINAL_STACK_MARKER = 'Original MSSQL stack:'
 
 /**
  * Recorta el statement al límite configurado y agrega una marca cuando hubo recorte.
@@ -75,19 +73,16 @@ export function sentryScopeError(err: unknown) {
       jti: context.session?.jti,
     })
 
-    // El ejecutor de base de datos guardó el contexto de la operación; el formateo se difiere
-    // hasta este único punto de reporte. El statement viaja como contexto (truncado) porque es
-    // el SQL que falló; las credenciales y los valores de parámetros nunca entran al contexto.
-    const databaseOperation = context.databaseOperationCallsite
+    // El ejecutor anotó el statement (y la operación) sobre el propio error; el
+    // formateo se difiere hasta este único punto de reporte. El statement viaja
+    // como contexto (truncado) porque es el SQL que falló; las credenciales y los
+    // valores de parámetros nunca entran al error ni al contexto.
+    const annotation = getDatabaseErrorAnnotation(err)
 
-    if (databaseOperation && err instanceof Error) {
-      enrichErrorStackWithCallsite(err, databaseOperation.stack)
-    }
-
-    if (databaseOperation) {
+    if (annotation) {
       scope.setContext(SENTRY_DATABASE_OPERATION_CONTEXT, {
-        operation: databaseOperation.operation,
-        statement: truncateStatementForSentry(databaseOperation.statement),
+        operation: annotation.operation,
+        statement: truncateStatementForSentry(annotation.statement),
       })
     }
 
@@ -96,30 +91,6 @@ export function sentryScopeError(err: unknown) {
     // Se reporta la instancia cruda del error, sin objeto proxy intermedio.
     Sentry.captureException(err)
   })
-}
-
-/**
- * Antepone los frames de la aplicación al stack del driver para que Sentry muestre primero
- * el repositorio llamador y luego, tras un delimitador claro, el stack original de MSSQL.
- */
-export function enrichErrorStackWithCallsite(err: Error, callsiteStack?: string): void {
-  const originalStack = err.stack
-  const applicationFrames = callsiteStack ? extractApplicationFrames(callsiteStack) : undefined
-
-  err.stack = [`${err.name}: ${err.message}`, applicationFrames, SENTRY_ORIGINAL_STACK_MARKER, originalStack]
-    .filter((stackPart): stackPart is string => Boolean(stackPart))
-    .join('\n')
-}
-
-/**
- * `Error.captureStackTrace` escribe una línea de encabezado sintética (`Error: `) antes de los
- * frames. Aquí se descarta y se conservan únicamente las líneas de frame reales.
- */
-function extractApplicationFrames(callsiteStack: string): string {
-  return callsiteStack
-    .split('\n')
-    .filter(line => line.trim().startsWith('at '))
-    .join('\n')
 }
 
 function sanitizeRequestBody(body: Record<string, unknown>) {

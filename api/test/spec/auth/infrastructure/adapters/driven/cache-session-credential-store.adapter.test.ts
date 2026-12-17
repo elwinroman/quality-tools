@@ -3,7 +3,7 @@ import { KeyValueStore } from '@core/cache/key-value-store'
 import { CredentialDecryptor } from '@core/crypto/credential-decryptor'
 import { CredentialEncryptor } from '@core/crypto/credential-encryptor'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
-import { UserTypeEnum } from '@shared/domain/user-type'
+import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('CacheSessionCredentialStoreAdapter', () => {
@@ -67,7 +67,7 @@ describe('CacheSessionCredentialStoreAdapter', () => {
     // Ida y vuelta: el descifrador plano devuelve exactamente las credenciales persistidas.
     await expect(store.find(17, 'plain')).resolves.toEqual({
       credentials: { host: 'database.local', database: 'quality', user: 'analyst', password: 'secret' },
-      type: UserTypeEnum.External,
+      origin: CredentialOrigin.User,
     })
   })
 
@@ -77,7 +77,7 @@ describe('CacheSessionCredentialStoreAdapter', () => {
     )
     const store = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialEncryptor, credentialDecryptor, 120)
 
-    await expect(store.find(17, 'session-42')).resolves.toEqual({ credentials, type: UserTypeEnum.External })
+    await expect(store.find(17, 'session-42')).resolves.toEqual({ credentials, origin: CredentialOrigin.User })
 
     expect(cacheRepository.get).toHaveBeenCalledWith('auth:credentials:17:session-42')
     expect(credentialDecryptor.decrypt).toHaveBeenNthCalledWith(1, 'encrypted:analyst')

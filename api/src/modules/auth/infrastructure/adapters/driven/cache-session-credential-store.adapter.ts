@@ -8,8 +8,8 @@ import { KeyValueStore } from '@core/cache/key-value-store'
 import { CredentialDecryptor } from '@core/crypto/credential-decryptor'
 import { CredentialEncryptor } from '@core/crypto/credential-encryptor'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
+import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { StoreUserSchema } from '@shared/domain/store'
-import { UserTypeEnum } from '@shared/domain/user-type'
 
 export class CacheSessionCredentialStoreAdapter implements ForSessionCredentials {
   constructor(
@@ -31,7 +31,7 @@ export class CacheSessionCredentialStoreAdapter implements ForSessionCredentials
     credentials.user = this.credentialDecryptor.decrypt(credentials.user)
     credentials.password = this.credentialDecryptor.decrypt(credentials.password)
 
-    return { credentials, type: UserTypeEnum.External }
+    return { credentials, origin: CredentialOrigin.User }
   }
 
   async prepareSelectedDatabaseUpdate(userId: number, sessionId: string): Promise<PreparedSelectedDatabaseUpdate> {

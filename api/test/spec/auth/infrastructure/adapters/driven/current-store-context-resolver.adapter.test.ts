@@ -1,7 +1,7 @@
 import { ForSessionCredentials } from '@auth/domain/ports/driven/for-session-credentials.port'
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
-import { UserTypeEnum } from '@shared/domain/user-type'
+import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { authContextControl } = vi.hoisted(() => ({
@@ -34,7 +34,7 @@ describe('CurrentStoreContextResolverAdapter', () => {
         user: 'decrypted:encrypted-user',
         password: 'decrypted:encrypted-password',
       },
-      type: UserTypeEnum.External,
+      origin: CredentialOrigin.User,
     })
   })
 
@@ -50,7 +50,7 @@ describe('CurrentStoreContextResolverAdapter', () => {
           user: 'decrypted:encrypted-user',
           password: 'decrypted:encrypted-password',
         },
-        type: UserTypeEnum.External,
+        origin: CredentialOrigin.User,
       },
     })
     expect(sessionCredentialStore.find).toHaveBeenCalledWith(17, 'session-42')

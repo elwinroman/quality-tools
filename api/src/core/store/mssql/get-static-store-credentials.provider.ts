@@ -1,6 +1,6 @@
 import cryptocodeUtil from '@core/utils/cryptocode.util'
-import { StoreUserSchema } from '@shared/domain/store'
-import { UserType, UserTypeEnum } from '@shared/domain/user-type'
+import { CredentialOrigin } from '@shared/domain/credential-origin'
+import { StoreCredentials, StoreUserSchema } from '@shared/domain/store'
 
 import {
   DBNAME,
@@ -8,11 +8,6 @@ import {
   DBSERVER,
   DBUSERNAME,
   NODE_ENV,
-  // FINLOG: en pruebas, descomentar cuando esté listo
-  // FINLOG_DBNAME,
-  // FINLOG_DBPASSWORD,
-  // FINLOG_DBSERVER,
-  // FINLOG_DBUSERNAME,
   PREPROD_DBNAME,
   PREPROD_DBPASSWORD,
   PREPROD_DBSERVER,
@@ -20,7 +15,7 @@ import {
 } from '@/config/enviroment'
 import { MODE } from '@/constants/commons'
 
-import { DatabaseName } from './database.enum'
+import { DatabaseName } from '../schemas/database.enum'
 
 /** Credenciales estáticas (para uso sincrónico) */
 const STATIC_CREDENTIALS: Record<DatabaseName, StoreUserSchema> = {
@@ -36,20 +31,13 @@ const STATIC_CREDENTIALS: Record<DatabaseName, StoreUserSchema> = {
     user: DBUSERNAME,
     password: DBPASSWORD,
   },
-  // FINLOG: en pruebas, descomentar cuando esté listo
-  // [DatabaseName.LOG]: {
-  //   host: FINLOG_DBSERVER,
-  //   database: FINLOG_DBNAME,
-  //   user: FINLOG_DBUSERNAME,
-  //   password: FINLOG_DBPASSWORD,
-  // },
 }
 
 /**
- * Retorna las credenciales internas de la base de datos según el nombre y el tipo (Interna)
+ * Retorna las credenciales internas de la base de datos según el nombre y el origen (Aplicación)
  * @throws {Error} Si el nombre de base de datos no existe o credenciales no disponibles
  */
-export function getStaticDatabaseCredentials(name: DatabaseName): { credentials: StoreUserSchema; type: UserType } {
+export function getStaticDatabaseCredentials(name: DatabaseName): StoreCredentials {
   if (!(name in STATIC_CREDENTIALS)) throw new Error(`Nombre de base de datos no estática: ${name}`)
 
   const raw = STATIC_CREDENTIALS[name]
@@ -58,5 +46,5 @@ export function getStaticDatabaseCredentials(name: DatabaseName): { credentials:
   const credentials: StoreUserSchema =
     NODE_ENV !== MODE.development ? { ...raw, user: cryptocodeUtil.decrypt(raw.user), password: cryptocodeUtil.decrypt(raw.password) } : raw
 
-  return { credentials, type: UserTypeEnum.Internal }
+  return { credentials, origin: CredentialOrigin.Application }
 }
