@@ -1,6 +1,6 @@
 import { ForTokenManagement, ForTokenRevocation, NewTokens } from '@auth/domain/ports/driven'
-import { Logger } from '@observability/domain/logger'
-import { LoggerContext } from '@observability/domain/logger-context'
+import { Logger } from '@core/observability/domain/logger'
+import { LoggerContext } from '@core/observability/domain/logger-context'
 
 export class LogoutUseCase {
   constructor(

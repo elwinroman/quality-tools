@@ -1,3 +1,4 @@
+import { Logger } from '@core/observability/domain/logger'
 import { RegisterFavoritoUseCase } from '@favorito/application/use-cases/register-favorito.use-case'
 import { ForFavoritoRepository } from '@favorito/domain/ports/driven/for-favorito-repository.port'
 import {
@@ -7,7 +8,6 @@ import {
   FavoritoRepoInput,
   FavoritoRepoResponse,
 } from '@favorito/domain/schemas/favorito'
-import { Logger } from '@observability/domain/logger'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it } from 'vitest'
 

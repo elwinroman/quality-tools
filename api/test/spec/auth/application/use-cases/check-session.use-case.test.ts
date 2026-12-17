@@ -1,6 +1,6 @@
 import { CheckSessionUseCase } from '@auth/application/use-cases/check-session.use-case'
 import { ForStoreRepository } from '@auth/domain/ports/driven/for-store-repository.port'
-import { Logger } from '@observability/domain/logger'
+import { Logger } from '@core/observability/domain/logger'
 import { StoreUserSchema } from '@shared/domain/store'
 import { describe, expect, it } from 'vitest'
 

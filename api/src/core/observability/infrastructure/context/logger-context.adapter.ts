@@ -1,4 +1,4 @@
-import { LoggerContext, LoggerContextUpdate } from '@observability/domain/logger-context'
+import { LoggerContext, LoggerContextUpdate } from '@core/observability/domain/logger-context'
 
 import { updateRequestLogContext } from './request-log-context.storage'
 

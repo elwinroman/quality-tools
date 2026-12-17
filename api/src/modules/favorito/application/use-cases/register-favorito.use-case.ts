@@ -1,3 +1,4 @@
+import { Logger } from '@core/observability/domain/logger'
 import { ForFavoritoRepository } from '@favorito/domain/ports/driven/for-favorito-repository.port'
 import {
   FavoriteScopeContext,
@@ -6,7 +7,6 @@ import {
   FavoritoRepoResponse,
   resolveFavoriteScope,
 } from '@favorito/domain/schemas/favorito'
-import { Logger } from '@observability/domain/logger'
 
 export class RegisterFavoritoUseCase {
   constructor(

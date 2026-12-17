@@ -8,8 +8,8 @@ import {
 import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
 import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
 import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
-import { loggerContext } from '@observability/infrastructure/context/logger-context.adapter'
-import { logger } from '@observability/infrastructure/logging/logger-instance'
+import { loggerContext } from '@core/observability/infrastructure/context/logger-context.adapter'
+import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 
 import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'
 

@@ -1,5 +1,5 @@
-import { setDatabaseOperationCallsite } from '@observability/infrastructure/context/request-log-context.storage'
-import { logger } from '@observability/infrastructure/logging/logger-instance'
+import { setDatabaseOperationCallsite } from '@core/observability/infrastructure/context/request-log-context.storage'
+import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import type { StoreUserSchema } from '@shared/domain/store'
 import type { UserType } from '@shared/domain/user-type'
 import sql from 'mssql'

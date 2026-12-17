@@ -1,5 +1,5 @@
 import { ForStoreRepository } from '@auth/domain/ports/driven'
-import { Logger } from '@observability/domain/logger'
+import { Logger } from '@core/observability/domain/logger'
 import { StoreUserSchema } from '@shared/domain/store'
 
 export class CheckSessionUseCase {

@@ -1,6 +1,6 @@
 import { ALLOWED_ORIGINS, PORT } from './config/enviroment'
-import { shutdownLogger } from './modules/observability/infrastructure/logging/logger-instance'
-import { shutdownTelemetry, startTelemetry } from './modules/observability/infrastructure/telemetry/opentelemetry-telemetry'
+import { shutdownLogger } from './core/observability/infrastructure/logging/logger-instance'
+import { shutdownTelemetry, startTelemetry } from './core/observability/infrastructure/telemetry/opentelemetry-telemetry'
 
 async function bootstrap(): Promise<void> {
   // La autoinstrumentacion OTEL debe iniciar antes de importar Express/HTTP.

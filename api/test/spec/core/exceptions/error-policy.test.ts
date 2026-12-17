@@ -3,14 +3,14 @@ import { BusinessError } from '@core/exceptions/business-error'
 import { CacheConnectionErrorException } from '@core/exceptions/cache/cache-connection-error.exception'
 import { TechnicalError } from '@core/exceptions/technical-error'
 import { handleErrorMiddleware } from '@core/middlewares/handle-error.middleware'
+import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import { sentryScopeError } from '@core/sentry/sentryScopeError'
-import { logger } from '@observability/infrastructure/logging/logger-instance'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
 import { Request, Response } from 'express'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@core/sentry/sentryScopeError', () => ({ sentryScopeError: vi.fn() }))
-vi.mock('@observability/infrastructure/logging/logger-instance', () => ({
+vi.mock('@core/observability/infrastructure/logging/logger-instance', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 

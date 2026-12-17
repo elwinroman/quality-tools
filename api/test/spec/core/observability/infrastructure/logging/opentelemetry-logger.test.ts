@@ -1,4 +1,4 @@
-import { OpenTelemetryLogger } from '@observability/infrastructure/logging/opentelemetry/opentelemetry-logger'
+import { OpenTelemetryLogger } from '@core/observability/infrastructure/logging/opentelemetry/opentelemetry-logger'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { buildLogContext, emit, flattenLogAttributes, getLogger, providerShutdown } = vi.hoisted(() => ({
@@ -9,7 +9,7 @@ const { buildLogContext, emit, flattenLogAttributes, getLogger, providerShutdown
   providerShutdown: vi.fn(),
 }))
 
-vi.mock('@observability/infrastructure/logging/log-attributes.mapper', () => ({ buildLogContext, flattenLogAttributes }))
+vi.mock('@core/observability/infrastructure/logging/log-attributes.mapper', () => ({ buildLogContext, flattenLogAttributes }))
 vi.mock('@/config/enviroment', () => ({
   OTEL_DEPLOYMENT_ENV: 'test',
   OTEL_EXPORTER_OTLP_ENDPOINT: 'http://collector:4318',

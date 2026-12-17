@@ -7,7 +7,7 @@ import { ValkeyCacheBusquedaRecienteRepositoryAdapter } from '@busqueda-reciente
 import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
 import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
 import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
-import { logger } from '@observability/infrastructure/logging/logger-instance'
+import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import { sysobjectIdResolver } from '@sysobject/infrastructure/adapters/driving/proxies/composition-root'
 
 import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'

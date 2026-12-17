@@ -1,3 +1,4 @@
+import { LoggerRequestContext, requestLogContextStorage } from '@core/observability/infrastructure/context/request-log-context.storage'
 import {
   enrichErrorStackWithCallsite,
   SENTRY_DATABASE_OPERATION_CONTEXT,
@@ -6,7 +7,6 @@ import {
   SENTRY_STATEMENT_TRUNCATION_MARKER,
   sentryScopeError,
 } from '@core/sentry/sentryScopeError'
-import { LoggerRequestContext, requestLogContextStorage } from '@observability/infrastructure/context/request-log-context.storage'
 import sql from 'mssql'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

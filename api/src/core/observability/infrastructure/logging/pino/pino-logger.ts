@@ -1,4 +1,4 @@
-import { Context, Logger, Message } from '@observability/domain/logger'
+import { Context, Logger, Message } from '@core/observability/domain/logger'
 import pino, { TransportTargetOptions } from 'pino'
 
 import { CONSOLE_LOG_LEVEL, NODE_ENV } from '@/config/enviroment'

@@ -1,7 +1,7 @@
 import { InvalidCredentialsException } from '@auth/domain/exceptions/invalid-credentials.exception'
+import { LoggerRequestContext, requestLogContextStorage } from '@core/observability/infrastructure/context/request-log-context.storage'
 import type { MSSQLConnection } from '@core/store/mssql-connection'
 import { MSSQLQueryRunner, type MSSQLTransactionContext } from '@core/store/mssql-query-runner'
-import { LoggerRequestContext, requestLogContextStorage } from '@observability/infrastructure/context/request-log-context.storage'
 import type { StoreUserSchema } from '@shared/domain/store'
 import { UserTypeEnum } from '@shared/domain/user-type'
 import sql from 'mssql'
@@ -18,7 +18,7 @@ const { transactionControl } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('@observability/infrastructure/logging/logger-instance', () => ({
+vi.mock('@core/observability/infrastructure/logging/logger-instance', () => ({
   logger: { error: vi.fn() },
 }))
 

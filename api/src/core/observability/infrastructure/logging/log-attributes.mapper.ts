@@ -1,4 +1,4 @@
-import { Context } from '@observability/domain/logger'
+import { Context } from '@core/observability/domain/logger'
 
 import { getRequestLogContext } from '../context/request-log-context.storage'
 
