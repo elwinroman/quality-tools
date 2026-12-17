@@ -3,7 +3,7 @@ import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/d
 import { ForSysObjectRepository, SysObject } from '@busqueda-reciente/domain/ports/driven/for-sysobject-repository.port'
 import { BusquedaRecienteFilter, BusquedaRecienteRepoResponse } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
-import { Logger } from '@observability/domain/logger'
+import { Logger } from '@core/observability/domain/logger'
 import { Meta } from '@shared/domain/schemas/meta'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it } from 'vitest'

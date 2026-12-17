@@ -2,7 +2,7 @@ import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/d
 import { ForSysObjectRepository } from '@busqueda-reciente/domain/ports/driven/for-sysobject-repository.port'
 import { BusquedaRecienteFilter, BusquedaRecienteResponse } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
-import { Logger } from '@observability/domain/logger'
+import { Logger } from '@core/observability/domain/logger'
 import { Meta } from '@shared/domain/schemas/meta'
 
 export class GetAllBusquedasRecientesUseCase {

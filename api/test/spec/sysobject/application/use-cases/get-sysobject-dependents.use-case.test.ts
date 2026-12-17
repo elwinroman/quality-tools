@@ -1,4 +1,4 @@
-import { Logger } from '@observability/domain/logger'
+import { Logger } from '@core/observability/domain/logger'
 import { GetSysObjectDependentsUseCase } from '@sysobject/application/use-cases/get-sysobject-dependents.use-case'
 import { ForSysObjectRepository } from '@sysobject/domain/ports/driven/for-sysobject-repository.port'
 import { SysObjectDependent, SysObjectRelationsResult, SysObjectRelationsWarning } from '@sysobject/domain/schemas/sysobject'

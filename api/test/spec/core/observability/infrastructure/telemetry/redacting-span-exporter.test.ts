@@ -1,4 +1,4 @@
-import { RedactingSpanExporter, redactSpan } from '@observability/infrastructure/telemetry/redacting-span-exporter'
+import { RedactingSpanExporter, redactSpan } from '@core/observability/infrastructure/telemetry/redacting-span-exporter'
 import { BasicTracerProvider, type ReadableSpan, type SpanExporter } from '@opentelemetry/sdk-trace-base'
 import { describe, expect, it, vi } from 'vitest'
 

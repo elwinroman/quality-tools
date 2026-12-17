@@ -1,4 +1,4 @@
-import { getRequestLogContext } from '@observability/infrastructure/context/request-log-context.storage'
+import { getRequestLogContext } from '@core/observability/infrastructure/context/request-log-context.storage'
 import * as Sentry from '@sentry/node'
 
 import { SENTRY_REPORTING_ENABLED } from '@/config/enviroment'

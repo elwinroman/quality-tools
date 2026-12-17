@@ -55,7 +55,7 @@ async function loadTelemetry(overrides: Partial<TelemetryConfig> = {}) {
     ...overrides,
   }))
 
-  return await import('@observability/infrastructure/telemetry/opentelemetry-telemetry')
+  return await import('@core/observability/infrastructure/telemetry/opentelemetry-telemetry')
 }
 
 describe('opentelemetry-telemetry', () => {

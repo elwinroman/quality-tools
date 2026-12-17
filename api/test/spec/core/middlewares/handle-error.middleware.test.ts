@@ -5,7 +5,7 @@ import sql from 'mssql'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@core/sentry/sentryScopeError', () => ({ sentryScopeError: vi.fn() }))
-vi.mock('@observability/infrastructure/logging/logger-instance', () => ({
+vi.mock('@core/observability/infrastructure/logging/logger-instance', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 

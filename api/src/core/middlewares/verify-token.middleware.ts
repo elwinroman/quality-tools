@@ -3,8 +3,8 @@ import { authenticatorProxyAdapter } from '@auth/infrastructure/adapters/driving
 import { setAuthContext } from '@auth/infrastructure/auth-context'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException, UnauthorizedException } from '@core/exceptions/http'
+import { loggerContext } from '@core/observability/infrastructure/context/logger-context.adapter'
 import { extractBearerToken } from '@core/utils'
-import { loggerContext } from '@observability/infrastructure/context/logger-context.adapter'
 import { NextFunction, Request, Response } from 'express'
 
 /** Middleware que verifica la validez del token de acceso, que actúa como middleware intermediario. */

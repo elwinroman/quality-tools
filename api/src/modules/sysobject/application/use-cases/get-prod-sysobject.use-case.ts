@@ -1,4 +1,4 @@
-import { Logger } from '@observability/domain/logger'
+import { Logger } from '@core/observability/domain/logger'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
 import { ForProdSysObjectRepository } from '@sysobject/domain/ports/driven/for-prod-sysobject-repository.port'
 import { LogProdObjectContext } from '@sysobject/domain/schemas/log-object-context'

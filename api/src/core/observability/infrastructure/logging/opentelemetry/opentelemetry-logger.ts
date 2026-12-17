@@ -1,4 +1,4 @@
-import { Context, Logger, LoggerLevel, Message } from '@observability/domain/logger'
+import { Context, Logger, LoggerLevel, Message } from '@core/observability/domain/logger'
 import { SeverityNumber } from '@opentelemetry/api-logs'
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http'
 import { BatchLogRecordProcessor, LoggerProvider } from '@opentelemetry/sdk-logs'

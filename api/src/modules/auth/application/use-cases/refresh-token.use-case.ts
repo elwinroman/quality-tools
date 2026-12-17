@@ -1,8 +1,8 @@
 import { ForSessionCredentials, ForTokenManagement, ForTokenRevocation } from '@auth/domain/ports/driven'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@core/exceptions/http'
-import { Logger } from '@observability/domain/logger'
-import { LoggerContext } from '@observability/domain/logger-context'
+import { Logger } from '@core/observability/domain/logger'
+import { LoggerContext } from '@core/observability/domain/logger-context'
 
 export class RefreshTokenUseCase {
   constructor(

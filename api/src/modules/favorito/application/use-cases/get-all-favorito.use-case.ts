@@ -1,9 +1,9 @@
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
+import { Logger } from '@core/observability/domain/logger'
 import { parseSqlObjectTypeCondition } from '@core/utils/parse-sysobject-type.util'
 import { ForFavoritoRepository } from '@favorito/domain/ports/driven/for-favorito-repository.port'
 import { ForSysObjectRepository } from '@favorito/domain/ports/driven/for-sysobject-repository.port'
 import { FavoritoFilter, FavoritoResponse } from '@favorito/domain/schemas/favorito'
-import { Logger } from '@observability/domain/logger'
 import { Meta } from '@shared/domain/schemas/meta'
 
 export class GetAllFavoritosUseCase {

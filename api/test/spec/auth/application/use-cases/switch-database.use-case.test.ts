@@ -3,7 +3,7 @@ import { SwitchDatabaseUseCase } from '@auth/application/use-cases/switch-databa
 import { ForSessionCredentials } from '@auth/domain/ports/driven/for-session-credentials.port'
 import { ForStoreRepository } from '@auth/domain/ports/driven/for-store-repository.port'
 import { BusinessError } from '@core/exceptions/business-error'
-import { Logger } from '@observability/domain/logger'
+import { Logger } from '@core/observability/domain/logger'
 import { StoreUserSchema } from '@shared/domain/store'
 import { describe, expect, it, vi } from 'vitest'
 

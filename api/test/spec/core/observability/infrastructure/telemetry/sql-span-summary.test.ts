@@ -1,4 +1,4 @@
-import { normalizeSqlWhitespace, summarizeSqlSpanName } from '@observability/infrastructure/telemetry/sql-span-summary'
+import { normalizeSqlWhitespace, summarizeSqlSpanName } from '@core/observability/infrastructure/telemetry/sql-span-summary'
 import { describe, expect, it } from 'vitest'
 
 describe('normalizeSqlWhitespace', () => {
