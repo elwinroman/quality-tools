@@ -1,5 +1,5 @@
 import type { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
-import type { MSSQLExecutor } from '@core/store/mssql-query-runner'
+import type { ForQuerying } from '@core/store/ports/for-querying.port'
 
 import type { ForQueryStoreOptionsRepository } from '@/modules/performance/domain/ports/driven/for-query-store-options-repository.port'
 import type { QueryStoreOptionsContext } from '@/modules/performance/domain/query-store-options'
@@ -46,16 +46,15 @@ export const QUERY_STORE_OPTIONS_QUERY = `
 
 export class MssqlQueryStoreOptionsRepositoryAdapter implements ForQueryStoreOptionsRepository {
   constructor(
-    private readonly executor: MSSQLExecutor,
+    private readonly queryGateway: ForQuerying,
     private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
   async findOptionsContext(): Promise<QueryStoreOptionsContext> {
     const { store } = await this.currentStoreContextResolver.resolve()
 
-    const result = await this.executor.query<unknown>({
-      credentials: store.credentials,
-      userType: store.type,
+    const result = await this.queryGateway.query<unknown>({
+      store,
       statement: QUERY_STORE_OPTIONS_QUERY,
     })
 

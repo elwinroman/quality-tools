@@ -1,5 +1,4 @@
-import { StoreUserSchema } from '@shared/domain/store'
-import { UserType } from '@shared/domain/user-type'
+import { StoreCredentials } from '@shared/domain/store'
 
 /**
  * Provee la identidad de una petición autenticada y credenciales de store
@@ -14,10 +13,7 @@ export interface StoreAuthContext {
     email?: string
     roles?: string[]
   }
-  store: {
-    credentials: StoreUserSchema
-    type: UserType
-  }
+  store: StoreCredentials
 }
 
 /**

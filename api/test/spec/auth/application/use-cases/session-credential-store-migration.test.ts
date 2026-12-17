@@ -16,8 +16,8 @@ import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-c
 import { ForbiddenException } from '@core/exceptions/http'
 import { Logger } from '@core/observability/domain/logger'
 import { LoggerContext } from '@core/observability/domain/logger-context'
+import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { StoreUserSchema } from '@shared/domain/store'
-import { UserTypeEnum } from '@shared/domain/user-type'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/config/enviroment', () => {
@@ -137,7 +137,7 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       expirationCountdown: 600,
     }
     const sessionCredentialStore = createSessionStore({
-      find: vi.fn(async () => ({ credentials, type: UserTypeEnum.External })),
+      find: vi.fn(async () => ({ credentials, origin: CredentialOrigin.User })),
     })
     const tokenRevocationStore: ForTokenRevocation = {
       isRevoked: vi.fn(async () => false),

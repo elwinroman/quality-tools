@@ -1,7 +1,7 @@
-import { MSSQLExecutor, MSSQLTransactionContext, MSSQLTransactionRunner } from '@core/store/mssql-query-runner'
+import type { CommandTransactionContext, ForCommanding } from '@core/store/ports/for-commanding.port'
+import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { FavoriteScopeContext, FavoritoFilterRepo, FavoritoRepoInput } from '@favorito/domain/schemas/favorito'
 import { MSSQLFavoritoRepositoryAdapter } from '@favorito/infrastructure/adapters/driven/mssql-favorito-repository.adapter'
-import sql from 'mssql'
 import { describe, expect, it, vi } from 'vitest'
 
 // El adaptador resuelve credenciales estáticas al construirse; se aísla del entorno
@@ -10,7 +10,7 @@ vi.mock('@core/store', () => ({
   DatabaseName: { APP: 'APP' },
   getStaticDatabaseCredentials: () => ({
     credentials: { host: 'host', database: 'database', user: 'user', password: 'password' },
-    type: 'Internal',
+    origin: 'application',
   }),
 }))
 
@@ -63,15 +63,15 @@ function buildRepoInput(overrides: Partial<FavoritoRepoInput> = {}): FavoritoRep
 
 function buildAdapter() {
   const query = vi.fn()
-  const executor = { query } as unknown as MSSQLExecutor
+  const queryGateway = { query, queryStoredProcedure: vi.fn() } as unknown as ForQuerying
   // El runner en test ejecuta el callback contra el mismo mock de `query`, así que
   // createOrUpdate deja la sentencia observable igual que findMany/getById.
   const runInTransaction = vi.fn(
-    <T>(_credentials: unknown, _userType: unknown, operation: (context: MSSQLTransactionContext) => Promise<T>): Promise<T> =>
-      operation({ query, execute: query, rollback: async () => undefined }),
+    <T>(_store: unknown, operation: (context: CommandTransactionContext) => Promise<T>): Promise<T> =>
+      operation({ execute: query, rollback: async () => undefined }),
   )
-  const transactionRunner = { runInTransaction } as unknown as MSSQLTransactionRunner
-  const adapter = new MSSQLFavoritoRepositoryAdapter(executor, transactionRunner)
+  const commandGateway = { execute: vi.fn(), runInTransaction } as unknown as ForCommanding
+  const adapter = new MSSQLFavoritoRepositoryAdapter(queryGateway, commandGateway)
 
   return { adapter, query, runInTransaction }
 }
@@ -80,7 +80,7 @@ describe('MSSQLFavoritoRepositoryAdapter.createOrUpdate', () => {
   describe('atomicidad', () => {
     it('debería ejecutar el batch completo dentro de una transacción', async () => {
       const { adapter, query, runInTransaction } = buildAdapter()
-      query.mockResolvedValue({ recordset: [buildRow()] })
+      query.mockResolvedValue({ rows: [buildRow()] })
 
       await adapter.createOrUpdate(buildRepoInput())
 
@@ -93,7 +93,7 @@ describe('MSSQLFavoritoRepositoryAdapter.createOrUpdate', () => {
   describe('alcance global', () => {
     it('debería usar el id reservado 0 sin tocar dbo.FavoriteScope', async () => {
       const { adapter, query } = buildAdapter()
-      query.mockResolvedValue({ recordset: [buildRow({ FavoriteScopeId: 0, ServerName: null, DatabaseName: null })] })
+      query.mockResolvedValue({ rows: [buildRow({ FavoriteScopeId: 0, ServerName: null, DatabaseName: null })] })
 
       await adapter.createOrUpdate(buildRepoInput({ scope: { serverName: null, databaseName: null } }))
 
@@ -104,14 +104,14 @@ describe('MSSQLFavoritoRepositoryAdapter.createOrUpdate', () => {
         'INSERT INTO dbo.Favorito (idUsuario, FavoriteScopeId, cSchema, cNombreObjeto, cType, dFecha, lVigente)',
       )
       expect(command.parameters).toEqual([
-        { name: 'idUser', type: sql.Int, value: 7 },
-        { name: 'schema', type: sql.VarChar(64), value: 'dbo' },
-        { name: 'objectName', type: sql.VarChar(128), value: 'vw_orders' },
-        { name: 'type', type: sql.Char(2), value: 'V' },
-        { name: 'date', type: sql.DateTime, value: new Date('2026-01-01T00:00:00.000Z') },
-        { name: 'isActive', type: sql.Bit, value: true },
-        { name: 'serverName', type: sql.VarChar(64), value: null },
-        { name: 'databaseName', type: sql.VarChar(64), value: null },
+        { name: 'idUser', type: { kind: 'integer' }, value: 7 },
+        { name: 'schema', type: { kind: 'varchar', length: 64 }, value: 'dbo' },
+        { name: 'objectName', type: { kind: 'varchar', length: 128 }, value: 'vw_orders' },
+        { name: 'type', type: { kind: 'char', length: 2 }, value: 'V' },
+        { name: 'date', type: { kind: 'datetime' }, value: new Date('2026-01-01T00:00:00.000Z') },
+        { name: 'isActive', type: { kind: 'boolean' }, value: true },
+        { name: 'serverName', type: { kind: 'varchar', length: 64 }, value: null },
+        { name: 'databaseName', type: { kind: 'varchar', length: 64 }, value: null },
       ])
     })
   })
@@ -119,7 +119,7 @@ describe('MSSQLFavoritoRepositoryAdapter.createOrUpdate', () => {
   describe('alcance por base (find-or-create)', () => {
     it('debería hacer find-or-create del alcance con locks y enlazar los nombres', async () => {
       const { adapter, query } = buildAdapter()
-      query.mockResolvedValue({ recordset: [buildRow()] })
+      query.mockResolvedValue({ rows: [buildRow()] })
 
       await adapter.createOrUpdate(buildRepoInput())
 
@@ -131,20 +131,20 @@ describe('MSSQLFavoritoRepositoryAdapter.createOrUpdate', () => {
       expect(command.statement).toContain('(ServerName   = @serverName   OR (ServerName   IS NULL AND @serverName   IS NULL))')
       expect(command.statement).toContain('(DatabaseName = @databaseName OR (DatabaseName IS NULL AND @databaseName IS NULL))')
       expect(command.parameters).toEqual([
-        { name: 'idUser', type: sql.Int, value: 7 },
-        { name: 'schema', type: sql.VarChar(64), value: 'dbo' },
-        { name: 'objectName', type: sql.VarChar(128), value: 'vw_orders' },
-        { name: 'type', type: sql.Char(2), value: 'V' },
-        { name: 'date', type: sql.DateTime, value: new Date('2026-01-01T00:00:00.000Z') },
-        { name: 'isActive', type: sql.Bit, value: true },
-        { name: 'serverName', type: sql.VarChar(64), value: 'SRV_PROD' },
-        { name: 'databaseName', type: sql.VarChar(64), value: 'RRHH' },
+        { name: 'idUser', type: { kind: 'integer' }, value: 7 },
+        { name: 'schema', type: { kind: 'varchar', length: 64 }, value: 'dbo' },
+        { name: 'objectName', type: { kind: 'varchar', length: 128 }, value: 'vw_orders' },
+        { name: 'type', type: { kind: 'char', length: 2 }, value: 'V' },
+        { name: 'date', type: { kind: 'datetime' }, value: new Date('2026-01-01T00:00:00.000Z') },
+        { name: 'isActive', type: { kind: 'boolean' }, value: true },
+        { name: 'serverName', type: { kind: 'varchar', length: 64 }, value: 'SRV_PROD' },
+        { name: 'databaseName', type: { kind: 'varchar', length: 64 }, value: 'RRHH' },
       ])
     })
 
     it('debería devolver el favorito con su alcance desde el JOIN del SELECT', async () => {
       const { adapter, query } = buildAdapter()
-      query.mockResolvedValue({ recordset: [buildRow({ idFavorito: 55 })] })
+      query.mockResolvedValue({ rows: [buildRow({ idFavorito: 55 })] })
 
       const result = await adapter.createOrUpdate(buildRepoInput())
 
@@ -167,7 +167,7 @@ describe('MSSQLFavoritoRepositoryAdapter.findMany', () => {
   describe('parametrización del filtro de tipos', () => {
     it('debería enviar placeholders generados y ningún código crudo en el SQL', async () => {
       const { adapter, query } = buildAdapter()
-      query.mockResolvedValue({ recordset: [buildRow()] })
+      query.mockResolvedValue({ rows: [buildRow()] })
 
       await adapter.findMany(buildFilter({ type: "'P', 'FN'" }), 10)
 
@@ -180,18 +180,18 @@ describe('MSSQLFavoritoRepositoryAdapter.findMany', () => {
 
     it('debería enlazar cada valor como parámetro CHAR(2)', async () => {
       const { adapter, query } = buildAdapter()
-      query.mockResolvedValue({ recordset: [buildRow()] })
+      query.mockResolvedValue({ rows: [buildRow()] })
 
       await adapter.findMany(buildFilter({ type: "'P', 'FN'" }), 10)
 
       const [command] = query.mock.calls[0]
       expect(command.parameters).toEqual([
-        { name: 'idUser', type: sql.Int, value: 7 },
-        { name: 'limit', type: sql.Int, value: 10 },
-        { name: 'serverName', type: sql.VarChar(64), value: 'SRV_PROD' },
-        { name: 'databaseName', type: sql.VarChar(64), value: 'RRHH' },
-        { name: 'type0', type: sql.Char(2), value: 'P' },
-        { name: 'type1', type: sql.Char(2), value: 'FN' },
+        { name: 'idUser', type: { kind: 'integer' }, value: 7 },
+        { name: 'limit', type: { kind: 'integer' }, value: 10 },
+        { name: 'serverName', type: { kind: 'varchar', length: 64 }, value: 'SRV_PROD' },
+        { name: 'databaseName', type: { kind: 'varchar', length: 64 }, value: 'RRHH' },
+        { name: 'type0', type: { kind: 'char', length: 2 }, value: 'P' },
+        { name: 'type1', type: { kind: 'char', length: 2 }, value: 'FN' },
       ])
     })
   })
@@ -199,7 +199,7 @@ describe('MSSQLFavoritoRepositoryAdapter.findMany', () => {
   describe('filtro de alcance', () => {
     it('debería unir dbo.FavoriteScope y aceptar global + servidor/base actuales', async () => {
       const { adapter, query } = buildAdapter()
-      query.mockResolvedValue({ recordset: [buildRow()] })
+      query.mockResolvedValue({ rows: [buildRow()] })
 
       await adapter.findMany(buildFilter(), 10)
 
@@ -212,13 +212,13 @@ describe('MSSQLFavoritoRepositoryAdapter.findMany', () => {
 
     it('debería enlazar el contexto del filtro como parámetros', async () => {
       const { adapter, query } = buildAdapter()
-      query.mockResolvedValue({ recordset: [buildRow()] })
+      query.mockResolvedValue({ rows: [buildRow()] })
 
       await adapter.findMany(buildFilter({ context: { serverName: 'SRV_PRE', databaseName: 'VENTAS' } }), 10)
 
       const [command] = query.mock.calls[0]
-      expect(command.parameters).toContainEqual({ name: 'serverName', type: sql.VarChar(64), value: 'SRV_PRE' })
-      expect(command.parameters).toContainEqual({ name: 'databaseName', type: sql.VarChar(64), value: 'VENTAS' })
+      expect(command.parameters).toContainEqual({ name: 'serverName', type: { kind: 'varchar', length: 64 }, value: 'SRV_PRE' })
+      expect(command.parameters).toContainEqual({ name: 'databaseName', type: { kind: 'varchar', length: 64 }, value: 'VENTAS' })
     })
   })
 
@@ -237,7 +237,7 @@ describe('MSSQLFavoritoRepositoryAdapter.findMany', () => {
   describe('forma de la respuesta', () => {
     it('debería mapear las filas y conservar la meta', async () => {
       const { adapter, query } = buildAdapter()
-      query.mockResolvedValue({ recordset: [buildRow({ idFavorito: 10, nTotal: 3 })] })
+      query.mockResolvedValue({ rows: [buildRow({ idFavorito: 10, nTotal: 3 })] })
 
       const result = await adapter.findMany(buildFilter({ type: "'V'" }), 10)
 

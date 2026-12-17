@@ -3,7 +3,7 @@ import { BusinessError } from '@core/exceptions/business-error'
 import { SafeInternalServerErrorException, ValidationException } from '@core/exceptions/http'
 import { TechnicalError } from '@core/exceptions/technical-error'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
-import { isMSSQLError, mapMSSQLError } from '@core/store/map-mssql-error'
+import { isMSSQLError, mapMSSQLError } from '@core/store/mssql/map-mssql-error.mapper'
 import { NextFunction, Request, Response } from 'express'
 import { ZodError } from 'zod'
 

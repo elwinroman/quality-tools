@@ -1,0 +1,43 @@
+import type { ForQuerying } from '../ports/for-querying.port'
+import { annotateDatabaseError } from '../schemas/database-error'
+import type { ProcedureCommand, QueryResult, SqlCommand } from '../schemas/query'
+import type { MSSQLConnection } from './mssql-connection'
+import { bindParameters } from './mssql-parameter'
+
+/**
+ * Adapter mssql del puerto de LECTURA (`ForQuerying`).
+ *
+ * Devuelve el resultado en forma neutral (`rows`/`recordsets`/`rowsAffected`) y anota
+ * el error crudo del driver con la operación y el statement que falló.
+ */
+export class MssqlQueryGateway implements ForQuerying {
+  constructor(private readonly connection: MSSQLConnection) {}
+
+  async query<T>(command: SqlCommand): Promise<QueryResult<T>> {
+    const pool = await this.connection.connect(command.store)
+    const request = pool.request()
+    bindParameters(request, command.parameters)
+
+    try {
+      const result = await request.query<T>(command.statement)
+      return { rows: result.recordset, recordsets: result.recordsets, rowsAffected: result.rowsAffected }
+    } catch (err) {
+      annotateDatabaseError(err, 'query', command.statement)
+      throw err
+    }
+  }
+
+  async queryStoredProcedure<T>(command: ProcedureCommand): Promise<QueryResult<T>> {
+    const pool = await this.connection.connect(command.store)
+    const request = pool.request()
+    bindParameters(request, command.parameters)
+
+    try {
+      const result = await request.execute<T>(command.procedure)
+      return { rows: result.recordset, recordsets: result.recordsets, rowsAffected: result.rowsAffected }
+    } catch (err) {
+      annotateDatabaseError(err, 'query', command.procedure)
+      throw err
+    }
+  }
+}

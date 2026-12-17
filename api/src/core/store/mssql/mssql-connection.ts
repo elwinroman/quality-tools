@@ -1,5 +1,4 @@
-import type { StoreUserSchema } from '@shared/domain/store'
-import type { UserType } from '@shared/domain/user-type'
+import type { StoreCredentials } from '@shared/domain/store'
 import type { ConnectionPool } from 'mssql'
 
 /**
@@ -15,6 +14,6 @@ import type { ConnectionPool } from 'mssql'
  * tipos de parámetros y resultados de `mssql`; abstraerlos requiere un contrato separado.
  */
 export interface MSSQLConnection {
-  /** Obtiene (o crea) el pool asociado a las credenciales y tipo de usuario. */
-  connect(config: StoreUserSchema, userType: UserType): Promise<ConnectionPool>
+  /** Obtiene (o crea) el pool asociado a las credenciales del store. */
+  connect(store: StoreCredentials): Promise<ConnectionPool>
 }

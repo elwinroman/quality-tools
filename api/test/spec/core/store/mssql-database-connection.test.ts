@@ -1,7 +1,6 @@
-import { InvalidCredentialsException } from '@auth/domain/exceptions/invalid-credentials.exception'
-import { MSSQLDatabaseConnection } from '@core/store/mssql-database-connection'
+import { MSSQLDatabaseConnection } from '@core/store/mssql/mssql-database-connection'
+import { CredentialOrigin } from '@shared/domain/credential-origin'
 import type { StoreUserSchema } from '@shared/domain/store'
-import { UserTypeEnum } from '@shared/domain/user-type'
 import sql from 'mssql'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -75,24 +74,26 @@ describe('MSSQLDatabaseConnection.connect', () => {
     connectionPoolControl.nextError = undefined
   })
 
-  it('traduce ELOGIN de un usuario externo en InvalidCredentialsException con el motivo de credenciales', async () => {
-    connectionPoolControl.nextError = new sql.ConnectionError('Login failed for user', 'ELOGIN')
+  it('relanza el ConnectionError crudo de un usuario externo con ELOGIN (la clasificación la aporta el traductor registrado)', async () => {
+    const originalError = new sql.ConnectionError('Login failed for user', 'ELOGIN')
+    connectionPoolControl.nextError = originalError
 
     const connection = new MSSQLDatabaseConnection()
-    const error = await captureSettled(connection.connect(externalLoginCredentials, UserTypeEnum.External))
+    const error = await captureSettled(connection.connect({ credentials: externalLoginCredentials, origin: CredentialOrigin.User }))
 
-    expect(error).toBeInstanceOf(InvalidCredentialsException)
-    expect((error as InvalidCredentialsException).detail).toContain('Verifique sus credenciales.')
+    expect(error).toBe(originalError)
+    expect(error).toBeInstanceOf(sql.ConnectionError)
   })
 
-  it('traduce ESOCKET de un usuario externo en InvalidCredentialsException con el motivo de servidor no encontrado', async () => {
-    connectionPoolControl.nextError = new sql.ConnectionError('Failed to connect to server', 'ESOCKET')
+  it('relanza el ConnectionError crudo de un usuario externo con ESOCKET', async () => {
+    const originalError = new sql.ConnectionError('Failed to connect to server', 'ESOCKET')
+    connectionPoolControl.nextError = originalError
 
     const connection = new MSSQLDatabaseConnection()
-    const error = await captureSettled(connection.connect(externalSocketCredentials, UserTypeEnum.External))
+    const error = await captureSettled(connection.connect({ credentials: externalSocketCredentials, origin: CredentialOrigin.User }))
 
-    expect(error).toBeInstanceOf(InvalidCredentialsException)
-    expect((error as InvalidCredentialsException).detail).toContain('No se encontró el servidor.')
+    expect(error).toBe(originalError)
+    expect(error).toBeInstanceOf(sql.ConnectionError)
   })
 
   it('relanza el ConnectionError original cuando las credenciales internas de la aplicación fallan con ELOGIN', async () => {
@@ -100,10 +101,9 @@ describe('MSSQLDatabaseConnection.connect', () => {
     connectionPoolControl.nextError = originalError
 
     const connection = new MSSQLDatabaseConnection()
-    const error = await captureSettled(connection.connect(internalLoginCredentials, UserTypeEnum.Internal))
+    const error = await captureSettled(connection.connect({ credentials: internalLoginCredentials, origin: CredentialOrigin.Application }))
 
     expect(error).toBe(originalError)
     expect(error).toBeInstanceOf(sql.ConnectionError)
-    expect(error).not.toBeInstanceOf(InvalidCredentialsException)
   })
 })

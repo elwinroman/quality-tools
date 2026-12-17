@@ -1,5 +1,5 @@
-import { parseSqlObjectTypeCondition } from '@core/utils/parse-sysobject-type.util'
 import { TypeSysObjectEnum, ValidTypeSysObjectValues } from '@sysobject/domain/schemas/sysobject'
+import { parseSqlObjectTypeCondition } from '@sysobject/infrastructure/utils/parse-sysobject-type.util'
 import { describe, expect, it } from 'vitest'
 
 /** Formatea los tipos como viajan en la cláusula IN, derivado del enum. */

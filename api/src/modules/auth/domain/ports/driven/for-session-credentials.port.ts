@@ -1,10 +1,7 @@
-import { StoreUserSchema } from '@shared/domain/store'
-import { UserType } from '@shared/domain/user-type'
+import { StoreCredentials, StoreUserSchema } from '@shared/domain/store'
 
-export interface SessionCredentials {
-  credentials: StoreUserSchema
-  type: UserType
-}
+/** Credenciales de sesión con su origen (siempre usuario, en este almacén). */
+export type SessionCredentials = StoreCredentials
 
 /**
  * Resultado de un reemplazo preparado de la base de datos seleccionada.

@@ -5,7 +5,7 @@ import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
 import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
 import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
-import { mssqlQueryRunner } from '@core/store/mssql-query-runner-instance'
+import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
 import { SysObjectService } from '@sysobject/application/sysobject.service'
 import { GetProdSysObjectUseCase } from '@sysobject/application/use-cases/get-prod-sysobject.use-case'
 import { GetSysObjectUseCase } from '@sysobject/application/use-cases/get-sysobject.use-case'
@@ -43,10 +43,10 @@ const compositionMock = () => {
     JWT_REFRESH_TOKEN_TTL,
   )
   const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
-  const sysObjectRepository = new MssqlSysObjectRepositoryAdapter(mssqlQueryRunner, currentStoreContextResolver)
-  const sysUsertableRepository = new MssqlSysUsertableRepositoryAdapter(mssqlQueryRunner, currentStoreContextResolver)
-  const prodSysObjectRepository = new MssqlProdSysObjectRepositoryAdapter(mssqlQueryRunner)
-  const logRepository = new MssqlLogRepositoryAdapter(mssqlQueryRunner)
+  const sysObjectRepository = new MssqlSysObjectRepositoryAdapter(mssqlQueryGateway, currentStoreContextResolver)
+  const sysUsertableRepository = new MssqlSysUsertableRepositoryAdapter(mssqlQueryGateway, currentStoreContextResolver)
+  const prodSysObjectRepository = new MssqlProdSysObjectRepositoryAdapter(mssqlQueryGateway)
+  const logRepository = new MssqlLogRepositoryAdapter(mssqlCommandGateway)
   // proxy
   const registerBusquedaRecienteProxy = new RegisterBusquedaRecienteProxyAdapter()
 
