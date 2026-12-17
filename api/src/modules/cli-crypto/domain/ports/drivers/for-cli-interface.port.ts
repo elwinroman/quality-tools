@@ -16,7 +16,7 @@ export interface CryptoOperationInput {
   text: string
 }
 
-export interface ForCliInterfacePort {
+export interface ForCliInterface {
   /** Muestra un mensaje al usuario */
   showMessage(message: string): void
 

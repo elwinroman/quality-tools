@@ -1,6 +1,6 @@
-import { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
-import { ForUserRepositoryPort } from '@auth/domain/ports/drivens/for-user-repository.port'
-import { ForFavoritoManagingPort } from '@favorito/domain/ports/drivers/for-favorito-managing.port'
+import { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
+import { ForUserRepository } from '@auth/domain/ports/drivens/for-user-repository.port'
+import { ForFavoritoManaging } from '@favorito/domain/ports/drivers/for-favorito-managing.port'
 import { FavoriteScopeContext, FavoritoFilter } from '@favorito/domain/schemas/favorito'
 import { TypeSysObject } from '@sysobject/domain/schemas/sysobject'
 import { NextFunction, Request, Response } from 'express'
@@ -9,9 +9,9 @@ import { GetAllFavoritosQuery, GetAllFavoritosQuerySchema } from './get-all-favo
 
 export class GetAllFavoritosController {
   constructor(
-    private readonly service: ForFavoritoManagingPort,
-    private readonly currentStoreContextResolver: CurrentStoreContextResolver,
-    private readonly userRepository: ForUserRepositoryPort,
+    private readonly service: ForFavoritoManaging,
+    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
+    private readonly userRepository: ForUserRepository,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {

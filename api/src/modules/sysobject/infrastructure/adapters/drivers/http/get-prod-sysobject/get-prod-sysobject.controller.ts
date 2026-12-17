@@ -1,4 +1,4 @@
-import { ForProxyAuthenticatingPort } from '@auth/domain/ports/drivers/for-proxy-authenticating.port'
+import { ForProxyAuthenticating } from '@auth/domain/ports/drivers/for-proxy-authenticating.port'
 import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
 import { extractBearerToken } from '@core/utils'
 import { SysObjectService } from '@sysobject/application/sysobject.service'
@@ -10,7 +10,7 @@ import { GetProdSysObjectHttpDto, GetProdSysObjectParamsSchema } from './get-pro
 export class GetProdSysObjectController {
   constructor(
     private readonly sysObjectService: SysObjectService,
-    private readonly authenticatorProxyAdapter: ForProxyAuthenticatingPort,
+    private readonly authenticatorProxyAdapter: ForProxyAuthenticating,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {

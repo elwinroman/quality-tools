@@ -3,8 +3,8 @@ import { TIPO_ACCION } from '@sysobject/application/constants/action-type.consta
 import { GetProdSysObjectUseCase } from '@sysobject/application/use-cases/get-prod-sysobject.use-case'
 import { RegisterSearchLogUseCase } from '@sysobject/application/use-cases/register-search-log.use-case'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
-import { ForLogRepositoryPort, SearchLog } from '@sysobject/domain/ports/drivens/for-log-repository.port'
-import { ForProdSysObjectRepositoryPort } from '@sysobject/domain/ports/drivens/for-prod-sysobject-repository.port'
+import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/drivens/for-log-repository.port'
+import { ForProdSysObjectRepository } from '@sysobject/domain/ports/drivens/for-prod-sysobject-repository.port'
 import { LogProdObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import { SysObject, TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
@@ -31,7 +31,7 @@ function createFakeLogger() {
   return { logger, infoCalls }
 }
 
-function createFakeProdSysObjectRepository(overrides: Partial<ForProdSysObjectRepositoryPort> = {}): ForProdSysObjectRepositoryPort {
+function createFakeProdSysObjectRepository(overrides: Partial<ForProdSysObjectRepository> = {}): ForProdSysObjectRepository {
   return {
     getByNameAndSchema: async () => null,
     getRolesById: async () => [],
@@ -42,7 +42,7 @@ function createFakeProdSysObjectRepository(overrides: Partial<ForProdSysObjectRe
 function createFakeLogRepository() {
   const created: SearchLog[] = []
 
-  const repository: ForLogRepositoryPort = {
+  const repository: ForLogRepository = {
     createSearchLog: async searchLog => {
       created.push(searchLog)
       return true
@@ -66,11 +66,7 @@ const SYS_OBJECT: SysObject = {
 
 const ROLES: PermissionRol[] = [{ stateDesc: 'GRANT', permissionName: 'SELECT', name: 'analista' }]
 
-function buildUseCase(
-  repository: ForProdSysObjectRepositoryPort,
-  logRepository: ForLogRepositoryPort,
-  logger: Logger,
-): GetProdSysObjectUseCase {
+function buildUseCase(repository: ForProdSysObjectRepository, logRepository: ForLogRepository, logger: Logger): GetProdSysObjectUseCase {
   return new GetProdSysObjectUseCase(repository, new RegisterSearchLogUseCase(logRepository, createFakeLogger().logger), logger)
 }
 

@@ -1,6 +1,6 @@
 import { DeleteBusquedaRecienteUseCase } from '@busqueda-reciente/application/use-cases/delete-busqueda-reciente.use-case'
 import { BusquedaRecienteNotFoundException } from '@busqueda-reciente/domain/exceptions/busqueda-reciente-not-found.exception'
-import { ForBusquedaRecienteRepositoryPort } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
+import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
 import { BusquedaReciente, Context } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { Logger } from '@observability/domain/logger'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
@@ -27,7 +27,7 @@ function createFakeLogger() {
   return { logger, infoCalls }
 }
 
-function createFakeRepository(overrides: Partial<ForBusquedaRecienteRepositoryPort> = {}): ForBusquedaRecienteRepositoryPort {
+function createFakeRepository(overrides: Partial<ForBusquedaRecienteRepository> = {}): ForBusquedaRecienteRepository {
   return {
     createOrUpdate: async () => false,
     deleteById: async () => false,

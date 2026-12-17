@@ -1,6 +1,6 @@
 import { GetAllBusquedasRecientesUseCase } from '@busqueda-reciente/application/use-cases/get-all-busqueda-reciente.use-case'
-import { ForBusquedaRecienteRepositoryPort } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
-import { ForSysObjectRepositoryPort, SysObject } from '@busqueda-reciente/domain/ports/drivens/for-sysobject-repository.port'
+import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
+import { ForSysObjectRepository, SysObject } from '@busqueda-reciente/domain/ports/drivens/for-sysobject-repository.port'
 import { BusquedaRecienteFilter, BusquedaRecienteRepoResponse } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
 import { Logger } from '@observability/domain/logger'
@@ -29,7 +29,7 @@ function createFakeLogger() {
   return { logger, infoCalls }
 }
 
-function createFakeBusquedaRepository(overrides: Partial<ForBusquedaRecienteRepositoryPort> = {}): ForBusquedaRecienteRepositoryPort {
+function createFakeBusquedaRepository(overrides: Partial<ForBusquedaRecienteRepository> = {}): ForBusquedaRecienteRepository {
   return {
     createOrUpdate: async () => false,
     deleteById: async () => false,
@@ -39,7 +39,7 @@ function createFakeBusquedaRepository(overrides: Partial<ForBusquedaRecienteRepo
   }
 }
 
-function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepositoryPort> = {}): ForSysObjectRepositoryPort {
+function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepository> = {}): ForSysObjectRepository {
   return {
     findIDsByNameAndSchema: async () => [],
     ...overrides,

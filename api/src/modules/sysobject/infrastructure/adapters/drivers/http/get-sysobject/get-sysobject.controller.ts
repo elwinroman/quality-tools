@@ -1,4 +1,4 @@
-import { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
+import { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
 import { SysObjectService } from '@sysobject/application/sysobject.service'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { NextFunction, Request, Response } from 'express'
@@ -8,7 +8,7 @@ import { GetSysObjectHttpDto, GetSysObjectQuerySchema } from './get-sysobject.ht
 export class GetSysObjectController {
   constructor(
     private readonly sysObjectService: SysObjectService,
-    private readonly currentStoreContextResolver: CurrentStoreContextResolver,
+    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {

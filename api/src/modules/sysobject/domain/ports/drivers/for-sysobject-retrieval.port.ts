@@ -16,7 +16,7 @@ import { Usertable } from '@sysobject/domain/schemas/usertable'
  *
  * Se utiliza en la capa de aplicación para desacoplar la lógica de acceso a datos.
  */
-export interface ForSysObjectRetrievalPort {
+export interface ForSysObjectRetrieval {
   /**
    * Recupera un objeto del sistema por esquema y nombre, incluyendo los roles con permisos sobre él.
    *

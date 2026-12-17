@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import { DecryptCredentialUseCase } from '@/modules/cli-crypto/application/use-cases/decrypt-credential.use-case'
-import { ForCryptoPort } from '@/modules/cli-crypto/domain/ports/drivens/for-crypto.port'
+import { ForCrypto } from '@/modules/cli-crypto/domain/ports/drivens/for-crypto.port'
 
-function createFakeCryptoService(overrides: Partial<ForCryptoPort> = {}) {
+function createFakeCryptoService(overrides: Partial<ForCrypto> = {}) {
   const decrypted: string[] = []
 
-  const service: ForCryptoPort = {
+  const service: ForCrypto = {
     encrypt: () => '',
     decrypt: encryptedText => {
       decrypted.push(encryptedText)

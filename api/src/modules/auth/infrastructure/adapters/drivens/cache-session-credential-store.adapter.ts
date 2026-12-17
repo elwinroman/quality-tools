@@ -1,9 +1,9 @@
 import {
+  ForSessionCredentials,
   PreparedSelectedDatabaseUpdate,
   SelectedDatabaseUpdateResult,
   SessionCredentials,
-  SessionCredentialStore,
-} from '@auth/domain/ports/drivens/session-credential-store.port'
+} from '@auth/domain/ports/drivens/for-session-credentials.port'
 import { KeyValueStore } from '@core/cache/key-value-store'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { UserTypeEnum } from '@core/store/mssql-database-connection'
@@ -11,7 +11,7 @@ import { CredentialDecryptor } from '@shared/domain/credential-decryptor'
 import { CredentialEncryptor } from '@shared/domain/credential-encryptor'
 import { StoreUserSchema } from '@shared/domain/store'
 
-export class CacheSessionCredentialStoreAdapter implements SessionCredentialStore {
+export class CacheSessionCredentialStoreAdapter implements ForSessionCredentials {
   constructor(
     private readonly cacheRepository: KeyValueStore,
     private readonly credentialEncryptor: CredentialEncryptor,

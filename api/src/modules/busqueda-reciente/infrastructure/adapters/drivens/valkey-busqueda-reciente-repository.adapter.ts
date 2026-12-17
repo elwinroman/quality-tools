@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import { ForBusquedaRecienteRepositoryPort } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
+import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
 import {
   BusquedaReciente,
   BusquedaRecienteFilterRepo,
@@ -28,7 +28,7 @@ interface CacheEntry {
 const CACHE_PREFIX = 'busqueda-reciente'
 const MAX_ENTRIES_PER_KEY = 30
 
-export class ValkeyCacheBusquedaRecienteRepositoryAdapter implements ForBusquedaRecienteRepositoryPort {
+export class ValkeyCacheBusquedaRecienteRepositoryAdapter implements ForBusquedaRecienteRepository {
   constructor(private readonly cacheRepository: KeyValueStore) {}
 
   async createOrUpdate(input: BusquedaRecienteInput): Promise<boolean> {

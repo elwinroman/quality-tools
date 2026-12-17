@@ -11,7 +11,7 @@ import { Meta } from '@shared/domain/schemas/meta'
  * Puerto (interfaz) para el repositorio de búsquedas recientes.
  * Define las operaciones de persistencia que deben implementarse.
  */
-export interface ForBusquedaRecienteRepositoryPort {
+export interface ForBusquedaRecienteRepository {
   /**
    * Crea o actualiza una búsqueda reciente.
    * @param busquedaRecienteInput - Datos de entrada de la búsqueda reciente.

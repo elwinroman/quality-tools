@@ -1,6 +1,6 @@
 import { Logger } from '@observability/domain/logger'
 import { GetSysObjectDependentsUseCase } from '@sysobject/application/use-cases/get-sysobject-dependents.use-case'
-import { ForSysObjectRepositoryPort } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
+import { ForSysObjectRepository } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
 import { SysObjectDependent, SysObjectRelationsResult, SysObjectRelationsWarning } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it } from 'vitest'
 
@@ -28,7 +28,7 @@ function createFakeLogger() {
   return { logger, infoCalls, warnCalls }
 }
 
-function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepositoryPort> = {}): ForSysObjectRepositoryPort {
+function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepository> = {}): ForSysObjectRepository {
   return {
     getBySchemaAndName: async () => null,
     getRolesById: async () => [],

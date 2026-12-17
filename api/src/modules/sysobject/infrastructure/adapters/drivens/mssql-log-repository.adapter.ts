@@ -1,9 +1,9 @@
 import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
 import { MSSQLExecutor } from '@core/store/mssql-query-runner'
-import { ForLogRepositoryPort, SearchLog } from '@sysobject/domain/ports/drivens/for-log-repository.port'
+import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/drivens/for-log-repository.port'
 import sql from 'mssql'
 
-export class MssqlLogRepositoryAdapter implements ForLogRepositoryPort {
+export class MssqlLogRepositoryAdapter implements ForLogRepository {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 
   constructor(private readonly executor: MSSQLExecutor) {}

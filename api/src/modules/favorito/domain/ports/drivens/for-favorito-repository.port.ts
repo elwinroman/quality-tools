@@ -6,7 +6,7 @@ import { Meta } from '@shared/domain/schemas/meta'
  * Define las operaciones necesarias para almacenar y consultar favoritos
  * en la fuente de datos correspondiente (base de datos, memoria, etc.).
  */
-export interface ForFavoritoRepositoryPort {
+export interface ForFavoritoRepository {
   /**
    * Crea un nuevo favorito o actualiza uno existente si ya fue registrado previamente
    * por el mismo usuario y con las mismas propiedades clave

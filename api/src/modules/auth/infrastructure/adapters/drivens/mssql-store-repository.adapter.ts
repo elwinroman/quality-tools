@@ -1,4 +1,4 @@
-import { ForStoreRepositoryPort } from '@auth/domain/ports/drivens'
+import { ForStoreRepository } from '@auth/domain/ports/drivens'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
 import { UserTypeEnum } from '@core/store'
 import { MSSQLExecutor } from '@core/store/mssql-query-runner'
@@ -16,7 +16,7 @@ import {
   StorePermissionRowSchema,
 } from './store.mapper'
 
-export class MssqlStoreRepositoryAdapter implements ForStoreRepositoryPort {
+export class MssqlStoreRepositoryAdapter implements ForStoreRepository {
   constructor(private readonly executor: MSSQLExecutor) {}
 
   async getDetails(credential: StoreUserSchema): Promise<StoreInfo> {

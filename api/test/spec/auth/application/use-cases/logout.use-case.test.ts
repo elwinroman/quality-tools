@@ -1,12 +1,12 @@
 import { LogoutUseCase } from '@auth/application/use-cases/logout.use-case'
 import {
   AccessTokenDecoded,
-  ForTokenManagementPort,
+  ForTokenManagement,
   NewTokens,
   RefreshTokenDecoded,
   TokenTypeEnum,
 } from '@auth/domain/ports/drivens/for-token-management.port'
-import { RevocableToken, TokenRevocationStore } from '@auth/domain/ports/drivens/token-revocation-store.port'
+import { ForTokenRevocation, RevocableToken } from '@auth/domain/ports/drivens/for-token-revocation.port'
 import { Logger } from '@observability/domain/logger'
 import { LoggerContext, LoggerContextUpdate } from '@observability/domain/logger-context'
 import { describe, expect, it } from 'vitest'
@@ -16,7 +16,7 @@ interface RevocationCall {
   expiresInSeconds: number
 }
 
-function createFakeTokenManager(overrides: Partial<ForTokenManagementPort> = {}): ForTokenManagementPort {
+function createFakeTokenManager(overrides: Partial<ForTokenManagement> = {}): ForTokenManagement {
   return {
     createAccessToken: () => '',
     createRefreshToken: () => '',
@@ -30,7 +30,7 @@ function createFakeTokenManager(overrides: Partial<ForTokenManagementPort> = {})
 function createFakeTokenRevocationStore(onRevoke?: (token: RevocableToken) => void) {
   const revocationCalls: RevocationCall[] = []
 
-  const tokenRevocationStore: TokenRevocationStore = {
+  const tokenRevocationStore: ForTokenRevocation = {
     isRevoked: async () => false,
     revoke: async (token, expiresInSeconds) => {
       revocationCalls.push({ token, expiresInSeconds })
@@ -202,7 +202,7 @@ describe('LogoutUseCase', () => {
   it('debería propagar el fallo de revocación de access sin revocar refresh ni registrar el éxito', async () => {
     const revocationFailure = new Error('revocation failed')
     const revokeCalls: RevocableToken[] = []
-    const tokenRevocationStore: TokenRevocationStore = {
+    const tokenRevocationStore: ForTokenRevocation = {
       isRevoked: async () => false,
       revoke: async token => {
         revokeCalls.push(token)

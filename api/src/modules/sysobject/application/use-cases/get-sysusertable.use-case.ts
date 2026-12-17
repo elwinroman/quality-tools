@@ -1,8 +1,8 @@
 import { Logger } from '@observability/domain/logger'
 import { TIPO_ACCION } from '@sysobject/application/constants/action-type.constant'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
-import { ForProxyBusquedaRecienteRegistrationPort } from '@sysobject/domain/ports/drivens/for-proxy-busqueda-reciente-registration.port'
-import { ForSysUsertableRepositoryPort } from '@sysobject/domain/ports/drivens/for-sysusertable-repository.port'
+import { ForProxyBusquedaRecienteRegistration } from '@sysobject/domain/ports/drivens/for-proxy-busqueda-reciente-registration.port'
+import { ForSysUsertableRepository } from '@sysobject/domain/ports/drivens/for-sysusertable-repository.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { Usertable, UsertableSysObject } from '@sysobject/domain/schemas/usertable'
 
@@ -10,9 +10,9 @@ import { RegisterSearchLogUseCase } from './register-search-log.use-case'
 
 export class GetSysUsertableUseCase {
   constructor(
-    private readonly sysUsertableRepository: ForSysUsertableRepositoryPort,
+    private readonly sysUsertableRepository: ForSysUsertableRepository,
     private readonly registerSearchLogUC: RegisterSearchLogUseCase,
-    private readonly registerBusquedaRecienteProxy: ForProxyBusquedaRecienteRegistrationPort,
+    private readonly registerBusquedaRecienteProxy: ForProxyBusquedaRecienteRegistration,
     private readonly logger: Logger,
   ) {}
 

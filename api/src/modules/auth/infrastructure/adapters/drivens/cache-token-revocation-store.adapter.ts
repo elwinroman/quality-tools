@@ -1,7 +1,7 @@
-import { RevocableToken, TokenRevocationStore } from '@auth/domain/ports/drivens/token-revocation-store.port'
+import { ForTokenRevocation, RevocableToken } from '@auth/domain/ports/drivens/for-token-revocation.port'
 import { KeyValueStore } from '@core/cache/key-value-store'
 
-export class CacheTokenRevocationStoreAdapter implements TokenRevocationStore {
+export class CacheTokenRevocationStoreAdapter implements ForTokenRevocation {
   constructor(private readonly cacheRepository: KeyValueStore) {}
 
   async isRevoked(jti: string): Promise<boolean> {

@@ -1,4 +1,4 @@
-import type { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
+import type { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
 import type { MSSQLExecutor, MSSQLParameter } from '@core/store/mssql-query-runner'
 import { decodeRows } from '@core/utils/decode-recordset.util'
 import sql from 'mssql'
@@ -20,14 +20,14 @@ export interface SysObjectIdentifier {
  * Cada contexto conserva su propio puerto de dominio; este adaptador satisface a ambos
  * por compatibilidad estructural.
  */
-export interface ForSysObjectIdRepositoryPort {
+export interface ForSysObjectIdRepository {
   findIDsByNameAndSchema(objects: SysObjectIdentifier[]): Promise<(number | null)[]>
 }
 
-export class MssqlSysObjectIdRepositoryAdapter implements ForSysObjectIdRepositoryPort {
+export class MssqlSysObjectIdRepositoryAdapter implements ForSysObjectIdRepository {
   constructor(
     private readonly executor: MSSQLExecutor,
-    private readonly currentStoreContextResolver: CurrentStoreContextResolver,
+    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
   async findIDsByNameAndSchema(sysObjects: SysObjectIdentifier[]): Promise<(number | null)[]> {

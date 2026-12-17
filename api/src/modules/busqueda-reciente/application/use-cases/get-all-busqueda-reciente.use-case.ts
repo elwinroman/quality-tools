@@ -1,5 +1,5 @@
-import { ForBusquedaRecienteRepositoryPort } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
-import { ForSysObjectRepositoryPort } from '@busqueda-reciente/domain/ports/drivens/for-sysobject-repository.port'
+import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
+import { ForSysObjectRepository } from '@busqueda-reciente/domain/ports/drivens/for-sysobject-repository.port'
 import { BusquedaRecienteFilter, BusquedaRecienteResponse } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
 import { Logger } from '@observability/domain/logger'
@@ -7,8 +7,8 @@ import { Meta } from '@shared/domain/schemas/meta'
 
 export class GetAllBusquedasRecientesUseCase {
   constructor(
-    private readonly repository: ForBusquedaRecienteRepositoryPort,
-    private readonly sysobjectRepository: ForSysObjectRepositoryPort,
+    private readonly repository: ForBusquedaRecienteRepository,
+    private readonly sysobjectRepository: ForSysObjectRepository,
     private readonly logger: Logger,
   ) {}
 

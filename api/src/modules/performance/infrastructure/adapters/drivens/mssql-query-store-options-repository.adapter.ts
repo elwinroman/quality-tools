@@ -1,7 +1,7 @@
-import type { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
+import type { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
 import type { MSSQLExecutor } from '@core/store/mssql-query-runner'
 
-import type { ForQueryStoreOptionsRepositoryPort } from '@/modules/performance/domain/ports/drivens/for-query-store-options-repository.port'
+import type { ForQueryStoreOptionsRepository } from '@/modules/performance/domain/ports/drivens/for-query-store-options-repository.port'
 import type { QueryStoreOptionsContext } from '@/modules/performance/domain/query-store-options'
 
 import {
@@ -44,10 +44,10 @@ export const QUERY_STORE_OPTIONS_QUERY = `
   SELECT @observedAtUtc AS observed_at_utc;
 `
 
-export class MssqlQueryStoreOptionsRepositoryAdapter implements ForQueryStoreOptionsRepositoryPort {
+export class MssqlQueryStoreOptionsRepositoryAdapter implements ForQueryStoreOptionsRepository {
   constructor(
     private readonly executor: MSSQLExecutor,
-    private readonly currentStoreContextResolver: CurrentStoreContextResolver,
+    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
   async findOptionsContext(): Promise<QueryStoreOptionsContext> {

@@ -1,4 +1,4 @@
-import { ForUserRepositoryPort } from '@auth/domain/ports/drivens'
+import { ForUserRepository } from '@auth/domain/ports/drivens'
 import { PersistedUser, PrimitiveUser } from '@auth/domain/schemas/user'
 import { DatabaseName } from '@core/store'
 import { getStaticDatabaseCredentials } from '@core/store/get-static-store-credentials'
@@ -8,7 +8,7 @@ import sql from 'mssql'
 
 import { userRowMapper, UserRowSchema } from './user.mapper'
 
-export class MssqlUserRepositoryAdapter implements ForUserRepositoryPort {
+export class MssqlUserRepositoryAdapter implements ForUserRepository {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 
   constructor(

@@ -1,7 +1,7 @@
 import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
 import { MSSQLExecutor } from '@core/store/mssql-query-runner'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
-import { ForProdSysObjectRepositoryPort } from '@sysobject/domain/ports/drivens/for-prod-sysobject-repository.port'
+import { ForProdSysObjectRepository } from '@sysobject/domain/ports/drivens/for-prod-sysobject-repository.port'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import { SysObject } from '@sysobject/domain/schemas/sysobject'
 import sql from 'mssql'
@@ -13,7 +13,7 @@ import {
   ProdSysObjectRowSchema,
 } from './prod-sysobject.mapper'
 
-export class MssqlProdSysObjectRepositoryAdapter implements ForProdSysObjectRepositoryPort {
+export class MssqlProdSysObjectRepositoryAdapter implements ForProdSysObjectRepository {
   private db = getStaticDatabaseCredentials(DatabaseName.PREPROD)
 
   constructor(private readonly executor: MSSQLExecutor) {}

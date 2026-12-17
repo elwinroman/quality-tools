@@ -1,5 +1,5 @@
-import { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
-import { ForHttpManagingBusquedaRecientePort } from '@busqueda-reciente/domain/ports/drivers/for-http-managing-busqueda-reciente.port'
+import { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
+import { ForHttpManagingBusquedaReciente } from '@busqueda-reciente/domain/ports/drivers/for-http-managing-busqueda-reciente.port'
 import { BusquedaRecienteFilter } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { TypeSysObject } from '@sysobject/domain/schemas/sysobject'
 import { NextFunction, Request, Response } from 'express'
@@ -8,8 +8,8 @@ import { GetAllBusquedaRecienteQuery, GetAllBusquedaRecienteQuerySchema } from '
 
 export class GetAllBusquedaRecienteController {
   constructor(
-    private readonly service: ForHttpManagingBusquedaRecientePort,
-    private readonly currentStoreContextResolver: CurrentStoreContextResolver,
+    private readonly service: ForHttpManagingBusquedaReciente,
+    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {

@@ -1,5 +1,5 @@
 import { RegisterFavoritoUseCase } from '@favorito/application/use-cases/register-favorito.use-case'
-import { ForFavoritoRepositoryPort } from '@favorito/domain/ports/drivens/for-favorito-repository.port'
+import { ForFavoritoRepository } from '@favorito/domain/ports/drivens/for-favorito-repository.port'
 import {
   FavoriteScope,
   FavoriteScopeContext,
@@ -35,7 +35,7 @@ function createFakeLogger() {
   return { logger, calls }
 }
 
-function createFakeRepository(overrides: Partial<ForFavoritoRepositoryPort> = {}): ForFavoritoRepositoryPort {
+function createFakeRepository(overrides: Partial<ForFavoritoRepository> = {}): ForFavoritoRepository {
   return {
     createOrUpdate: async () => null,
     findMany: async () => ({ data: [], meta: { limit: 0, total: 0 } }),

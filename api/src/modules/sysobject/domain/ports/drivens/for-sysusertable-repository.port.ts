@@ -4,7 +4,7 @@ import { Column, ExtendedProperty, ForeignKey, Index, UsertableSysObject } from 
  * Puerto del repositorio de SysUsertable (tipo driven/secondary).
  * Define las operaciones para acceder a metadatos de tablas de usuario en la base de datos
  */
-export interface ForSysUsertableRepositoryPort {
+export interface ForSysUsertableRepository {
   /**
    * Obtiene los metadatos base de una tabla de usuario por esquema y nombre.
    *

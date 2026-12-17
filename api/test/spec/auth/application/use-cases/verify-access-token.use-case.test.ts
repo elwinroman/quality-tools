@@ -1,7 +1,7 @@
 import { VerifyAccessTokenUseCase } from '@auth/application/use-cases/verify-access-token.use-case'
-import { AccessTokenDecoded, ForTokenManagementPort } from '@auth/domain/ports/drivens/for-token-management.port'
-import { SessionCredentialStore } from '@auth/domain/ports/drivens/session-credential-store.port'
-import { TokenRevocationStore } from '@auth/domain/ports/drivens/token-revocation-store.port'
+import { ForSessionCredentials } from '@auth/domain/ports/drivens/for-session-credentials.port'
+import { AccessTokenDecoded, ForTokenManagement } from '@auth/domain/ports/drivens/for-token-management.port'
+import { ForTokenRevocation } from '@auth/domain/ports/drivens/for-token-revocation.port'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { Logger } from '@observability/domain/logger'
 import { LoggerContext, LoggerContextUpdate } from '@observability/domain/logger-context'
@@ -30,7 +30,7 @@ const DECODED: AccessTokenDecoded = {
   expirationCountdown: 900,
 }
 
-function createFakeSessionCredentialStore(overrides: Partial<SessionCredentialStore> = {}): SessionCredentialStore {
+function createFakeSessionCredentialStore(overrides: Partial<ForSessionCredentials> = {}): ForSessionCredentials {
   return {
     save: async () => undefined,
     find: async () => null,
@@ -39,7 +39,7 @@ function createFakeSessionCredentialStore(overrides: Partial<SessionCredentialSt
   }
 }
 
-function createFakeTokenManager(overrides: Partial<ForTokenManagementPort> = {}): ForTokenManagementPort {
+function createFakeTokenManager(overrides: Partial<ForTokenManagement> = {}): ForTokenManagement {
   return {
     createAccessToken: () => 'access-token',
     createRefreshToken: () => 'refresh-token',
@@ -52,7 +52,7 @@ function createFakeTokenManager(overrides: Partial<ForTokenManagementPort> = {})
   }
 }
 
-function createFakeTokenRevocationStore(overrides: Partial<TokenRevocationStore> = {}): TokenRevocationStore {
+function createFakeTokenRevocationStore(overrides: Partial<ForTokenRevocation> = {}): ForTokenRevocation {
   return {
     isRevoked: async () => false,
     revoke: async () => undefined,

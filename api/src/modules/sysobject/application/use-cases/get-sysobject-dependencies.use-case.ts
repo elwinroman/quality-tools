@@ -1,5 +1,5 @@
 import { Logger } from '@observability/domain/logger'
-import { ForSysObjectRepositoryPort } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
+import { ForSysObjectRepository } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
 import { SysObjectDependency, SysObjectRelationsResult } from '@sysobject/domain/schemas/sysobject'
 
 /**
@@ -7,7 +7,7 @@ import { SysObjectDependency, SysObjectRelationsResult } from '@sysobject/domain
  */
 export class GetSysObjectDependenciesUseCase {
   constructor(
-    private readonly sysObjectRepository: ForSysObjectRepositoryPort,
+    private readonly sysObjectRepository: ForSysObjectRepository,
     private readonly logger: Logger,
   ) {}
 

@@ -1,4 +1,4 @@
-import { SessionCredentialStore } from '@auth/domain/ports/drivens/session-credential-store.port'
+import { ForSessionCredentials } from '@auth/domain/ports/drivens/for-session-credentials.port'
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/drivens/current-store-context-resolver.adapter'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { UserTypeEnum } from '@core/store/mssql-database-connection'
@@ -19,7 +19,7 @@ describe('CurrentStoreContextResolverAdapter', () => {
     user: 'encrypted-user',
     password: 'encrypted-password',
   }
-  const sessionCredentialStore: SessionCredentialStore = {
+  const sessionCredentialStore: ForSessionCredentials = {
     save: vi.fn(),
     find: vi.fn(),
     prepareSelectedDatabaseUpdate: vi.fn(),
