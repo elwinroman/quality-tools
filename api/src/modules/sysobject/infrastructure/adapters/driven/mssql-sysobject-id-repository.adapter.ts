@@ -1,30 +1,12 @@
 import type { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
 import type { MSSQLExecutor, MSSQLParameter } from '@core/store/mssql-query-runner'
 import { decodeRows } from '@core/utils/decode-recordset.util'
+import type { ForResolvingSysObjectIds, SysObjectIdentifier } from '@sysobject/domain/ports/driving/for-resolving-sysobject-ids.port'
 import sql from 'mssql'
 
 import { sysobjectIdRowMapper, SysObjectIdRowSchema } from './sysobject-id.mapper'
 
-/**
- * Entrada del lookup: cualquier objeto identificado por esquema y nombre.
- * Es estructuralmente compatible con el `SysObject` de cada contexto sin acoplarse a ninguno,
- * porque un contexto no debe depender del dominio del otro.
- */
-export interface SysObjectIdentifier {
-  schema: string
-  name: string
-}
-
-/**
- * Contrato compartido del repositorio que resuelve IDs de objetos por esquema y nombre.
- * Cada contexto conserva su propio puerto de dominio; este adaptador satisface a ambos
- * por compatibilidad estructural.
- */
-export interface ForSysObjectIdRepository {
-  findIDsByNameAndSchema(objects: SysObjectIdentifier[]): Promise<(number | null)[]>
-}
-
-export class MssqlSysObjectIdRepositoryAdapter implements ForSysObjectIdRepository {
+export class MssqlSysObjectIdRepositoryAdapter implements ForResolvingSysObjectIds {
   constructor(
     private readonly executor: MSSQLExecutor,
     private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,

@@ -12,9 +12,9 @@ import {
   SafeInternalServerErrorException,
   UnauthorizedException,
   ValidationException,
-} from '@shared/application/exceptions'
+} from '@core/exceptions/http'
 // Domain Exceptions
-import { InternalServerErrorException } from '@shared/domain/exceptions/internal-server-error.exception'
+import { InternalServerErrorException } from '@core/exceptions/http/internal-server-error.exception'
 // Sysobject Exceptions
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'

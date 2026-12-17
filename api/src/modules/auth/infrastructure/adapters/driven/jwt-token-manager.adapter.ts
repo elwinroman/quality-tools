@@ -9,7 +9,7 @@ import {
   RefreshTokenPayload,
   TokenTypeEnum,
 } from '@auth/domain/ports/driven/for-token-management.port'
-import { UnauthorizedException } from '@shared/application/exceptions'
+import { UnauthorizedException } from '@core/exceptions/http'
 import jwt, { JwtPayload } from 'jsonwebtoken'
 
 import { JWT_ACCESS_TOKEN_TTL, JWT_REFRESH_TOKEN_TTL, JWT_SECRET } from '@/config/enviroment'

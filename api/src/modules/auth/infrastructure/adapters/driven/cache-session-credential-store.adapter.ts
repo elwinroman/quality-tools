@@ -5,9 +5,9 @@ import {
   SessionCredentials,
 } from '@auth/domain/ports/driven/for-session-credentials.port'
 import { KeyValueStore } from '@core/cache/key-value-store'
+import { CredentialDecryptor } from '@core/crypto/credential-decryptor'
+import { CredentialEncryptor } from '@core/crypto/credential-encryptor'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
-import { CredentialDecryptor } from '@shared/domain/credential-decryptor'
-import { CredentialEncryptor } from '@shared/domain/credential-encryptor'
 import { StoreUserSchema } from '@shared/domain/store'
 import { UserTypeEnum } from '@shared/domain/user-type'
 

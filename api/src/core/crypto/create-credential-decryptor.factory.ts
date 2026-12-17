@@ -1,8 +1,7 @@
-import { CredentialDecryptor } from '@shared/domain/credential-decryptor'
-
 import { NODE_ENV } from '@/config/enviroment'
 import { MODE } from '@/constants/commons'
 
+import { CredentialDecryptor } from './credential-decryptor'
 import { CryptocodeCredentialDecryptor } from './cryptocode-credential-decryptor.adapter'
 import { PlainCredentialDecryptor } from './plain-credential-decryptor.adapter'
 

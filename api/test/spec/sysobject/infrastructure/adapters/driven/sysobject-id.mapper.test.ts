@@ -1,4 +1,4 @@
-import { SysObjectIdRow, sysobjectIdRowMapper, SysObjectIdRowSchema } from '@shared/infrastructure/adapters/driven/sysobject-id.mapper'
+import { SysObjectIdRow, sysobjectIdRowMapper, SysObjectIdRowSchema } from '@sysobject/infrastructure/adapters/driven/sysobject-id.mapper'
 import { describe, expect, it } from 'vitest'
 
 function buildRow(overrides: Partial<SysObjectIdRow> = {}): SysObjectIdRow {

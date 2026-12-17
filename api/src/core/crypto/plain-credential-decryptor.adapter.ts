@@ -1,4 +1,4 @@
-import { CredentialDecryptor } from '@shared/domain/credential-decryptor'
+import { CredentialDecryptor } from './credential-decryptor'
 
 /**
  * Implementación para entornos donde las credenciales viajan en texto plano.
