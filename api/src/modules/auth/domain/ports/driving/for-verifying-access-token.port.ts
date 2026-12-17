@@ -1,5 +1,5 @@
 import { AccessTokenDecoded } from '../driven/for-token-management.port'
 
-export interface ForProxyAuthenticating {
+export interface ForVerifyingAccessToken {
   verifyAccessToken(token: string): Promise<AccessTokenDecoded>
 }

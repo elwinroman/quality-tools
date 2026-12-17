@@ -4,8 +4,8 @@ import { TIPO_ACCION } from '@sysobject/application/constants/action-type.consta
 import { GetSysObjectUseCase } from '@sysobject/application/use-cases/get-sysobject.use-case'
 import { RegisterSearchLogUseCase } from '@sysobject/application/use-cases/register-search-log.use-case'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
+import { ForBusquedaRecienteRegistration } from '@sysobject/domain/ports/driven/for-busqueda-reciente-registration.port'
 import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/driven/for-log-repository.port'
-import { ForProxyBusquedaRecienteRegistration } from '@sysobject/domain/ports/driven/for-proxy-busqueda-reciente-registration.port'
 import { ForSysObjectRepository } from '@sysobject/domain/ports/driven/for-sysobject-repository.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
@@ -47,7 +47,7 @@ function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepository
 function createFakeBusquedaRecienteProxy() {
   const sent: BusquedaRecienteInput[] = []
 
-  const proxy: ForProxyBusquedaRecienteRegistration = {
+  const proxy: ForBusquedaRecienteRegistration = {
     send: async busquedaReciente => {
       sent.push(busquedaReciente)
     },

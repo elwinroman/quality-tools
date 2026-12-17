@@ -5,7 +5,7 @@ import { StoreUserSchema } from '@shared/domain/store'
 import { AccessTokenDecoded } from '../driven/for-token-management.port'
 import { NewTokens } from '../driven/for-token-management.port'
 
-export interface ForHttpAuthenticating {
+export interface ForAuthenticating {
   login(sqlUser: StoreUserSchema): Promise<AuthenticatedUser>
   logout(tokens: NewTokens): Promise<{ message: string }>
   refreshToken(refreshToken: string): Promise<{ accessToken: string }>

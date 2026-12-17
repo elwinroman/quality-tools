@@ -1,11 +1,11 @@
 import { NotProvidedTokenException } from '@auth/application/exceptions'
 import { TokenTypeEnum } from '@auth/domain/ports/driven/for-token-management.port'
-import { ForHttpAuthenticating } from '@auth/domain/ports/driving/for-http-authenticating.port'
+import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { extractBearerToken } from '@core/utils'
 import { NextFunction, Request, Response } from 'express'
 
 export class LogoutController {
-  constructor(private readonly authenticatorService: ForHttpAuthenticating) {}
+  constructor(private readonly authenticatorService: ForAuthenticating) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
     const accessToken = extractBearerToken(req.headers.authorization)

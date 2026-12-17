@@ -5,7 +5,7 @@ import { Meta } from '@shared/domain/schemas/meta'
  * Puerto HTTP para gestionar búsquedas recientes desde la API.
  * Define operaciones expuestas vía HTTP relacionadas a búsquedas recientes.
  */
-export interface ForHttpManagingBusquedaReciente {
+export interface ForBusquedaRecienteManaging {
   /**
    * Recupera una lista de búsquedas recientes filtradas según los criterios proporcionados.
    *

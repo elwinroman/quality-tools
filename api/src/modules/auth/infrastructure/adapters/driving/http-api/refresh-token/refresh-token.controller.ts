@@ -1,11 +1,11 @@
 import { NotProvidedTokenException } from '@auth/application/exceptions'
 import { TokenTypeEnum } from '@auth/domain/ports/driven/for-token-management.port'
-import { ForHttpAuthenticating } from '@auth/domain/ports/driving/for-http-authenticating.port'
+import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { NextFunction, Request, Response } from 'express'
 
 export class RefreshTokenController {
-  constructor(private readonly authenticatorService: ForHttpAuthenticating) {}
+  constructor(private readonly authenticatorService: ForAuthenticating) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
     const refreshToken = req.cookies.refresh_token

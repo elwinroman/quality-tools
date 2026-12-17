@@ -1,4 +1,4 @@
-import { ProxyAuthenticatorService } from '@auth/application/proxy-authenticator.service'
+import { AccessTokenVerificationService } from '@auth/application/access-token-verification.service'
 import { VerifyAccessTokenUseCase } from '@auth/application/use-cases'
 import {
   CacheSessionCredentialStoreAdapter,
@@ -43,7 +43,7 @@ const compositionMock = () => {
   )
 
   // SERVICE ORCHESTRATOR
-  const authenticatorService = new ProxyAuthenticatorService(verifyAccessTokenUC)
+  const authenticatorService = new AccessTokenVerificationService(verifyAccessTokenUC)
 
   // PROXY ADAPTER
   const authenticatorProxyAdapter = new AuthenticatorProxyAdapter(authenticatorService)

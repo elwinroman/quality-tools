@@ -1,13 +1,13 @@
 import inquirer from 'inquirer'
 import picocolors from 'picocolors'
 
-import { CRYPTO_OPERATIONS, type CryptoOperationInput, type ForCliInterface } from '../../../domain/ports'
+import { CRYPTO_OPERATIONS, type CryptoOperationInput, type ForUserInteraction } from '../../../domain/ports'
 
 /**
  * Adapter para la interfaz de usuario usando Inquirer (prompts interactivos)
- * Implementa el puerto ForCliInterface
+ * Implementa el puerto ForUserInteraction
  */
-export class InquirerCliAdapter implements ForCliInterface {
+export class InquirerCliAdapter implements ForUserInteraction {
   showMessage(message: string): void {
     console.log(picocolors.green(`\n✓ ${message}\n`))
   }

@@ -1,5 +1,5 @@
 import { AccessTokenDecoded, NewTokens } from '@auth/domain/ports/driven/for-token-management.port'
-import { ForHttpAuthenticating } from '@auth/domain/ports/driving/for-http-authenticating.port'
+import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
 import { StoreUserSchema } from '@shared/domain/store'
@@ -14,7 +14,7 @@ import {
   VerifyAccessTokenUseCase,
 } from './use-cases'
 
-export class HttpAuthenticatorService implements ForHttpAuthenticating {
+export class AuthenticatorService implements ForAuthenticating {
   constructor(
     private readonly loginUC: LoginUseCase,
     private readonly logoutUC: LogoutUseCase,
