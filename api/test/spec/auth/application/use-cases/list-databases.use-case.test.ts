@@ -1,10 +1,10 @@
 import { ListDatabasesUseCase } from '@auth/application/use-cases/list-databases.use-case'
-import { ForStoreRepositoryPort } from '@auth/domain/ports/drivens/for-store-repository.port'
+import { ForStoreRepository } from '@auth/domain/ports/drivens/for-store-repository.port'
 import { Logger } from '@observability/domain/logger'
 import { StoreUserSchema } from '@shared/domain/store'
 import { describe, expect, it } from 'vitest'
 
-function createFakeStoreRepository(overrides: Partial<ForStoreRepositoryPort> = {}): ForStoreRepositoryPort {
+function createFakeStoreRepository(overrides: Partial<ForStoreRepository> = {}): ForStoreRepository {
   return {
     getDetails: async () => {
       throw new Error('getDetails no debería invocarse')

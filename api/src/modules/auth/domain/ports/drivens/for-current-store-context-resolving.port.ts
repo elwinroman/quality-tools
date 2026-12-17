@@ -29,6 +29,6 @@ export interface StoreAuthContext {
  * rechazan la operación; los fallos de almacenamiento y descifrado se propagan
  * al llamador.
  */
-export interface CurrentStoreContextResolver {
+export interface ForCurrentStoreContextResolving {
   resolve(): Promise<StoreAuthContext>
 }

@@ -4,9 +4,9 @@ import { TIPO_ACCION } from '@sysobject/application/constants/action-type.consta
 import { GetSysObjectUseCase } from '@sysobject/application/use-cases/get-sysobject.use-case'
 import { RegisterSearchLogUseCase } from '@sysobject/application/use-cases/register-search-log.use-case'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
-import { ForLogRepositoryPort, SearchLog } from '@sysobject/domain/ports/drivens/for-log-repository.port'
-import { ForProxyBusquedaRecienteRegistrationPort } from '@sysobject/domain/ports/drivens/for-proxy-busqueda-reciente-registration.port'
-import { ForSysObjectRepositoryPort } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
+import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/drivens/for-log-repository.port'
+import { ForProxyBusquedaRecienteRegistration } from '@sysobject/domain/ports/drivens/for-proxy-busqueda-reciente-registration.port'
+import { ForSysObjectRepository } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import { SysObject, TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
@@ -33,7 +33,7 @@ function createFakeLogger() {
   return { logger, infoCalls }
 }
 
-function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepositoryPort> = {}): ForSysObjectRepositoryPort {
+function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepository> = {}): ForSysObjectRepository {
   return {
     getBySchemaAndName: async () => null,
     getRolesById: async () => [],
@@ -47,7 +47,7 @@ function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepository
 function createFakeBusquedaRecienteProxy() {
   const sent: BusquedaRecienteInput[] = []
 
-  const proxy: ForProxyBusquedaRecienteRegistrationPort = {
+  const proxy: ForProxyBusquedaRecienteRegistration = {
     send: async busquedaReciente => {
       sent.push(busquedaReciente)
     },
@@ -59,7 +59,7 @@ function createFakeBusquedaRecienteProxy() {
 function createFakeLogRepository() {
   const created: SearchLog[] = []
 
-  const repository: ForLogRepositoryPort = {
+  const repository: ForLogRepository = {
     createSearchLog: async searchLog => {
       created.push(searchLog)
       return true

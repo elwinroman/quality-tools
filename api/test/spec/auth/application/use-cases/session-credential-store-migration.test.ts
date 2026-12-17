@@ -1,11 +1,11 @@
 import { LoginUseCase } from '@auth/application/use-cases/login.use-case'
 import { RefreshTokenUseCase } from '@auth/application/use-cases/refresh-token.use-case'
 import { SwitchDatabaseUseCase } from '@auth/application/use-cases/switch-database.use-case'
-import { ForStoreRepositoryPort } from '@auth/domain/ports/drivens/for-store-repository.port'
-import { ForTokenManagementPort, RefreshTokenDecoded } from '@auth/domain/ports/drivens/for-token-management.port'
-import { ForUserRepositoryPort } from '@auth/domain/ports/drivens/for-user-repository.port'
-import { SessionCredentialStore } from '@auth/domain/ports/drivens/session-credential-store.port'
-import { TokenRevocationStore } from '@auth/domain/ports/drivens/token-revocation-store.port'
+import { ForSessionCredentials } from '@auth/domain/ports/drivens/for-session-credentials.port'
+import { ForStoreRepository } from '@auth/domain/ports/drivens/for-store-repository.port'
+import { ForTokenManagement, RefreshTokenDecoded } from '@auth/domain/ports/drivens/for-token-management.port'
+import { ForTokenRevocation } from '@auth/domain/ports/drivens/for-token-revocation.port'
+import { ForUserRepository } from '@auth/domain/ports/drivens/for-user-repository.port'
 import { User } from '@auth/domain/schemas/user'
 import { UserHashId } from '@auth/domain/value-objects/user-hash-id'
 import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/drivens/cache-session-credential-store.adapter'
@@ -49,7 +49,7 @@ const logger: Logger = {
 
 const loggerContext: LoggerContext = { set: vi.fn() }
 
-function createSessionStore(overrides: Partial<SessionCredentialStore> = {}): SessionCredentialStore {
+function createSessionStore(overrides: Partial<ForSessionCredentials> = {}): ForSessionCredentials {
   return {
     save: vi.fn(async () => undefined),
     find: vi.fn(async () => null),
@@ -58,7 +58,7 @@ function createSessionStore(overrides: Partial<SessionCredentialStore> = {}): Se
   }
 }
 
-function createStoreRepository(): ForStoreRepositoryPort {
+function createStoreRepository(): ForStoreRepository {
   return {
     getDetails: vi.fn(async () => details),
     getPermission: vi.fn(async () => ({ viewdefinitionPermission: true })),
@@ -66,7 +66,7 @@ function createStoreRepository(): ForStoreRepositoryPort {
   }
 }
 
-function createTokenManager(refreshDecoded?: RefreshTokenDecoded): ForTokenManagementPort {
+function createTokenManager(refreshDecoded?: RefreshTokenDecoded): ForTokenManagement {
   return {
     createAccessToken: vi.fn(() => 'access-token'),
     createRefreshToken: vi.fn(() => 'refresh-token'),
@@ -84,7 +84,7 @@ function createTokenManager(refreshDecoded?: RefreshTokenDecoded): ForTokenManag
 describe('migración de casos de uso al almacén de credenciales de sesión', () => {
   it('debería guardar en login las credenciales resueltas a través del almacén semántico', async () => {
     const sessionCredentialStore = createSessionStore()
-    const userRepository: ForUserRepositoryPort = {
+    const userRepository: ForUserRepository = {
       getOrCreate: vi.fn(async () =>
         User.persisted({
           id: 17,
@@ -113,7 +113,7 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       expirationCountdown: 600,
     }
     const sessionCredentialStore = createSessionStore()
-    const tokenRevocationStore: TokenRevocationStore = {
+    const tokenRevocationStore: ForTokenRevocation = {
       isRevoked: vi.fn(async () => false),
       revoke: vi.fn(async () => undefined),
     }
@@ -139,7 +139,7 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
     const sessionCredentialStore = createSessionStore({
       find: vi.fn(async () => ({ credentials, type: UserTypeEnum.External })),
     })
-    const tokenRevocationStore: TokenRevocationStore = {
+    const tokenRevocationStore: ForTokenRevocation = {
       isRevoked: vi.fn(async () => false),
       revoke: vi.fn(async () => undefined),
     }
@@ -163,7 +163,7 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       expirationCountdown: 600,
     }
     const sessionCredentialStore = createSessionStore()
-    const tokenRevocationStore: TokenRevocationStore = {
+    const tokenRevocationStore: ForTokenRevocation = {
       isRevoked: vi.fn(async () => true),
       revoke: vi.fn(async () => undefined),
     }
@@ -192,7 +192,7 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       jti: 'refresh-jti',
       expirationCountdown: 600,
     }
-    const tokenRevocationStore: TokenRevocationStore = {
+    const tokenRevocationStore: ForTokenRevocation = {
       isRevoked: vi.fn(async () => false),
       revoke: vi.fn(async () => {
         throw revocationFailure

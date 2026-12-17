@@ -1,1 +1,1 @@
-export type { ForCryptoPort } from './for-crypto.port'
+export type { ForCrypto } from './for-crypto.port'

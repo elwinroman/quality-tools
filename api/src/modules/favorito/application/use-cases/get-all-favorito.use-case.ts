@@ -1,15 +1,15 @@
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
 import { parseSqlObjectTypeCondition } from '@core/utils/parse-sysobject-type.util'
-import { ForFavoritoRepositoryPort } from '@favorito/domain/ports/drivens/for-favorito-repository.port'
-import { ForSysObjectRepositoryPort } from '@favorito/domain/ports/drivens/for-sysobject-repository.port'
+import { ForFavoritoRepository } from '@favorito/domain/ports/drivens/for-favorito-repository.port'
+import { ForSysObjectRepository } from '@favorito/domain/ports/drivens/for-sysobject-repository.port'
 import { FavoritoFilter, FavoritoResponse } from '@favorito/domain/schemas/favorito'
 import { Logger } from '@observability/domain/logger'
 import { Meta } from '@shared/domain/schemas/meta'
 
 export class GetAllFavoritosUseCase {
   constructor(
-    private readonly repository: ForFavoritoRepositoryPort,
-    private readonly sysobjectRepository: ForSysObjectRepositoryPort,
+    private readonly repository: ForFavoritoRepository,
+    private readonly sysobjectRepository: ForSysObjectRepository,
     private readonly logger: Logger,
   ) {}
 

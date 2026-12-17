@@ -1,6 +1,6 @@
 import { UserAlreadyAuthenticatedException } from '@auth/application/exceptions'
 import { TokenTypeEnum } from '@auth/domain/ports/drivens/for-token-management.port'
-import { ForHttpAuthenticatingPort } from '@auth/domain/ports/drivers/for-http-authenticating.port'
+import { ForHttpAuthenticating } from '@auth/domain/ports/drivers/for-http-authenticating.port'
 import { JwtTokenManagerAdapter } from '@auth/infrastructure/adapters/drivens'
 import { extractBearerToken } from '@core/utils'
 import { NextFunction, Request, Response } from 'express'
@@ -9,7 +9,7 @@ import { LoginUserHttpDto, LoginUserSchema } from './login.http-dto'
 
 export class LoginController {
   constructor(
-    private readonly authenticatorService: ForHttpAuthenticatingPort,
+    private readonly authenticatorService: ForHttpAuthenticating,
     private readonly tokenManager: JwtTokenManagerAdapter,
   ) {}
 

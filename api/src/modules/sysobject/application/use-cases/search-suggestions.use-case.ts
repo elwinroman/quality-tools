@@ -1,10 +1,10 @@
 import { Logger } from '@observability/domain/logger'
-import { ForSysObjectRepositoryPort } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
+import { ForSysObjectRepository } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
 import { resolveTypeSysObjectValues, SysObjectSummary, TypeSysObject } from '@sysobject/domain/schemas/sysobject'
 
 export class SearchSuggestionsUseCase {
   constructor(
-    private readonly sysObjectRepository: ForSysObjectRepositoryPort,
+    private readonly sysObjectRepository: ForSysObjectRepository,
     private readonly logger: Logger,
   ) {}
 

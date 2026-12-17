@@ -1,12 +1,12 @@
 import CryptoCode from '@core/utils/cryptocode.util'
 
-import type { ForCryptoPort } from '../../../domain/ports'
+import type { ForCrypto } from '../../../domain/ports'
 
 /**
  * Adapter para el servicio de criptografía usando CryptoCode
- * Implementa el puerto ForCryptoPort
+ * Implementa el puerto ForCrypto
  */
-export class CryptoCodeAdapter implements ForCryptoPort {
+export class CryptoCodeAdapter implements ForCrypto {
   encrypt(plainText: string): string {
     return CryptoCode.encrypt(plainText)
   }

@@ -15,7 +15,7 @@ export interface SearchLog {
   createdAt: Date | string
 }
 
-export interface ForLogRepositoryPort {
+export interface ForLogRepository {
   // getTypeById(id: number): Promise<Type | null>
   createSearchLog(logSearch: SearchLog): Promise<boolean>
 }

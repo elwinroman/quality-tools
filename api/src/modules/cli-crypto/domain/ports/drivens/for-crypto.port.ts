@@ -2,7 +2,7 @@
  * Port (interfaz) para el servicio de criptografía
  * Define qué operaciones debe cumplir cualquier implementación de crypto
  */
-export interface ForCryptoPort {
+export interface ForCrypto {
   /**
    * Encripta un texto plano
    * @param plainText - Texto a encriptar

@@ -4,7 +4,7 @@ import { TokenExpiredException } from '@auth/application/exceptions'
 import {
   AccessTokenDecoded,
   AccessTokenPayload,
-  ForTokenManagementPort,
+  ForTokenManagement,
   RefreshTokenDecoded,
   RefreshTokenPayload,
   TokenTypeEnum,
@@ -14,7 +14,7 @@ import jwt, { JwtPayload } from 'jsonwebtoken'
 
 import { JWT_ACCESS_TOKEN_TTL, JWT_REFRESH_TOKEN_TTL, JWT_SECRET } from '@/config/enviroment'
 
-export class JwtTokenManagerAdapter implements ForTokenManagementPort {
+export class JwtTokenManagerAdapter implements ForTokenManagement {
   createAccessToken(id: number, username: string, sessionId: string): string {
     const accessTokenPaylod: AccessTokenPayload = {
       user_id: id,

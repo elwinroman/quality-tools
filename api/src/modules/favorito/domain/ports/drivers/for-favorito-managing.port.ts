@@ -12,7 +12,7 @@ import { Meta } from '@shared/domain/schemas/meta'
  * Puerto HTTP para gestionar objetos favoritos desde la API.
  * Define las operaciones expuestas vía HTTP relacionadas con la funcionalidad de favoritos sobre objetos SQL.
  */
-export interface ForFavoritoManagingPort {
+export interface ForFavoritoManaging {
   /**
    * Fija el estado de un objeto como favorito del usuario.
    *

@@ -1,6 +1,6 @@
 import { Logger } from '@observability/domain/logger'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
-import { ForProdSysObjectRepositoryPort } from '@sysobject/domain/ports/drivens/for-prod-sysobject-repository.port'
+import { ForProdSysObjectRepository } from '@sysobject/domain/ports/drivens/for-prod-sysobject-repository.port'
 import { LogProdObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import { SysObject } from '@sysobject/domain/schemas/sysobject'
@@ -9,7 +9,7 @@ import { RegisterSearchLogUseCase } from './register-search-log.use-case'
 
 export class GetProdSysObjectUseCase {
   constructor(
-    private readonly sysProdObjectRepository: ForProdSysObjectRepositoryPort,
+    private readonly sysProdObjectRepository: ForProdSysObjectRepository,
     private readonly registerSearchLogUC: RegisterSearchLogUseCase,
     private readonly logger: Logger,
   ) {}

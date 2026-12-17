@@ -12,7 +12,7 @@ import {
  * Puerto del repositorio de SysObject de tipo driven (secondary) que define las operaciones de acceso a datos del dominio.
  *
  */
-export interface ForSysObjectRepositoryPort {
+export interface ForSysObjectRepository {
   /**
    * Obtiene un objeto del sistema por esquema y nombre. No incluye el objeto de tipo USER_TABLE.
    *

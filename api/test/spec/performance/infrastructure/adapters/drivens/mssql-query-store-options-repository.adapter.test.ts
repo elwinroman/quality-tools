@@ -1,4 +1,4 @@
-import type { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
+import type { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
 import { UserTypeEnum } from '@core/store/mssql-database-connection'
 import type { MSSQLExecutor, MSSQLQueryCommand } from '@core/store/mssql-query-runner'
 import { describe, expect, it, vi } from 'vitest'
@@ -49,7 +49,7 @@ function createFixture(
     authContext: { userId: 1, sessionId: 'session' },
     store: { credentials, type: UserTypeEnum.External },
   }))
-  const currentStoreContextResolver: CurrentStoreContextResolver = { resolve }
+  const currentStoreContextResolver: ForCurrentStoreContextResolving = { resolve }
   const adapter = new MssqlQueryStoreOptionsRepositoryAdapter(executor, currentStoreContextResolver)
   return { adapter, query, resolve }
 }

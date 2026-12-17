@@ -1,4 +1,4 @@
-import { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
+import { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
 import { MSSQLConnection } from '@core/store/mssql-connection'
 import { UserTypeEnum } from '@core/store/mssql-database-connection'
 import { MSSQLQueryRunner } from '@core/store/mssql-query-runner'
@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const credentials = { host: 'host', database: 'database', user: 'user', password: 'password' }
 
-const currentStoreContextResolver: CurrentStoreContextResolver = {
+const currentStoreContextResolver: ForCurrentStoreContextResolving = {
   resolve: vi.fn(async () => ({
     authContext: { userId: 1, sessionId: 'session' },
     store: { credentials, type: UserTypeEnum.External },

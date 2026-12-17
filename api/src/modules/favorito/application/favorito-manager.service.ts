@@ -1,4 +1,4 @@
-import { ForFavoritoManagingPort } from '@favorito/domain/ports/drivers/for-favorito-managing.port'
+import { ForFavoritoManaging } from '@favorito/domain/ports/drivers/for-favorito-managing.port'
 import {
   FavoriteScopeContext,
   FavoriteScopeKind,
@@ -12,7 +12,7 @@ import { Meta } from '@shared/domain/schemas/meta'
 import { GetAllFavoritosUseCase } from './use-cases/get-all-favorito.use-case'
 import { RegisterFavoritoUseCase } from './use-cases/register-favorito.use-case'
 
-export class FavoritoManagerService implements ForFavoritoManagingPort {
+export class FavoritoManagerService implements ForFavoritoManaging {
   constructor(
     private readonly registerFavoritoUC: RegisterFavoritoUseCase,
     private readonly getAllFavoritosUC: GetAllFavoritosUseCase,

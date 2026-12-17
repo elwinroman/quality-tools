@@ -6,7 +6,7 @@ import { SysObject } from '@sysobject/domain/schemas/sysobject'
  *
  * Este repositorio recupera la información desde la base de datos de pre-producción utilizando Procedimientos Almacenados.
  */
-export interface ForProdSysObjectRepositoryPort {
+export interface ForProdSysObjectRepository {
   /**
    * Obtiene un objeto del sistema (`SysObject`) por su identificador único. No incluye el objeto de tipo USER_TABLE
    *

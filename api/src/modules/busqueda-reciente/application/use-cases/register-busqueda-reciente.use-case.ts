@@ -1,10 +1,10 @@
-import { ForBusquedaRecienteRepositoryPort } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
+import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
 import { BusquedaRecienteInput } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { Logger } from '@observability/domain/logger'
 
 export class RegisterBusquedaRecienteUseCase {
   constructor(
-    private readonly busquedaRecienteRepository: ForBusquedaRecienteRepositoryPort,
+    private readonly busquedaRecienteRepository: ForBusquedaRecienteRepository,
     private readonly logger: Logger,
   ) {}
 

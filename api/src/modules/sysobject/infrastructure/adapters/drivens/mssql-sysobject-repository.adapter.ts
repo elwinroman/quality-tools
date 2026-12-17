@@ -1,7 +1,7 @@
-import { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
+import { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
 import { MSSQLExecutor, MSSQLParameter } from '@core/store/mssql-query-runner'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
-import { ForSysObjectRepositoryPort } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
+import { ForSysObjectRepository } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import {
   SysObject,
@@ -27,10 +27,10 @@ import {
   SysObjectSummaryRowSchema,
 } from './sysobject.mapper'
 
-export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepositoryPort {
+export class MssqlSysObjectRepositoryAdapter implements ForSysObjectRepository {
   constructor(
     private readonly executor: MSSQLExecutor,
-    private readonly currentStoreContextResolver: CurrentStoreContextResolver,
+    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
   private isIncompleteDependencyMetadataError(err: unknown): boolean {

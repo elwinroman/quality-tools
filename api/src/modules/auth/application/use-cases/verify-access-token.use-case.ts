@@ -1,4 +1,4 @@
-import { AccessTokenDecoded, ForTokenManagementPort, SessionCredentialStore, TokenRevocationStore } from '@auth/domain/ports/drivens'
+import { AccessTokenDecoded, ForSessionCredentials, ForTokenManagement, ForTokenRevocation } from '@auth/domain/ports/drivens'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { Logger } from '@observability/domain/logger'
 import { LoggerContext } from '@observability/domain/logger-context'
@@ -6,11 +6,11 @@ import { ForbiddenException } from '@shared/application/exceptions'
 
 export class VerifyAccessTokenUseCase {
   constructor(
-    private readonly tokenManager: ForTokenManagementPort,
-    private readonly tokenRevocationStore: TokenRevocationStore,
+    private readonly tokenManager: ForTokenManagement,
+    private readonly tokenRevocationStore: ForTokenRevocation,
     private readonly logger: Logger,
     private readonly loggerContext: LoggerContext,
-    private readonly sessionCredentialStore: SessionCredentialStore,
+    private readonly sessionCredentialStore: ForSessionCredentials,
   ) {}
 
   async execute(token: string): Promise<AccessTokenDecoded> {

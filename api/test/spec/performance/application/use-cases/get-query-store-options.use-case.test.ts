@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { QueryStoreUnavailableException } from '@/modules/performance/application/exceptions/query-store-unavailable.exception'
 import { GetQueryStoreOptionsUseCase } from '@/modules/performance/application/use-cases/get-query-store-options.use-case'
-import type { ForQueryStoreOptionsRepositoryPort } from '@/modules/performance/domain/ports/drivens/for-query-store-options-repository.port'
+import type { ForQueryStoreOptionsRepository } from '@/modules/performance/domain/ports/drivens/for-query-store-options-repository.port'
 import {
   QueryStoreActualStateList,
   QueryStoreCaptureModeList,
@@ -42,7 +42,7 @@ function createFixture(
     retainedIntervals: options.intervals ?? [],
     observedAtUtc: OBSERVED_AT_UTC,
   }))
-  const repository: ForQueryStoreOptionsRepositoryPort = { findOptionsContext }
+  const repository: ForQueryStoreOptionsRepository = { findOptionsContext }
   const useCase = new GetQueryStoreOptionsUseCase(repository)
   return { useCase, findOptionsContext }
 }

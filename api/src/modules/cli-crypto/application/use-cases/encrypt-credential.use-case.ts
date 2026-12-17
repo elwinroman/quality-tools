@@ -1,11 +1,11 @@
-import type { ForCryptoPort } from '../../domain/ports'
+import type { ForCrypto } from '../../domain/ports'
 
 /**
  * Use Case: Encriptar una credencial
  * Responsabilidad: Orquestar la encriptación de un texto plano
  */
 export class EncryptCredentialUseCase {
-  constructor(private readonly cryptoService: ForCryptoPort) {}
+  constructor(private readonly cryptoService: ForCrypto) {}
 
   execute(plainText: string): string {
     if (!plainText || plainText.trim().length === 0) {

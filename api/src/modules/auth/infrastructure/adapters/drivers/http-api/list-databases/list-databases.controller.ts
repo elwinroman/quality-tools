@@ -1,5 +1,5 @@
-import { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
-import { ForHttpAuthenticatingPort } from '@auth/domain/ports/drivers/for-http-authenticating.port'
+import { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
+import { ForHttpAuthenticating } from '@auth/domain/ports/drivers/for-http-authenticating.port'
 import { setAuthContext } from '@auth/infrastructure/auth-context'
 import { extractBearerToken } from '@core/utils/extract-bearer-token.util'
 import { NextFunction, Request, Response } from 'express'
@@ -9,8 +9,8 @@ import { ListDatabasesSchema } from './list-databases.dto'
 
 export class ListDatabasesController {
   constructor(
-    private readonly authenticatorService: ForHttpAuthenticatingPort,
-    private readonly currentStoreContextResolver: CurrentStoreContextResolver,
+    private readonly authenticatorService: ForHttpAuthenticating,
+    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {

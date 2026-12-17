@@ -31,7 +31,7 @@ export const TokenTypeEnum = {
 
 export type TokenType = keyof typeof TokenTypeEnum
 
-export interface ForTokenManagementPort {
+export interface ForTokenManagement {
   createAccessToken(id: number, username: string, sessionId: string): string
   createRefreshToken(id: number, username: string, sessionId: string): string
   verifyAccessToken(accessToken: string): AccessTokenDecoded

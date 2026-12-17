@@ -1,4 +1,4 @@
-import { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
+import { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
 import { MSSQLConnection } from '@core/store/mssql-connection'
 import { UserTypeEnum } from '@core/store/mssql-database-connection'
 import { MSSQLQueryRunner } from '@core/store/mssql-query-runner'
@@ -18,7 +18,7 @@ const connectionControl = {
 const connection: MSSQLConnection = { connect: connectionControl.connect }
 const queryRunner = new MSSQLQueryRunner(connection)
 
-function buildResolver(): CurrentStoreContextResolver {
+function buildResolver(): ForCurrentStoreContextResolving {
   return {
     resolve: vi.fn(async () => ({
       authContext: { userId: 1, sessionId: 'session' },
@@ -253,7 +253,7 @@ describe('MssqlSysUsertableRepositoryAdapter resolución y conexión', () => {
 
   it('debería propagar el error del resolver sin intentar conectar', async () => {
     const failure = new Error('sin sesión')
-    const resolver: CurrentStoreContextResolver = { resolve: vi.fn(async () => Promise.reject(failure)) }
+    const resolver: ForCurrentStoreContextResolving = { resolve: vi.fn(async () => Promise.reject(failure)) }
 
     const adapter = new MssqlSysUsertableRepositoryAdapter(queryRunner, resolver)
 

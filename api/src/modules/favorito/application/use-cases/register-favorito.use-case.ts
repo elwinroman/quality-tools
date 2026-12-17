@@ -1,4 +1,4 @@
-import { ForFavoritoRepositoryPort } from '@favorito/domain/ports/drivens/for-favorito-repository.port'
+import { ForFavoritoRepository } from '@favorito/domain/ports/drivens/for-favorito-repository.port'
 import {
   FavoriteScopeContext,
   FavoriteScopeKind,
@@ -10,7 +10,7 @@ import { Logger } from '@observability/domain/logger'
 
 export class RegisterFavoritoUseCase {
   constructor(
-    private readonly repository: ForFavoritoRepositoryPort,
+    private readonly repository: ForFavoritoRepository,
     private readonly logger: Logger,
   ) {}
 

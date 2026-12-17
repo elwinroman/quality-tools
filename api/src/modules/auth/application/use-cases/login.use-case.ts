@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 
 import { PermissionDenyException } from '@auth/domain/exceptions'
-import { ForStoreRepositoryPort, ForTokenManagementPort, ForUserRepositoryPort, SessionCredentialStore } from '@auth/domain/ports/drivens'
+import { ForSessionCredentials, ForStoreRepository, ForTokenManagement, ForUserRepository } from '@auth/domain/ports/drivens'
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
 import { User } from '@auth/domain/schemas/user'
 import { Logger } from '@observability/domain/logger'
@@ -9,10 +9,10 @@ import { StoreUserSchema } from '@shared/domain/store'
 
 export class LoginUseCase {
   constructor(
-    private readonly userRepository: ForUserRepositoryPort,
-    private readonly storeRepository: ForStoreRepositoryPort,
-    private readonly sessionCredentialStore: SessionCredentialStore,
-    private readonly tokenManager: ForTokenManagementPort,
+    private readonly userRepository: ForUserRepository,
+    private readonly storeRepository: ForStoreRepository,
+    private readonly sessionCredentialStore: ForSessionCredentials,
+    private readonly tokenManager: ForTokenManagement,
     private readonly logger: Logger,
   ) {}
 

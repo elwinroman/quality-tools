@@ -13,7 +13,7 @@ export interface SysObject {
  * Puerto del repositorio de SysObject de tipo driven (secundario).
  * Define las operaciones para acceder a los datos relacionados con objetos del sistema SQL Server.
  */
-export interface ForSysObjectRepositoryPort {
+export interface ForSysObjectRepository {
   /**
    * Recupera los IDs internos de los objetos del sistema a partir de su esquema y nombre.
    *

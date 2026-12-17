@@ -1,7 +1,7 @@
-import { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
+import { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
 import { MSSQLExecutor } from '@core/store/mssql-query-runner'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
-import { ForSysUsertableRepositoryPort } from '@sysobject/domain/ports/drivens/for-sysusertable-repository.port'
+import { ForSysUsertableRepository } from '@sysobject/domain/ports/drivens/for-sysusertable-repository.port'
 import { Column, ExtendedProperty, ForeignKey, Index, UsertableSysObject } from '@sysobject/domain/schemas/usertable'
 import sql from 'mssql'
 
@@ -20,10 +20,10 @@ import {
   UsertableSysObjectRowSchema,
 } from './sysusertable.mapper'
 
-export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableRepositoryPort {
+export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableRepository {
   constructor(
     private readonly executor: MSSQLExecutor,
-    private readonly currentStoreContextResolver: CurrentStoreContextResolver,
+    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
   async getBySchemaAndName(schema: string, name: string): Promise<UsertableSysObject | null> {

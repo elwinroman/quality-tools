@@ -1,7 +1,7 @@
 import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
 import { MSSQLExecutor, MSSQLParameter, MSSQLTransactionRunner } from '@core/store/mssql-query-runner'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
-import { ForFavoritoRepositoryPort } from '@favorito/domain/ports/drivens/for-favorito-repository.port'
+import { ForFavoritoRepository } from '@favorito/domain/ports/drivens/for-favorito-repository.port'
 import { Favorito, FavoritoFilterRepo, FavoritoRepoInput, FavoritoRepoResponse } from '@favorito/domain/schemas/favorito'
 import { Meta } from '@shared/domain/schemas/meta'
 import sql from 'mssql'
@@ -17,7 +17,7 @@ import {
   FavoritoRowSchema,
 } from './favorito.mapper'
 
-export class MSSQLFavoritoRepositoryAdapter implements ForFavoritoRepositoryPort {
+export class MSSQLFavoritoRepositoryAdapter implements ForFavoritoRepository {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 
   constructor(

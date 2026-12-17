@@ -1,10 +1,10 @@
-import { CurrentStoreContextResolver, StoreAuthContext } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
-import { SessionCredentialStore } from '@auth/domain/ports/drivens/session-credential-store.port'
+import { ForCurrentStoreContextResolving, StoreAuthContext } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
+import { ForSessionCredentials } from '@auth/domain/ports/drivens/for-session-credentials.port'
 import { getAuthContext } from '@auth/infrastructure/auth-context'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 
-export class CurrentStoreContextResolverAdapter implements CurrentStoreContextResolver {
-  constructor(private readonly sessionCredentialStore: SessionCredentialStore) {}
+export class CurrentStoreContextResolverAdapter implements ForCurrentStoreContextResolving {
+  constructor(private readonly sessionCredentialStore: ForSessionCredentials) {}
 
   async resolve(): Promise<StoreAuthContext> {
     const authContext = getAuthContext()

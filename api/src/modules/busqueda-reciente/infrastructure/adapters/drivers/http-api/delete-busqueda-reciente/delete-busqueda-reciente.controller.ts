@@ -1,13 +1,13 @@
-import { CurrentStoreContextResolver } from '@auth/domain/ports/drivens/current-store-context-resolver.port'
-import { ForHttpManagingBusquedaRecientePort } from '@busqueda-reciente/domain/ports/drivers/for-http-managing-busqueda-reciente.port'
+import { ForCurrentStoreContextResolving } from '@auth/domain/ports/drivens/for-current-store-context-resolving.port'
+import { ForHttpManagingBusquedaReciente } from '@busqueda-reciente/domain/ports/drivers/for-http-managing-busqueda-reciente.port'
 import { NextFunction, Request, Response } from 'express'
 
 import { DeleteBusquedaRecienteHttpDto, DeleteBusquedaRecienteParamsSchema } from './delete-busqueda-reciente.http-dto'
 
 export class DeleteBusquedaRecienteController {
   constructor(
-    private readonly service: ForHttpManagingBusquedaRecientePort,
-    private readonly currentStoreContextResolver: CurrentStoreContextResolver,
+    private readonly service: ForHttpManagingBusquedaReciente,
+    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {

@@ -1,4 +1,4 @@
-import { ForSysObjectRetrievalPort } from '@sysobject/domain/ports/drivers/for-sysobject-retrieval.port'
+import { ForSysObjectRetrieval } from '@sysobject/domain/ports/drivers/for-sysobject-retrieval.port'
 import { LogObjectContext, LogProdObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import {
@@ -17,7 +17,7 @@ import { GetSysObjectDependenciesUseCase } from './use-cases/get-sysobject-depen
 import { GetSysObjectDependentsUseCase } from './use-cases/get-sysobject-dependents.use-case'
 import { GetSysUsertableUseCase } from './use-cases/get-sysusertable.use-case'
 import { SearchSuggestionsUseCase } from './use-cases/search-suggestions.use-case'
-export class SysObjectService implements ForSysObjectRetrievalPort {
+export class SysObjectService implements ForSysObjectRetrieval {
   constructor(
     private readonly getSysObjectUC: GetSysObjectUseCase,
     private readonly searchSuggestionsUC: SearchSuggestionsUseCase,

@@ -1,7 +1,7 @@
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
 import { GetAllFavoritosUseCase } from '@favorito/application/use-cases/get-all-favorito.use-case'
-import { ForFavoritoRepositoryPort } from '@favorito/domain/ports/drivens/for-favorito-repository.port'
-import { ForSysObjectRepositoryPort, SysObject } from '@favorito/domain/ports/drivens/for-sysobject-repository.port'
+import { ForFavoritoRepository } from '@favorito/domain/ports/drivens/for-favorito-repository.port'
+import { ForSysObjectRepository, SysObject } from '@favorito/domain/ports/drivens/for-sysobject-repository.port'
 import { FavoriteScopeContext, FavoritoFilter, FavoritoRepoResponse } from '@favorito/domain/schemas/favorito'
 import { Logger } from '@observability/domain/logger'
 import { Meta } from '@shared/domain/schemas/meta'
@@ -29,7 +29,7 @@ function createFakeLogger() {
   return { logger, infoCalls }
 }
 
-function createFakeRepository(overrides: Partial<ForFavoritoRepositoryPort> = {}): ForFavoritoRepositoryPort {
+function createFakeRepository(overrides: Partial<ForFavoritoRepository> = {}): ForFavoritoRepository {
   return {
     createOrUpdate: async () => null,
     findMany: async () => ({ data: [], meta: { limit: 0, total: 0 } }),
@@ -38,7 +38,7 @@ function createFakeRepository(overrides: Partial<ForFavoritoRepositoryPort> = {}
   }
 }
 
-function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepositoryPort> = {}): ForSysObjectRepositoryPort {
+function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepository> = {}): ForSysObjectRepository {
   return {
     findIDsByNameAndSchema: async () => [],
     ...overrides,
