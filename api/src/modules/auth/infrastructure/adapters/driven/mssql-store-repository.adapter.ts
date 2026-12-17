@@ -1,9 +1,9 @@
 import { ForStoreRepository } from '@auth/domain/ports/driven'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
-import { UserTypeEnum } from '@core/store'
 import { MSSQLExecutor } from '@core/store/mssql-query-runner'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
 import { StoreUserSchema } from '@shared/domain/store'
+import { UserTypeEnum } from '@shared/domain/user-type'
 
 import { PREPROD_DBNAME } from '@/config/enviroment'
 

@@ -1,8 +1,8 @@
 import { User } from '@auth/domain/schemas/user'
 import { MssqlUserRepositoryAdapter } from '@auth/infrastructure/adapters/driven/mssql-user-repository.adapter'
-import type { UserType } from '@core/store/mssql-database-connection'
 import type { MSSQLExecutor, MSSQLTransactionContext, MSSQLTransactionRunner } from '@core/store/mssql-query-runner'
 import type { StoreUserSchema } from '@shared/domain/store'
+import type { UserType } from '@shared/domain/user-type'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@core/store/get-static-store-credentials', () => ({

@@ -1,10 +1,10 @@
 import { setDatabaseOperationCallsite } from '@observability/infrastructure/context/request-log-context.storage'
 import { logger } from '@observability/infrastructure/logging/logger-instance'
 import type { StoreUserSchema } from '@shared/domain/store'
+import type { UserType } from '@shared/domain/user-type'
 import sql from 'mssql'
 
 import type { MSSQLConnection } from './mssql-connection'
-import type { UserType } from './mssql-database-connection'
 
 export interface MSSQLParameter {
   name: string

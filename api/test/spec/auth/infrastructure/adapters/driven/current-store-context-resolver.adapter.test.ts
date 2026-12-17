@@ -1,7 +1,7 @@
 import { ForSessionCredentials } from '@auth/domain/ports/driven/for-session-credentials.port'
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
-import { UserTypeEnum } from '@core/store/mssql-database-connection'
+import { UserTypeEnum } from '@shared/domain/user-type'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { authContextControl } = vi.hoisted(() => ({

@@ -1,5 +1,5 @@
-import { UserType } from '@core/store/mssql-database-connection'
 import { StoreUserSchema } from '@shared/domain/store'
+import { UserType } from '@shared/domain/user-type'
 
 export interface SessionCredentials {
   credentials: StoreUserSchema

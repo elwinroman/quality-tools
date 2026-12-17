@@ -1,5 +1,6 @@
 import { InvalidCredentialsException } from '@auth/domain/exceptions'
 import { StoreUserSchema } from '@shared/domain/store'
+import { type UserType, UserTypeEnum } from '@shared/domain/user-type'
 import sql, { ConnectionPool } from 'mssql'
 
 import type { MSSQLConnection } from './mssql-connection'
@@ -8,15 +9,6 @@ import type { MSSQLConnection } from './mssql-connection'
 interface PoolStack {
   [key: string]: ConnectionPool
 }
-
-/** Enum para el tipo de usuario que hace la consulta (externo o interno) */
-export enum UserTypeEnum {
-  Internal = 'internal',
-  External = 'external',
-}
-
-/** Tipo que deriva de los valores del enum UserType */
-export type UserType = UserTypeEnum
 
 export class MSSQLDatabaseConnection implements MSSQLConnection {
   private pools: PoolStack = {} // Almacena múltiples conexiones

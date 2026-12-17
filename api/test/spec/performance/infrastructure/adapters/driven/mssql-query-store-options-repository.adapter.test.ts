@@ -1,6 +1,6 @@
 import type { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
-import { UserTypeEnum } from '@core/store/mssql-database-connection'
 import type { MSSQLExecutor, MSSQLQueryCommand } from '@core/store/mssql-query-runner'
+import { UserTypeEnum } from '@shared/domain/user-type'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
