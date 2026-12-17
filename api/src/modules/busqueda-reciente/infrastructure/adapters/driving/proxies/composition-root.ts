@@ -1,4 +1,4 @@
-import { ProxyBusquedaRecienteService } from '@busqueda-reciente/application/busqueda-reciente-proxy-manager.service'
+import { BusquedaRecienteRegistrationService } from '@busqueda-reciente/application/busqueda-reciente-registration.service'
 import { RegisterBusquedaRecienteUseCase } from '@busqueda-reciente/application/use-cases'
 import { ValkeyCacheBusquedaRecienteRepositoryAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/valkey-busqueda-reciente-repository.adapter'
 import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
@@ -17,7 +17,7 @@ const compositionRoot = () => {
   const registerBusquedaRecienteUseCase = new RegisterBusquedaRecienteUseCase(repository, logger)
 
   // SERVICE ORCHESTRATOR
-  const service = new ProxyBusquedaRecienteService(registerBusquedaRecienteUseCase)
+  const service = new BusquedaRecienteRegistrationService(registerBusquedaRecienteUseCase)
 
   // PROXY ADAPTER
   const registerBusquedaRecienteProxy = new RegisterBusquedaRecienteProxy(service)

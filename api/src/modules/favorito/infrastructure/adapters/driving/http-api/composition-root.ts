@@ -5,7 +5,7 @@ import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
 import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
 import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
 import { mssqlQueryRunner } from '@core/store/mssql-query-runner-instance'
-import { FavoritoManagerService } from '@favorito/application/favorito-manager.service'
+import { FavoritoService } from '@favorito/application/favorito.service'
 import { GetAllFavoritosUseCase } from '@favorito/application/use-cases/get-all-favorito.use-case'
 import { RegisterFavoritoUseCase } from '@favorito/application/use-cases/register-favorito.use-case'
 import { MSSQLFavoritoRepositoryAdapter } from '@favorito/infrastructure/adapters/driven/mssql-favorito-repository.adapter'
@@ -43,7 +43,7 @@ const compositionRoot = () => {
   const getAllFavoritosUC = new GetAllFavoritosUseCase(repository, sysobjectRepository, logger)
 
   // SERVICE ORCHESTRATOR
-  const service = new FavoritoManagerService(registerFavoritoUC, getAllFavoritosUC)
+  const service = new FavoritoService(registerFavoritoUC, getAllFavoritosUC)
 
   // CONTROLLERS
   const registerFavoritoController = new RegisterFavoritoController(service, currentStoreContextResolver, userRepository)

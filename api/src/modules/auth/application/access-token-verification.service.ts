@@ -1,9 +1,9 @@
 import { AccessTokenDecoded } from '@auth/domain/ports/driven/for-token-management.port'
-import { ForProxyAuthenticating } from '@auth/domain/ports/driving/for-proxy-authenticating.port'
+import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
 
 import { VerifyAccessTokenUseCase } from './use-cases'
 
-export class ProxyAuthenticatorService implements ForProxyAuthenticating {
+export class AccessTokenVerificationService implements ForVerifyingAccessToken {
   constructor(private readonly verifyAccessTokenUC: VerifyAccessTokenUseCase) {}
 
   async verifyAccessToken(token: string): Promise<AccessTokenDecoded> {

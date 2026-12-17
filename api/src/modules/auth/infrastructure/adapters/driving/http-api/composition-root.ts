@@ -1,4 +1,4 @@
-import { HttpAuthenticatorService } from '@auth/application/http-authenticator.service'
+import { AuthenticatorService } from '@auth/application/authenticator.service'
 import {
   CheckSessionUseCase,
   ListDatabasesUseCase,
@@ -69,7 +69,7 @@ const compositionMock = () => {
   const switchDatabaseUseCase = new SwitchDatabaseUseCase(sessionCredentialStore, storeRepositoty, logger)
 
   // SERVICE ORCHESTRATOR
-  const controlAuthenticatorService = new HttpAuthenticatorService(
+  const controlAuthenticatorService = new AuthenticatorService(
     loginUseCase,
     logoutUseCase,
     refreshTokenUseCase,

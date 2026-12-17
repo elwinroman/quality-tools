@@ -1,7 +1,7 @@
 import { Logger } from '@observability/domain/logger'
 import { TIPO_ACCION } from '@sysobject/application/constants/action-type.constant'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
-import { ForProxyBusquedaRecienteRegistration } from '@sysobject/domain/ports/driven/for-proxy-busqueda-reciente-registration.port'
+import { ForBusquedaRecienteRegistration } from '@sysobject/domain/ports/driven/for-busqueda-reciente-registration.port'
 import { ForSysObjectRepository } from '@sysobject/domain/ports/driven/for-sysobject-repository.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
@@ -13,7 +13,7 @@ export class GetSysObjectUseCase {
   constructor(
     private readonly sysObjectRepository: ForSysObjectRepository,
     private readonly registerSearchLogUC: RegisterSearchLogUseCase,
-    private readonly registerBusquedaRecienteProxy: ForProxyBusquedaRecienteRegistration,
+    private readonly registerBusquedaRecienteProxy: ForBusquedaRecienteRegistration,
     private readonly logger: Logger,
   ) {}
 

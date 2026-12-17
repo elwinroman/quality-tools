@@ -4,7 +4,7 @@ import { BusquedaRecienteInput } from '@busqueda-reciente/domain/schemas/busqued
  * Puerto de proxy para la gestión de búsquedas recientes.
  * Se encarga de registrar o actualizar la fecha de una búsqueda reciente.
  */
-export interface ForProxyManagingBusquedaReciente {
+export interface ForBusquedaRecienteRegistration {
   /**
    * Registra una nueva búsqueda reciente. Si ya existe una igual, actualiza su fecha.
    * @param busquedaRecienteInput - Datos de la búsqueda reciente a registrar o actualizar.

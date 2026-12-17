@@ -1,12 +1,12 @@
 import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
-import { ForHttpAuthenticating } from '@auth/domain/ports/driving/for-http-authenticating.port'
+import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { NextFunction, Request, Response } from 'express'
 
 import { SwitchDatabaseSchema } from './switch-database.dto'
 
 export class SwitchDatabaseController {
   constructor(
-    private readonly authenticatorService: ForHttpAuthenticating,
+    private readonly authenticatorService: ForAuthenticating,
     private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 

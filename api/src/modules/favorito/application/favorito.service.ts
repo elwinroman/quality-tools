@@ -12,7 +12,12 @@ import { Meta } from '@shared/domain/schemas/meta'
 import { GetAllFavoritosUseCase } from './use-cases/get-all-favorito.use-case'
 import { RegisterFavoritoUseCase } from './use-cases/register-favorito.use-case'
 
-export class FavoritoManagerService implements ForFavoritoManaging {
+/**
+ * Servicio de aplicación de favorito: implementa el puerto driving y orquesta
+ * los casos de uso. No contiene lógica de negocio; si una operación necesita
+ * coordinar varios casos de uso (o una transacción), vive aquí.
+ */
+export class FavoritoService implements ForFavoritoManaging {
   constructor(
     private readonly registerFavoritoUC: RegisterFavoritoUseCase,
     private readonly getAllFavoritosUC: GetAllFavoritosUseCase,
