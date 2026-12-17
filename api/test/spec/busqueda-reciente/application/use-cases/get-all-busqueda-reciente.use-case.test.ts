@@ -1,6 +1,6 @@
 import { GetAllBusquedasRecientesUseCase } from '@busqueda-reciente/application/use-cases/get-all-busqueda-reciente.use-case'
-import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
-import { ForSysObjectRepository, SysObject } from '@busqueda-reciente/domain/ports/drivens/for-sysobject-repository.port'
+import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/driven/for-busqueda-reciente-repository.port'
+import { ForSysObjectRepository, SysObject } from '@busqueda-reciente/domain/ports/driven/for-sysobject-repository.port'
 import { BusquedaRecienteFilter, BusquedaRecienteRepoResponse } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
 import { Logger } from '@observability/domain/logger'

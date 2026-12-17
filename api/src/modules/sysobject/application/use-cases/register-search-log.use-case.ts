@@ -1,5 +1,5 @@
 import { Logger } from '@observability/domain/logger'
-import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/drivens/for-log-repository.port'
+import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/driven/for-log-repository.port'
 import { RegisterSearchLogErrorException } from '@sysobject/infrastructure/exceptions/register-search-log-error.exception'
 
 export class RegisterSearchLogUseCase {

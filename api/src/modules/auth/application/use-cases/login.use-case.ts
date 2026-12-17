@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 
 import { PermissionDenyException } from '@auth/domain/exceptions'
-import { ForSessionCredentials, ForStoreRepository, ForTokenManagement, ForUserRepository } from '@auth/domain/ports/drivens'
+import { ForSessionCredentials, ForStoreRepository, ForTokenManagement, ForUserRepository } from '@auth/domain/ports/driven'
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
 import { User } from '@auth/domain/schemas/user'
 import { Logger } from '@observability/domain/logger'

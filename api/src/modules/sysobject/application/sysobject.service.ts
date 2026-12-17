@@ -1,4 +1,4 @@
-import { ForSysObjectRetrieval } from '@sysobject/domain/ports/drivers/for-sysobject-retrieval.port'
+import { ForSysObjectRetrieval } from '@sysobject/domain/ports/driving/for-sysobject-retrieval.port'
 import { LogObjectContext, LogProdObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import {

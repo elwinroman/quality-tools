@@ -1,4 +1,4 @@
-import { AccessTokenDecoded, ForSessionCredentials, ForTokenManagement, ForTokenRevocation } from '@auth/domain/ports/drivens'
+import { AccessTokenDecoded, ForSessionCredentials, ForTokenManagement, ForTokenRevocation } from '@auth/domain/ports/driven'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { Logger } from '@observability/domain/logger'
 import { LoggerContext } from '@observability/domain/logger-context'

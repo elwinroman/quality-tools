@@ -1,5 +1,5 @@
 import { Logger } from '@observability/domain/logger'
-import { ForSysObjectRepository } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
+import { ForSysObjectRepository } from '@sysobject/domain/ports/driven/for-sysobject-repository.port'
 import { SysObjectDependency, SysObjectRelationsResult } from '@sysobject/domain/schemas/sysobject'
 
 /**

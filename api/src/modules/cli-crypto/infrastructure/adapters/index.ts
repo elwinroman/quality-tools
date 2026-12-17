@@ -1,2 +1,2 @@
-export * from './drivens'
-export * from './drivers'
+export * from './driven'
+export * from './driving'

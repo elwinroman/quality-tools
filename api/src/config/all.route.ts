@@ -1,12 +1,12 @@
-import { authRouter } from '@auth/infrastructure/adapters/drivers/http-api/auth.router'
-import { busquedaRecienteRouter } from '@busqueda-reciente/infrastructure/adapters/drivers/http-api/busqueda-reciente.router'
-// import { finLogRouter } from '@finlog/infrastructure/adapters/drivers/http-api/fin-log.router'
-import { sysObjectRouter } from '@sysobject/infrastructure/adapters/drivers/http/sysobject.route'
+import { authRouter } from '@auth/infrastructure/adapters/driving/http-api/auth.router'
+import { busquedaRecienteRouter } from '@busqueda-reciente/infrastructure/adapters/driving/http-api/busqueda-reciente.router'
+// import { finLogRouter } from '@finlog/infrastructure/adapters/driving/http-api/fin-log.router'
+import { sysObjectRouter } from '@sysobject/infrastructure/adapters/driving/http/sysobject.route'
 import { Router } from 'express'
 
-import { favoritoRouter } from '@/modules/favorito/infrastructure/adapters/drivers/http-api/favorito.router'
-import { healthRouter } from '@/modules/health/infrastructure/adapters/drivers/http/health.router'
-import { performanceRouter } from '@/modules/performance/infrastructure/adapters/drivers/http/performance.router'
+import { favoritoRouter } from '@/modules/favorito/infrastructure/adapters/driving/http-api/favorito.router'
+import { healthRouter } from '@/modules/health/infrastructure/adapters/driving/http/health.router'
+import { performanceRouter } from '@/modules/performance/infrastructure/adapters/driving/http/performance.router'
 
 export function createAllRouter(): Router {
   const router = Router()

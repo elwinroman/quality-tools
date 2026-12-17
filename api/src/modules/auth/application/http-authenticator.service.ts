@@ -1,5 +1,5 @@
-import { AccessTokenDecoded, NewTokens } from '@auth/domain/ports/drivens/for-token-management.port'
-import { ForHttpAuthenticating } from '@auth/domain/ports/drivers/for-http-authenticating.port'
+import { AccessTokenDecoded, NewTokens } from '@auth/domain/ports/driven/for-token-management.port'
+import { ForHttpAuthenticating } from '@auth/domain/ports/driving/for-http-authenticating.port'
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
 import { StoreUserSchema } from '@shared/domain/store'

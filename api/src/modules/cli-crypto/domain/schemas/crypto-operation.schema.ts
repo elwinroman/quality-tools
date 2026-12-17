@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { CRYPTO_OPERATIONS } from '../ports/drivers'
+import { CRYPTO_OPERATIONS } from '../ports/driving'
 
 export const cryptoOperationInputSchema = z.object({
   operation: z.enum([CRYPTO_OPERATIONS.ENCRYPT, CRYPTO_OPERATIONS.DECRYPT, CRYPTO_OPERATIONS.EXIT]),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { DecryptCredentialUseCase } from '@/modules/cli-crypto/application/use-cases/decrypt-credential.use-case'
-import { ForCrypto } from '@/modules/cli-crypto/domain/ports/drivens/for-crypto.port'
+import { ForCrypto } from '@/modules/cli-crypto/domain/ports/driven/for-crypto.port'
 
 function createFakeCryptoService(overrides: Partial<ForCrypto> = {}) {
   const decrypted: string[] = []

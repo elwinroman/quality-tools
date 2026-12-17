@@ -1,4 +1,4 @@
-import { ForStoreRepository } from '@auth/domain/ports/drivens'
+import { ForStoreRepository } from '@auth/domain/ports/driven'
 import { Logger } from '@observability/domain/logger'
 import { StoreUserSchema } from '@shared/domain/store'
 
