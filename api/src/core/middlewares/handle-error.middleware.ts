@@ -1,10 +1,9 @@
 import { BaseError } from '@core/exceptions/base-error'
-import { InfrastructureError } from '@core/infrastructure-error.exception'
+import { BusinessError } from '@core/exceptions/business-error'
+import { TechnicalError } from '@core/exceptions/technical-error'
 import { isMSSQLError, mapMSSQLError } from '@core/store/map-mssql-error'
 import { logger } from '@observability/infrastructure/logging/logger-instance'
-import { ApplicationError } from '@shared/application/application-error'
 import { SafeInternalServerErrorException, ValidationException } from '@shared/application/exceptions'
-import { DomainError } from '@shared/domain/domain-error'
 import { NextFunction, Request, Response } from 'express'
 import { ZodError } from 'zod'
 
@@ -18,14 +17,15 @@ import { formatZodErrors } from '../utils/format-zod-errors.util'
  *
  * Los errores son AUTO-CONTENIDOS: cada excepción define su propio
  * status HTTP y código de error en la propiedad `metadata`.
+ * La clasificación es por NATURALEZA, no por capa.
  *
  * Flujo:
  * - ZodError → ValidationException (422)
  * - Error crudo de MSSQL (RequestError/ConnectionError/PreparedStatementError/TransactionError)
- *   → excepción de infraestructura mapeada y SafeInternalServerErrorException (500, enmascarado).
+ *   → excepción técnica mapeada y SafeInternalServerErrorException (500, enmascarado).
  *   El ejecutor ya no envuelve errores: la clasificación de errores de base de datos vive aquí.
- * - DomainError/ApplicationError → Se expone al cliente (status/code del error)
- * - InfrastructureError → SafeInternalServerErrorException (500, enmascarado)
+ * - BusinessError (reglas de negocio, validaciones, auth) → Se expone al cliente (status/code del error)
+ * - TechnicalError (fallos del servidor o de una dependencia) → SafeInternalServerErrorException (500, enmascarado)
  * - Otros → SafeInternalServerErrorException (500, fallback, enmascarado)
  */
 export function handleErrorMiddleware(err: unknown, req: Request, res: Response, _next: NextFunction) {
@@ -55,24 +55,17 @@ export function handleErrorMiddleware(err: unknown, req: Request, res: Response,
       break
     }
 
-    // Errores de dominio (reglas de negocio) - SE EXPONEN al cliente
-    case err instanceof DomainError: {
+    // Errores de negocio: el cliente/usuario/config puede corregirlos - SE EXPONEN al cliente
+    case err instanceof BusinessError: {
       const level = err.metadata.logLevel ?? 'warn'
       logger[level](err.message, { err })
       error = err
       break
     }
 
-    // Errores de aplicación (validaciones, auth) - SE EXPONEN al cliente
-    case err instanceof ApplicationError: {
-      const level = err.metadata.logLevel ?? 'warn'
-      logger[level](err.message, { err })
-      error = err
-      break
-    }
-
-    // Errores de infraestructura (incluye los fallos de base de datos no clasificados) - SE ENMASCARAN
-    case err instanceof InfrastructureError:
+    // Errores técnicos (fallos del servidor o de una dependencia, incluye los fallos
+    // de base de datos no clasificados) - SE ENMASCARAN
+    case err instanceof TechnicalError:
       sentryScopeError(err)
       logger.error(err.message, { err })
       error = new SafeInternalServerErrorException()

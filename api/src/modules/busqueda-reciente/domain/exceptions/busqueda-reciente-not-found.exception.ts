@@ -1,6 +1,6 @@
-import { DomainError } from '@shared/domain/domain-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
-export class BusquedaRecienteNotFoundException extends DomainError {
+export class BusquedaRecienteNotFoundException extends BusinessError {
   readonly type = 'BusquedaRecienteNotFoundException'
   static readonly title = 'Búsqueda reciente no encontrada'
   readonly detail: string

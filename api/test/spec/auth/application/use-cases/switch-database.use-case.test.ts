@@ -2,8 +2,8 @@ import { SelectedDatabaseConflictException } from '@auth/application/exceptions/
 import { SwitchDatabaseUseCase } from '@auth/application/use-cases/switch-database.use-case'
 import { ForStoreRepositoryPort } from '@auth/domain/ports/drivens/for-store-repository.port'
 import { SessionCredentialStore } from '@auth/domain/ports/drivens/session-credential-store.port'
+import { BusinessError } from '@core/exceptions/business-error'
 import { Logger } from '@observability/domain/logger'
-import { ApplicationError } from '@shared/application/application-error'
 import { StoreUserSchema } from '@shared/domain/store'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -80,7 +80,7 @@ describe('SwitchDatabaseUseCase', () => {
     const execution = useCase.execute(17, 'session-42', 'requested', credentials)
 
     await expect(execution).rejects.toBeInstanceOf(SelectedDatabaseConflictException)
-    await expect(execution).rejects.toBeInstanceOf(ApplicationError)
+    await expect(execution).rejects.toBeInstanceOf(BusinessError)
     await expect(execution).rejects.toMatchObject({
       type: 'SelectedDatabaseConflictException',
       status: 409,

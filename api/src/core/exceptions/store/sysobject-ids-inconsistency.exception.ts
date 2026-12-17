@@ -1,6 +1,6 @@
-import { InfrastructureError } from '@core/infrastructure-error.exception'
+import { TechnicalError } from '@core/exceptions/technical-error'
 
-export class SysobjectIdsInconsistencyException extends InfrastructureError {
+export class SysobjectIdsInconsistencyException extends TechnicalError {
   readonly type = 'SysobjectIdsInconsistencyException'
   static readonly title = 'Inconsistencia en los IDs de objetos'
   readonly detail: string

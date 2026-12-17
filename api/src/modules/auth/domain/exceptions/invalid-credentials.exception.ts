@@ -1,6 +1,6 @@
-import { DomainError } from '@shared/domain/domain-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
-export class InvalidCredentialsException extends DomainError {
+export class InvalidCredentialsException extends BusinessError {
   readonly type = 'InvalidCredentialsException'
   static readonly title = 'Autenticación fallida'
   readonly detail: string

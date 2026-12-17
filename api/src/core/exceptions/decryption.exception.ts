@@ -1,6 +1,6 @@
-import { InfrastructureError } from '@core/infrastructure-error.exception'
+import { TechnicalError } from '@core/exceptions/technical-error'
 
-export class DecryptionException extends InfrastructureError {
+export class DecryptionException extends TechnicalError {
   readonly type = 'DecryptionException'
   static readonly title = 'Error de desencriptación'
   readonly detail: string

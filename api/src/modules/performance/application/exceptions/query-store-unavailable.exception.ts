@@ -1,4 +1,4 @@
-import { ApplicationError } from '@shared/application/application-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
 import { type QueryStoreActualState, QueryStoreActualStateList } from '@/modules/performance/domain/query-store-options'
 
@@ -16,7 +16,7 @@ const DETAIL_BY_REASON: Readonly<Record<string, string>> = {
   [QueryStoreActualStateList.ERROR]: 'Query Store entró en un estado de error en la base de datos actual y no puede generar el reporte.',
 }
 
-export class QueryStoreUnavailableException extends ApplicationError {
+export class QueryStoreUnavailableException extends BusinessError {
   readonly type = 'QueryStoreUnavailableException'
   static readonly title = 'Query Store no disponible'
   readonly detail: string

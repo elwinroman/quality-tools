@@ -1,6 +1,6 @@
-import { InfrastructureError } from '@core/infrastructure-error.exception'
+import { TechnicalError } from '@core/exceptions/technical-error'
 
-export class DatabaseConnectionErrorException extends InfrastructureError {
+export class DatabaseConnectionErrorException extends TechnicalError {
   readonly type = 'DatabaseConnectionErrorException'
   static readonly title = 'Error de conexión a base de datos'
   readonly detail: string

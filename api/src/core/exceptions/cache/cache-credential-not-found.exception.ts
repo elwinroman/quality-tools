@@ -1,6 +1,6 @@
-import { InfrastructureError } from '@core/infrastructure-error.exception'
+import { TechnicalError } from '@core/exceptions/technical-error'
 
-export class CacheCredentialNotFoundException extends InfrastructureError {
+export class CacheCredentialNotFoundException extends TechnicalError {
   readonly type = 'CacheCredentialNotFoundException'
   static readonly title = 'Credenciales no encontradas en caché'
   readonly detail: string

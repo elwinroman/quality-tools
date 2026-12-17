@@ -1,6 +1,6 @@
-import { DomainError } from '../domain-error'
+import { TechnicalError } from '@core/exceptions/technical-error'
 
-export class InternalServerErrorException extends DomainError {
+export class InternalServerErrorException extends TechnicalError {
   readonly type = 'InternalServerErrorException'
   static readonly title = 'Error interno del sistema'
   readonly detail: string

@@ -1,4 +1,4 @@
-import { ApplicationError } from '@shared/application/application-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
 /**
  * logLevel: 'debug' → no se envía a Grafana/Loki (nivel mínimo de Loki: info).
@@ -8,7 +8,7 @@ import { ApplicationError } from '@shared/application/application-error'
  * una estrategia de seguridad aparte (ej: reutilización de jti, detección de IP/User-Agent anómalo,
  * o detección de tokens expirados hace demasiado tiempo). Eso NO debe resolverse con logLevel.
  */
-export class TokenExpiredException extends ApplicationError {
+export class TokenExpiredException extends BusinessError {
   readonly type = 'TokenExpiredException'
   static readonly title = 'Autenticación expirada'
   readonly detail: string

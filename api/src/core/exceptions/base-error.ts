@@ -32,7 +32,7 @@ export interface BaseErrorClass {
  *
  * @example
  * ```typescript
- * export class MyException extends DomainError {
+ * export class MyException extends BusinessError {
  *   static readonly metadata = { status: 400, errorCode: 1000 }
  *   static readonly title = 'Mi error'
  *

@@ -1,6 +1,6 @@
-import { ApplicationError } from '@shared/application/application-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
-export class SelectedDatabaseConflictException extends ApplicationError {
+export class SelectedDatabaseConflictException extends BusinessError {
   readonly type = 'SelectedDatabaseConflictException'
   static readonly title = 'Cambio de base de datos en conflicto'
   readonly detail =

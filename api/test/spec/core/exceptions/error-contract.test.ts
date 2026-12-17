@@ -6,6 +6,7 @@ import { InvalidCredentialsException } from '@auth/domain/exceptions/invalid-cre
 import { PermissionDenyException } from '@auth/domain/exceptions/permission-deny.exceptions'
 import { BusquedaRecienteNotFoundException } from '@busqueda-reciente/domain/exceptions/busqueda-reciente-not-found.exception'
 import { BaseError } from '@core/exceptions/base-error'
+import { BusinessError } from '@core/exceptions/business-error'
 import { CacheConnectionErrorException } from '@core/exceptions/cache/cache-connection-error.exception'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { DecryptionException } from '@core/exceptions/decryption.exception'
@@ -15,14 +16,12 @@ import { DatabasePreparedStatementErrorException } from '@core/exceptions/store/
 import { DatabaseRequestErrorException } from '@core/exceptions/store/database-request-error.exception'
 import { DatabaseTransactionErrorException } from '@core/exceptions/store/database-transaction-error.exception'
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
-import { InfrastructureError } from '@core/infrastructure-error.exception'
-import { ApplicationError } from '@shared/application/application-error'
+import { TechnicalError } from '@core/exceptions/technical-error'
 import { ForbiddenException } from '@shared/application/exceptions/forbidden.exception'
 import { RouteNotFoundException } from '@shared/application/exceptions/route-not-found.exception'
 import { SafeInternalServerErrorException } from '@shared/application/exceptions/safe-internal-error.exception'
 import { UnauthorizedException } from '@shared/application/exceptions/unauthorized.exception'
 import { ValidationException } from '@shared/application/exceptions/validation.exception'
-import { DomainError } from '@shared/domain/domain-error'
 import { InternalServerErrorException } from '@shared/domain/exceptions/internal-server-error.exception'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
@@ -32,27 +31,26 @@ import { describe, expect, it } from 'vitest'
 /**
  * Base classes the global error middleware routes on.
  *
- * `domain` and `application` errors are exposed to the client with their own
- * `status`/`errorCode`/`detail`; `infrastructure` errors are masked behind a
+ * `business` errors are exposed to the client with their own
+ * `status`/`errorCode`/`detail`; `technical` errors are masked behind a
  * SafeInternalServerErrorException. Extending the wrong base silently changes
  * whether `detail` reaches the client, so every case asserts both the expected
- * base and the absence of the other two.
+ * base and the absence of the other one.
  */
 const BASE_CLASSES = {
-  domain: DomainError,
-  application: ApplicationError,
-  infrastructure: InfrastructureError,
+  business: BusinessError,
+  technical: TechnicalError,
 } as const
 
-type ErrorLayer = keyof typeof BASE_CLASSES
+type ErrorNature = keyof typeof BASE_CLASSES
 
-const ERROR_LAYERS = Object.keys(BASE_CLASSES) as ErrorLayer[]
+const ERROR_NATURES = Object.keys(BASE_CLASSES) as ErrorNature[]
 
 interface ErrorContractCase {
   /** Test label; also used as the describe.each section title. */
   name: string
-  /** Layer whose base class decides the middleware routing. */
-  layer: ErrorLayer
+  /** Nature whose base class decides the middleware routing. */
+  nature: ErrorNature
   /** Builds a fresh instance with deterministic constructor arguments. */
   create: () => BaseError
   status: number
@@ -65,10 +63,10 @@ interface ErrorContractCase {
 }
 
 const errorContractCases: ErrorContractCase[] = [
-  // Infrastructure layer: masked by the middleware.
+  // Technical nature: masked by the middleware.
   {
     name: 'CacheConnectionErrorException',
-    layer: 'infrastructure',
+    nature: 'technical',
     create: () => new CacheConnectionErrorException('timeout'),
     status: 500,
     errorCode: 5100,
@@ -79,7 +77,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'CacheCredentialNotFoundException',
-    layer: 'infrastructure',
+    nature: 'technical',
     create: () => new CacheCredentialNotFoundException(42),
     status: 500,
     errorCode: 5101,
@@ -91,7 +89,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'DecryptionException con preview largo',
-    layer: 'infrastructure',
+    nature: 'technical',
     create: () => new DecryptionException('abcdefgh'),
     status: 500,
     errorCode: 5200,
@@ -103,7 +101,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'DecryptionException con preview corto',
-    layer: 'infrastructure',
+    nature: 'technical',
     create: () => new DecryptionException('abc'),
     status: 500,
     errorCode: 5200,
@@ -115,7 +113,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'DatabaseConnectionErrorException',
-    layer: 'infrastructure',
+    nature: 'technical',
     create: () => new DatabaseConnectionErrorException('ECONNCLOSED', 'Connection is closed'),
     status: 500,
     errorCode: 5000,
@@ -126,7 +124,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'DatabaseRequestErrorException',
-    layer: 'infrastructure',
+    nature: 'technical',
     create: () => new DatabaseRequestErrorException('EREQUEST', 'Invalid request'),
     status: 500,
     errorCode: 5002,
@@ -137,7 +135,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'DatabasePreparedStatementErrorException',
-    layer: 'infrastructure',
+    nature: 'technical',
     create: () => new DatabasePreparedStatementErrorException('EPREPARE', 'Invalid prepared statement'),
     status: 500,
     errorCode: 5003,
@@ -148,7 +146,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'DatabaseTransactionErrorException',
-    layer: 'infrastructure',
+    nature: 'technical',
     create: () => new DatabaseTransactionErrorException('ETRAN', 'Invalid transaction'),
     status: 500,
     errorCode: 5004,
@@ -159,7 +157,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'DatabaseErrorMappingException',
-    layer: 'infrastructure',
+    nature: 'technical',
     create: () => new DatabaseErrorMappingException('EMAP', 'Unmapped error'),
     status: 500,
     errorCode: 5005,
@@ -170,7 +168,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'SysobjectIdsInconsistencyException',
-    layer: 'infrastructure',
+    nature: 'technical',
     create: () => new SysobjectIdsInconsistencyException(2, 1),
     status: 500,
     errorCode: 5300,
@@ -181,7 +179,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'RegisterSearchLogErrorException',
-    layer: 'infrastructure',
+    nature: 'technical',
     create: () => new RegisterSearchLogErrorException('vwOrders', 'dbo'),
     status: 500,
     errorCode: 5001,
@@ -191,10 +189,10 @@ const errorContractCases: ErrorContractCase[] = [
     message: '[sysobject] Error al registrar log de búsqueda: dbo.vwOrders',
   },
 
-  // Domain layer: exposed with its own metadata.
+  // Former domain-layer exceptions: classified by nature (see each case).
   {
     name: 'InternalServerErrorException',
-    layer: 'domain',
+    nature: 'technical',
     create: () => new InternalServerErrorException(),
     status: 500,
     errorCode: 1002,
@@ -205,7 +203,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'SysObjectNotFoundException',
-    layer: 'domain',
+    nature: 'business',
     create: () => new SysObjectNotFoundException(123),
     status: 404,
     errorCode: 3000,
@@ -216,7 +214,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'ProdSysObjectNotFoundException',
-    layer: 'domain',
+    nature: 'business',
     create: () => new ProdSysObjectNotFoundException('vwOrders', 'dbo'),
     status: 404,
     errorCode: 3001,
@@ -227,7 +225,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'BusquedaRecienteNotFoundException',
-    layer: 'domain',
+    nature: 'business',
     create: () => new BusquedaRecienteNotFoundException('abc'),
     status: 404,
     errorCode: 4000,
@@ -238,7 +236,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'PermissionDenyException',
-    layer: 'domain',
+    nature: 'business',
     create: () => new PermissionDenyException(),
     status: 403,
     errorCode: 2005,
@@ -250,7 +248,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'InvalidCredentialsException',
-    layer: 'domain',
+    nature: 'business',
     create: () => new InvalidCredentialsException('El usuario no existe.'),
     status: 401,
     errorCode: 2000,
@@ -260,10 +258,10 @@ const errorContractCases: ErrorContractCase[] = [
     message: '[auth] Credenciales inválidas',
   },
 
-  // Application layer: exposed with its own metadata.
+  // Application layer exceptions: classified by nature (see each case).
   {
     name: 'ValidationException',
-    layer: 'application',
+    nature: 'business',
     create: () => new ValidationException(['body.database: Required']),
     status: 422,
     errorCode: 1000,
@@ -274,7 +272,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'RouteNotFoundException',
-    layer: 'application',
+    nature: 'business',
     create: () => new RouteNotFoundException('/api/foo'),
     status: 404,
     errorCode: 1001,
@@ -286,7 +284,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'UnauthorizedException',
-    layer: 'application',
+    nature: 'business',
     create: () => new UnauthorizedException(),
     status: 401,
     errorCode: 1004,
@@ -297,7 +295,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'SafeInternalServerErrorException',
-    layer: 'application',
+    nature: 'technical',
     create: () => new SafeInternalServerErrorException(),
     status: 500,
     errorCode: 1003,
@@ -308,7 +306,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'ForbiddenException',
-    layer: 'application',
+    nature: 'business',
     create: () => new ForbiddenException(),
     status: 403,
     errorCode: 1005,
@@ -319,7 +317,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'NotProvidedTokenException',
-    layer: 'application',
+    nature: 'business',
     create: () => new NotProvidedTokenException('access token'),
     status: 401,
     errorCode: 2004,
@@ -330,7 +328,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'TokenExpiredException',
-    layer: 'application',
+    nature: 'business',
     create: () => new TokenExpiredException('refresh token'),
     status: 401,
     errorCode: 2003,
@@ -342,7 +340,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'UserAlreadyAuthenticatedException',
-    layer: 'application',
+    nature: 'business',
     create: () => new UserAlreadyAuthenticatedException(),
     status: 409,
     errorCode: 2001,
@@ -353,7 +351,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'SelectedDatabaseConflictException',
-    layer: 'application',
+    nature: 'business',
     create: () => new SelectedDatabaseConflictException(),
     status: 409,
     errorCode: 2002,
@@ -365,7 +363,7 @@ const errorContractCases: ErrorContractCase[] = [
 ]
 
 describe('Contrato de errores de la API', () => {
-  describe.each(errorContractCases)('$name', ({ layer, create, status, errorCode, title, type, detail, message, logLevel }) => {
+  describe.each(errorContractCases)('$name', ({ nature, create, status, errorCode, title, type, detail, message, logLevel }) => {
     it('expone status, errorCode, título y tipo propios', () => {
       const error = create()
 
@@ -386,10 +384,10 @@ describe('Contrato de errores de la API', () => {
     it('hereda de la base que define si su detail se expone o se enmascara', () => {
       const error = create()
 
-      expect(error instanceof BASE_CLASSES[layer]).toBe(true)
-      for (const otherLayer of ERROR_LAYERS) {
-        if (otherLayer === layer) continue
-        expect(error instanceof BASE_CLASSES[otherLayer]).toBe(false)
+      expect(error instanceof BASE_CLASSES[nature]).toBe(true)
+      for (const otherNature of ERROR_NATURES) {
+        if (otherNature === nature) continue
+        expect(error instanceof BASE_CLASSES[otherNature]).toBe(false)
       }
     })
   })

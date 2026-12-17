@@ -1,6 +1,6 @@
-import { ApplicationError } from '../application-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
-export class RouteNotFoundException extends ApplicationError {
+export class RouteNotFoundException extends BusinessError {
   readonly type = 'RouteNotFoundException'
   static readonly title = 'Ruta no encontrada'
   readonly detail: string

@@ -1,6 +1,6 @@
-import { DomainError } from '@shared/domain/domain-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
-export class SysObjectNotFoundException extends DomainError {
+export class SysObjectNotFoundException extends BusinessError {
   readonly type = 'SysObjectNotFoundException'
   static readonly title = 'Objeto no encontrado'
   readonly detail: string
