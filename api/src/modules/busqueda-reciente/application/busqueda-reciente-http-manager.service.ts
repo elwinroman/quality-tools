@@ -1,4 +1,4 @@
-import { ForHttpManagingBusquedaReciente } from '@busqueda-reciente/domain/ports/drivers/for-http-managing-busqueda-reciente.port'
+import { ForHttpManagingBusquedaReciente } from '@busqueda-reciente/domain/ports/driving/for-http-managing-busqueda-reciente.port'
 import { BusquedaRecienteFilter, BusquedaRecienteResponse, Context } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { Meta } from '@shared/domain/schemas/meta'
 

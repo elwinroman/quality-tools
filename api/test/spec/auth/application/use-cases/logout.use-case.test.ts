@@ -5,8 +5,8 @@ import {
   NewTokens,
   RefreshTokenDecoded,
   TokenTypeEnum,
-} from '@auth/domain/ports/drivens/for-token-management.port'
-import { ForTokenRevocation, RevocableToken } from '@auth/domain/ports/drivens/for-token-revocation.port'
+} from '@auth/domain/ports/driven/for-token-management.port'
+import { ForTokenRevocation, RevocableToken } from '@auth/domain/ports/driven/for-token-revocation.port'
 import { Logger } from '@observability/domain/logger'
 import { LoggerContext, LoggerContextUpdate } from '@observability/domain/logger-context'
 import { describe, expect, it } from 'vitest'

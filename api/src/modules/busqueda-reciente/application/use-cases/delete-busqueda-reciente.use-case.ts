@@ -1,5 +1,5 @@
 import { BusquedaRecienteNotFoundException } from '@busqueda-reciente/domain/exceptions/busqueda-reciente-not-found.exception'
-import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/drivens/for-busqueda-reciente-repository.port'
+import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/driven/for-busqueda-reciente-repository.port'
 import { Context } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { Logger } from '@observability/domain/logger'
 

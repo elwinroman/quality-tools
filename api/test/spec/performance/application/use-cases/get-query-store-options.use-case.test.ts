@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { QueryStoreUnavailableException } from '@/modules/performance/application/exceptions/query-store-unavailable.exception'
 import { GetQueryStoreOptionsUseCase } from '@/modules/performance/application/use-cases/get-query-store-options.use-case'
-import type { ForQueryStoreOptionsRepository } from '@/modules/performance/domain/ports/drivens/for-query-store-options-repository.port'
+import type { ForQueryStoreOptionsRepository } from '@/modules/performance/domain/ports/driven/for-query-store-options-repository.port'
 import {
   QueryStoreActualStateList,
   QueryStoreCaptureModeList,

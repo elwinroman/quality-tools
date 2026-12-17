@@ -1,6 +1,6 @@
 import { Logger } from '@observability/domain/logger'
 import { GetSysObjectDependenciesUseCase } from '@sysobject/application/use-cases/get-sysobject-dependencies.use-case'
-import { ForSysObjectRepository } from '@sysobject/domain/ports/drivens/for-sysobject-repository.port'
+import { ForSysObjectRepository } from '@sysobject/domain/ports/driven/for-sysobject-repository.port'
 import { SysObjectDependency, SysObjectRelationsResult, SysObjectRelationsWarning } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it } from 'vitest'
 

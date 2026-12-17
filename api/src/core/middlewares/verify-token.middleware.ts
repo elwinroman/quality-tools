@@ -1,5 +1,5 @@
 import { TokenExpiredException } from '@auth/application/exceptions'
-import { authenticatorProxyAdapter } from '@auth/infrastructure/adapters/drivers/proxies/composition-root'
+import { authenticatorProxyAdapter } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
 import { setAuthContext } from '@auth/infrastructure/auth-context'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { extractBearerToken } from '@core/utils'

@@ -1,4 +1,4 @@
-import { ForTokenManagement, ForTokenRevocation, NewTokens } from '@auth/domain/ports/drivens'
+import { ForTokenManagement, ForTokenRevocation, NewTokens } from '@auth/domain/ports/driven'
 import { Logger } from '@observability/domain/logger'
 import { LoggerContext } from '@observability/domain/logger-context'
 

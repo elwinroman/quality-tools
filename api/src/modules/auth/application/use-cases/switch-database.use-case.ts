@@ -1,5 +1,5 @@
 import { SelectedDatabaseConflictException } from '@auth/application/exceptions/selected-database-conflict.exception'
-import { ForSessionCredentials, ForStoreRepository } from '@auth/domain/ports/drivens'
+import { ForSessionCredentials, ForStoreRepository } from '@auth/domain/ports/driven'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
 import { Logger } from '@observability/domain/logger'
 import { StoreUserSchema } from '@shared/domain/store'

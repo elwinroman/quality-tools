@@ -1,4 +1,4 @@
-import { ForFavoritoRepository } from '@favorito/domain/ports/drivens/for-favorito-repository.port'
+import { ForFavoritoRepository } from '@favorito/domain/ports/driven/for-favorito-repository.port'
 import {
   FavoriteScopeContext,
   FavoriteScopeKind,

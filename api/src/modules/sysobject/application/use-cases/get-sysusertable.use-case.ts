@@ -1,8 +1,8 @@
 import { Logger } from '@observability/domain/logger'
 import { TIPO_ACCION } from '@sysobject/application/constants/action-type.constant'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
-import { ForProxyBusquedaRecienteRegistration } from '@sysobject/domain/ports/drivens/for-proxy-busqueda-reciente-registration.port'
-import { ForSysUsertableRepository } from '@sysobject/domain/ports/drivens/for-sysusertable-repository.port'
+import { ForProxyBusquedaRecienteRegistration } from '@sysobject/domain/ports/driven/for-proxy-busqueda-reciente-registration.port'
+import { ForSysUsertableRepository } from '@sysobject/domain/ports/driven/for-sysusertable-repository.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { Usertable, UsertableSysObject } from '@sysobject/domain/schemas/usertable'
 

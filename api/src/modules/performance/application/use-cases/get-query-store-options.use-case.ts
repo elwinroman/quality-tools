@@ -1,7 +1,7 @@
 import { QueryStoreUnavailableException } from '@/modules/performance/application/exceptions/query-store-unavailable.exception'
 import type { QueryStoreAvailability } from '@/modules/performance/application/query-store-options'
 import { QueryStoreOptionsSnapshot } from '@/modules/performance/application/query-store-options'
-import type { ForQueryStoreOptionsRepository } from '@/modules/performance/domain/ports/drivens/for-query-store-options-repository.port'
+import type { ForQueryStoreOptionsRepository } from '@/modules/performance/domain/ports/driven/for-query-store-options-repository.port'
 import type { QueryStoreRuntimeInterval, UtcRange } from '@/modules/performance/domain/query-store-options'
 import { QueryStoreActualStateList, READONLY_REASON_IN_MEMORY_BACKLOG } from '@/modules/performance/domain/query-store-options'
 

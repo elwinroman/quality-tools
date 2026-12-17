@@ -1,4 +1,4 @@
-import { ForFavoritoManaging } from '@favorito/domain/ports/drivers/for-favorito-managing.port'
+import { ForFavoritoManaging } from '@favorito/domain/ports/driving/for-favorito-managing.port'
 import {
   FavoriteScopeContext,
   FavoriteScopeKind,

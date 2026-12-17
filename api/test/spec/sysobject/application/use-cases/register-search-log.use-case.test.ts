@@ -1,7 +1,7 @@
 import { Logger } from '@observability/domain/logger'
 import { TIPO_ACCION } from '@sysobject/application/constants/action-type.constant'
 import { RegisterSearchLogUseCase } from '@sysobject/application/use-cases/register-search-log.use-case'
-import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/drivens/for-log-repository.port'
+import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/driven/for-log-repository.port'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { RegisterSearchLogErrorException } from '@sysobject/infrastructure/exceptions/register-search-log-error.exception'
 import { describe, expect, it } from 'vitest'
