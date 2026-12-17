@@ -1,6 +1,6 @@
-import { ApplicationError } from '../application-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
-export class UnauthorizedException extends ApplicationError {
+export class UnauthorizedException extends BusinessError {
   readonly type = 'UnauthorizedException'
   static readonly title = 'Acceso denegado'
   readonly detail: string

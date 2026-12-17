@@ -1,6 +1,6 @@
-import { InfrastructureError } from '@core/infrastructure-error.exception'
+import { TechnicalError } from '@core/exceptions/technical-error'
 
-export class RegisterSearchLogErrorException extends InfrastructureError {
+export class RegisterSearchLogErrorException extends TechnicalError {
   readonly type = 'RegisterSearchLogErrorException'
   static readonly title = 'Error de registro de log'
   readonly detail: string

@@ -1,4 +1,4 @@
-import { ApplicationError } from '../application-error'
+import { TechnicalError } from '@core/exceptions/technical-error'
 
 /**
  * Error interno "seguro" para exponer al cliente.
@@ -9,7 +9,7 @@ import { ApplicationError } from '../application-error'
  * El middleware automáticamente convierte errores de infraestructura
  * y errores desconocidos a esta excepción.
  */
-export class SafeInternalServerErrorException extends ApplicationError {
+export class SafeInternalServerErrorException extends TechnicalError {
   readonly type = 'SafeInternalServerErrorException'
   static readonly title = 'Error interno del sistema'
   readonly detail: string

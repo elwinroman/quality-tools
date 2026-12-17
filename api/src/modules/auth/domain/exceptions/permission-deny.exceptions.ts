@@ -1,6 +1,6 @@
-import { DomainError } from '@shared/domain/domain-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
-export class PermissionDenyException extends DomainError {
+export class PermissionDenyException extends BusinessError {
   readonly type = 'PermissionDenyException'
   static readonly title = 'Acceso denegado'
   readonly detail: string

@@ -5,7 +5,7 @@ import {
   DatabaseRequestErrorException,
   DatabaseTransactionErrorException,
 } from '@core/exceptions'
-import { InfrastructureError } from '@core/infrastructure-error.exception'
+import { TechnicalError } from '@core/exceptions/technical-error'
 import sql from 'mssql'
 
 /**
@@ -38,7 +38,7 @@ export function isMSSQLError(
  */
 export function mapMSSQLError(
   err: sql.RequestError | sql.PreparedStatementError | sql.TransactionError | sql.ConnectionError,
-): InfrastructureError {
+): TechnicalError {
   // Se leen antes de estrechar el tipo: en el fallback TypeScript reduce la
   // unión a `never` y ya no permitiría acceder a `code`/`message`.
   const { code, message } = err

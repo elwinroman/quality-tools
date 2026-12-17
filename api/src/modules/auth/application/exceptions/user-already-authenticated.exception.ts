@@ -1,6 +1,6 @@
-import { ApplicationError } from '@shared/application/application-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
-export class UserAlreadyAuthenticatedException extends ApplicationError {
+export class UserAlreadyAuthenticatedException extends BusinessError {
   readonly type = 'UserAlreadyAuthenticatedException'
   static readonly title = 'Sesión ya iniciada'
   readonly detail = 'Ya tienes una sesión activa. Cierra la sesión actual antes de iniciar una nueva.'

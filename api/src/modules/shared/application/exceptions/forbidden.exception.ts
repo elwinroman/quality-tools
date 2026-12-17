@@ -1,6 +1,6 @@
-import { ApplicationError } from '../application-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
-export class ForbiddenException extends ApplicationError {
+export class ForbiddenException extends BusinessError {
   readonly type = 'ForbiddenException'
   static readonly title = 'Acceso prohibido'
   readonly detail: string

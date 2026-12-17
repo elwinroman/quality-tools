@@ -1,6 +1,6 @@
-import { ApplicationError } from '@shared/application/application-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
-export class NotProvidedTokenException extends ApplicationError {
+export class NotProvidedTokenException extends BusinessError {
   readonly type = 'NotProvidedTokenException'
   static readonly title = 'Token de autenticación requerido'
   readonly detail: string

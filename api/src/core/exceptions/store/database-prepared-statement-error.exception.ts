@@ -1,6 +1,6 @@
-import { InfrastructureError } from '@core/infrastructure-error.exception'
+import { TechnicalError } from '@core/exceptions/technical-error'
 
-export class DatabasePreparedStatementErrorException extends InfrastructureError {
+export class DatabasePreparedStatementErrorException extends TechnicalError {
   readonly type = 'DatabasePreparedStatementErrorException'
   static readonly title = 'Error en sentencia preparada'
   readonly detail: string

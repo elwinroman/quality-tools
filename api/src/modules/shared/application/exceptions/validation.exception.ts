@@ -1,6 +1,6 @@
-import { ApplicationError } from '../application-error'
+import { BusinessError } from '@core/exceptions/business-error'
 
-export class ValidationException extends ApplicationError {
+export class ValidationException extends BusinessError {
   readonly type = 'ValidationException'
   static readonly title = 'Parámetros inválidos'
   readonly detail: string

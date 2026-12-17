@@ -1,6 +1,6 @@
-import { InfrastructureError } from '@core/infrastructure-error.exception'
+import { TechnicalError } from '@core/exceptions/technical-error'
 
-export class CacheConnectionErrorException extends InfrastructureError {
+export class CacheConnectionErrorException extends TechnicalError {
   readonly type = 'CacheConnectionErrorException'
   static readonly title = 'Error de conexión a caché'
   readonly detail: string

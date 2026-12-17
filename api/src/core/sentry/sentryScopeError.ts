@@ -3,7 +3,7 @@ import * as Sentry from '@sentry/node'
 
 import { SENTRY_REPORTING_ENABLED } from '@/config/enviroment'
 
-import { InfrastructureError } from '../infrastructure-error.exception'
+import { TechnicalError } from '../exceptions/technical-error'
 
 /** Límite de caracteres del statement que se adjunta al evento de Sentry. */
 export const SENTRY_STATEMENT_MAX_LENGTH = 2000
@@ -91,7 +91,7 @@ export function sentryScopeError(err: unknown) {
       })
     }
 
-    if (err instanceof InfrastructureError) scope.setExtra('descripcion', err.detail)
+    if (err instanceof TechnicalError) scope.setExtra('descripcion', err.detail)
 
     // Se reporta la instancia cruda del error, sin objeto proxy intermedio.
     Sentry.captureException(err)
