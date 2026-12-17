@@ -1,7 +1,7 @@
 import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
 import type { MSSQLConnection } from '@core/store/mssql-connection'
-import { UserTypeEnum } from '@core/store/mssql-database-connection'
 import { MSSQLQueryRunner } from '@core/store/mssql-query-runner'
+import { UserTypeEnum } from '@shared/domain/user-type'
 import { MssqlSysObjectRepositoryAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-sysobject-repository.adapter'
 import sql, { ConnectionPool } from 'mssql'
 import { describe, expect, it, vi } from 'vitest'

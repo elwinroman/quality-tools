@@ -1,5 +1,6 @@
 import cryptocodeUtil from '@core/utils/cryptocode.util'
 import { StoreUserSchema } from '@shared/domain/store'
+import { UserType, UserTypeEnum } from '@shared/domain/user-type'
 
 import {
   DBNAME,
@@ -20,7 +21,6 @@ import {
 import { MODE } from '@/constants/commons'
 
 import { DatabaseName } from './database.enum'
-import { UserType, UserTypeEnum } from './mssql-database-connection'
 
 /** Credenciales estáticas (para uso sincrónico) */
 const STATIC_CREDENTIALS: Record<DatabaseName, StoreUserSchema> = {

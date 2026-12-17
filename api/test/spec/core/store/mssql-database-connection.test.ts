@@ -1,6 +1,7 @@
 import { InvalidCredentialsException } from '@auth/domain/exceptions/invalid-credentials.exception'
-import { MSSQLDatabaseConnection, UserTypeEnum } from '@core/store/mssql-database-connection'
+import { MSSQLDatabaseConnection } from '@core/store/mssql-database-connection'
 import type { StoreUserSchema } from '@shared/domain/store'
+import { UserTypeEnum } from '@shared/domain/user-type'
 import sql from 'mssql'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

@@ -6,10 +6,10 @@ import {
 } from '@auth/domain/ports/driven/for-session-credentials.port'
 import { KeyValueStore } from '@core/cache/key-value-store'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
-import { UserTypeEnum } from '@core/store/mssql-database-connection'
 import { CredentialDecryptor } from '@shared/domain/credential-decryptor'
 import { CredentialEncryptor } from '@shared/domain/credential-encryptor'
 import { StoreUserSchema } from '@shared/domain/store'
+import { UserTypeEnum } from '@shared/domain/user-type'
 
 export class CacheSessionCredentialStoreAdapter implements ForSessionCredentials {
   constructor(

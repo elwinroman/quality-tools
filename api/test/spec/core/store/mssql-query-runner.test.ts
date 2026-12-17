@@ -1,9 +1,9 @@
 import { InvalidCredentialsException } from '@auth/domain/exceptions/invalid-credentials.exception'
 import type { MSSQLConnection } from '@core/store/mssql-connection'
-import { UserTypeEnum } from '@core/store/mssql-database-connection'
 import { MSSQLQueryRunner, type MSSQLTransactionContext } from '@core/store/mssql-query-runner'
 import { LoggerRequestContext, requestLogContextStorage } from '@observability/infrastructure/context/request-log-context.storage'
 import type { StoreUserSchema } from '@shared/domain/store'
+import { UserTypeEnum } from '@shared/domain/user-type'
 import sql from 'mssql'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

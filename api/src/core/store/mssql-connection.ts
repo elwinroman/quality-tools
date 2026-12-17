@@ -1,7 +1,6 @@
 import type { StoreUserSchema } from '@shared/domain/store'
+import type { UserType } from '@shared/domain/user-type'
 import type { ConnectionPool } from 'mssql'
-
-import type { UserType } from './mssql-database-connection'
 
 /**
  * Contrato interno de infraestructura que expresa lo que los adaptadores necesitan
