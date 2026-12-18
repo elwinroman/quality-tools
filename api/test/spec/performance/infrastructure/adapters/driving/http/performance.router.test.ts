@@ -5,7 +5,7 @@ const { verifyTokenMiddleware, controllerRun } = vi.hoisted(() => ({
   controllerRun: vi.fn(),
 }))
 
-vi.mock('@core/middlewares', () => ({ verifyTokenMiddleware }))
+vi.mock('@auth/infrastructure/adapters/driving/http-api/verify-token.middleware', () => ({ verifyTokenMiddleware }))
 vi.mock('@/modules/performance/infrastructure/adapters/driving/http/composition-root', () => ({
   getQueryStoreOptionsController: { run: controllerRun },
 }))

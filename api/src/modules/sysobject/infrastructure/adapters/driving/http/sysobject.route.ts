@@ -1,4 +1,4 @@
-import { verifyTokenMiddleware } from '@core/middlewares'
+import { verifyTokenMiddleware } from '@auth/infrastructure/adapters/driving/http-api/verify-token.middleware'
 import { Router } from 'express'
 import { Router as ExpressRouter } from 'express'
 

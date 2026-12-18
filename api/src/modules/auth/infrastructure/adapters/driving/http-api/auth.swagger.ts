@@ -1,6 +1,8 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
+import { NotProvidedTokenException, TokenExpiredException, UserAlreadyAuthenticatedException } from '@auth/application/exceptions'
+import { InvalidCredentialsException, PermissionDenyException } from '@auth/domain/exceptions'
 import { registry } from '@core/swagger/openapi-registry'
-import { errorResponses, SuccessListResponseSchema, SuccessResponseSchema } from '@core/swagger/schemas'
+import { errorResponses, registerException, SuccessListResponseSchema, SuccessResponseSchema } from '@core/swagger/schemas'
 import { z } from 'zod'
 
 import { CheckSessionDataSchema } from './check-session/check-session.dto'
@@ -9,6 +11,17 @@ import { LoginUserSchema } from './login/login.http-dto'
 import { SwitchDatabaseSchema } from './switch-database/switch-database.dto'
 
 extendZodWithOpenApi(z)
+
+// Registro de excepciones de auth para la documentación OpenAPI.
+registerException(
+  'InvalidCredentialsException',
+  InvalidCredentialsException,
+  'No se pudo conectar con el servidor. Verifique sus credenciales.',
+)
+registerException('UserAlreadyAuthenticatedException', UserAlreadyAuthenticatedException, 'Ya tienes una sesión activa.')
+registerException('TokenExpiredException', TokenExpiredException, 'El token ha expirado.')
+registerException('NotProvidedTokenException', NotProvidedTokenException, 'Debes proporcionar el token para acceder a este recurso.')
+registerException('PermissionDenyException', PermissionDenyException, 'Tu cuenta está inactiva o no tienes permisos.')
 
 const CheckSessionResponseSchema = z
   .object({

@@ -1,6 +1,8 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
 import { registry } from '@core/swagger/openapi-registry'
-import { errorResponses, SuccessResponseSchema } from '@core/swagger/schemas'
+import { errorResponses, registerException, SuccessResponseSchema } from '@core/swagger/schemas'
+import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
+import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
 import { z } from 'zod'
 
 import { GetProdSysObjectParamsSchema } from './get-prod-sysobject/get-prod-sysobject.http-dto'
@@ -11,6 +13,10 @@ import { GetSysUsertableQuerySchema } from './get-sysusertable/get-sysusertable.
 import { SearchSuggestionQuerySchema } from './search-suggestions/search-suggestion.http-dto'
 
 extendZodWithOpenApi(z)
+
+// Registro de excepciones de sysobject para la documentación OpenAPI.
+registerException('SysObjectNotFoundException', SysObjectNotFoundException, 'No se ha encontrado el objeto SQL solicitado.')
+registerException('ProdSysObjectNotFoundException', ProdSysObjectNotFoundException, 'No se ha encontrado el objeto en producción.')
 
 // GET /api/v1/sysobject/search
 registry.registerPath({
