@@ -210,6 +210,7 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       delete: vi.fn(async () => undefined),
       ttl: vi.fn(async () => ttl),
       keys: vi.fn(async () => []),
+      ping: vi.fn(async () => 'PONG'),
     }
     const cipher: CredentialCipher = { encrypt: vi.fn(value => value), decrypt: vi.fn(value => value) }
     const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, cipher, 120)

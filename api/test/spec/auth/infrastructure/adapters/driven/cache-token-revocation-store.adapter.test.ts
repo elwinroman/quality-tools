@@ -10,6 +10,7 @@ function createCacheRepository(overrides: Partial<KeyValueStore> = {}): KeyValue
     delete: vi.fn(async () => undefined),
     ttl: vi.fn(async () => -2),
     keys: vi.fn(async () => []),
+    ping: vi.fn(async () => 'PONG'),
     ...overrides,
   }
 }

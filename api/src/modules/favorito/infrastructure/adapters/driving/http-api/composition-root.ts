@@ -1,7 +1,7 @@
 import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
 import { MssqlUserRepositoryAdapter } from '@auth/infrastructure/adapters/driven/mssql-user-repository.adapter'
-import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
+import { cacheRepository } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
@@ -23,7 +23,6 @@ import { RegisterFavoritoController } from './controllers/register-favorito/regi
 const compositionRoot = () => {
   // DRIVEN
   const repository = new MSSQLFavoritoRepositoryAdapter(mssqlQueryGateway, mssqlCommandGateway) // repositorio de favorito
-  const cacheRepository = new ValkeyCacheRepository()
   const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
   const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
   const sysobjectRepository = new SysobjectIdResolverAdapter(sysobjectIdResolver)

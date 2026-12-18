@@ -1,3 +1,4 @@
+import { CacheType } from '@core/cache/cache-type'
 import dotenv from 'dotenv'
 import path from 'path'
 import { z } from 'zod'
@@ -99,6 +100,7 @@ const envSchema = z
       .transform(val => Number(val))
       .pipe(z.number()),
     CACHE_PASSWORD: z.string().min(1),
+    CACHE_PROVIDER: z.nativeEnum(CacheType).default(CacheType.VALKEY),
 
     // JWT Token TTL (en segundos)
     // - JWT_ACCESS_TOKEN_TTL: tiempo de vida del access token (default: 900 = 15 minutos)
@@ -205,6 +207,7 @@ export const {
   CACHE_HOST,
   CACHE_PORT,
   CACHE_PASSWORD,
+  CACHE_PROVIDER,
 
   JWT_ACCESS_TOKEN_TTL,
   JWT_REFRESH_TOKEN_TTL,

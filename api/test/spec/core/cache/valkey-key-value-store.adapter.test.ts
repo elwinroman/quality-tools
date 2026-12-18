@@ -1,4 +1,4 @@
-import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
+import { ValkeyKeyValueStore } from '@core/cache/valkey-key-value-store.adapter'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // El cliente real de iovalkey importa `@/config/enviroment` (que puede llamar a process.exit(1))
@@ -12,13 +12,14 @@ const { client } = vi.hoisted(() => ({
     del: vi.fn(),
     ttl: vi.fn(),
     keys: vi.fn(),
+    ping: vi.fn(),
   },
 }))
 
 vi.mock('@core/cache/valkey-client', () => ({ valkeyClient: client }))
 
-describe('ValkeyCacheRepository', () => {
-  const repository = new ValkeyCacheRepository()
+describe('ValkeyKeyValueStore', () => {
+  const repository = new ValkeyKeyValueStore()
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -106,6 +107,15 @@ describe('ValkeyCacheRepository', () => {
       await expect(repository.keys('prefijo:*')).resolves.toEqual(['prefijo:a', 'prefijo:b'])
       expect(client.keys).toHaveBeenCalledTimes(1)
       expect(client.keys).toHaveBeenCalledWith('prefijo:*')
+    })
+  })
+
+  describe('ping', () => {
+    it('debería devolver la respuesta del cliente', async () => {
+      client.ping.mockResolvedValueOnce('PONG')
+
+      await expect(repository.ping()).resolves.toBe('PONG')
+      expect(client.ping).toHaveBeenCalledTimes(1)
     })
   })
 })
