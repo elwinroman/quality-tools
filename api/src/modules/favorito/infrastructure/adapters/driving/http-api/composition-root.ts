@@ -2,8 +2,7 @@ import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapter
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
 import { MssqlUserRepositoryAdapter } from '@auth/infrastructure/adapters/driven/mssql-user-repository.adapter'
 import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
-import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
-import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
+import { credentialCipher } from '@core/crypto'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
 import { FavoritoService } from '@favorito/application/favorito.service'
@@ -25,14 +24,7 @@ const compositionRoot = () => {
   // DRIVEN
   const repository = new MSSQLFavoritoRepositoryAdapter(mssqlQueryGateway, mssqlCommandGateway) // repositorio de favorito
   const cacheRepository = new ValkeyCacheRepository()
-  const credentialDecryptor = createCredentialDecryptor()
-  const credentialEncryptor = createCredentialEncryptor()
-  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(
-    cacheRepository,
-    credentialEncryptor,
-    credentialDecryptor,
-    JWT_REFRESH_TOKEN_TTL,
-  )
+  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
   const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
   const sysobjectRepository = new SysobjectIdResolverAdapter(sysobjectIdResolver)
   // El alcance necesita el server de instancia del usuario (cServer), resuelto desde dbo.Usuario.

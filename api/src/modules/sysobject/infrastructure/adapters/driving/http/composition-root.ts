@@ -2,8 +2,7 @@ import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapter
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
 import { verifyAccessToken } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
 import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
-import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
-import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
+import { credentialCipher } from '@core/crypto'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
 import { SysObjectService } from '@sysobject/application/sysobject.service'
@@ -34,14 +33,7 @@ import { SearchSuggestionsController } from './search-suggestions/search-suggest
 const compositionMock = () => {
   // DRIVEN
   const cacheRepository = new ValkeyCacheRepository()
-  const credentialDecryptor = createCredentialDecryptor()
-  const credentialEncryptor = createCredentialEncryptor()
-  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(
-    cacheRepository,
-    credentialEncryptor,
-    credentialDecryptor,
-    JWT_REFRESH_TOKEN_TTL,
-  )
+  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
   const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
   const sysObjectRepository = new MssqlSysObjectRepositoryAdapter(mssqlQueryGateway, currentStoreContextResolver)
   const sysUsertableRepository = new MssqlSysUsertableRepositoryAdapter(mssqlQueryGateway, currentStoreContextResolver)

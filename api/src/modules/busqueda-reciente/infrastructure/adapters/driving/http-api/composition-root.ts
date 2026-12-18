@@ -5,8 +5,7 @@ import { DeleteBusquedaRecienteUseCase, GetAllBusquedasRecientesUseCase } from '
 import { SysobjectIdResolverAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/sysobject-id-resolver.adapter'
 import { ValkeyCacheBusquedaRecienteRepositoryAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/valkey-busqueda-reciente-repository.adapter'
 import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
-import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
-import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
+import { credentialCipher } from '@core/crypto'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import { sysobjectIdResolver } from '@sysobject/infrastructure/adapters/driving/proxies/composition-root'
 
@@ -22,14 +21,7 @@ const compositionRoot = () => {
   // DRIVEN
   const cacheRepository = new ValkeyCacheRepository()
   const brRepository = new ValkeyCacheBusquedaRecienteRepositoryAdapter(cacheRepository)
-  const credentialDecryptor = createCredentialDecryptor()
-  const credentialEncryptor = createCredentialEncryptor()
-  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(
-    cacheRepository,
-    credentialEncryptor,
-    credentialDecryptor,
-    JWT_REFRESH_TOKEN_TTL,
-  )
+  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
   const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
   const sysobjectRepository = new SysobjectIdResolverAdapter(sysobjectIdResolver)
 

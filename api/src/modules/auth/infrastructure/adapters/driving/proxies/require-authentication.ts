@@ -3,7 +3,7 @@ import type { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-ver
 import { setAuthContext } from '@auth/infrastructure/auth-context'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException, UnauthorizedException } from '@core/exceptions/http'
-import { loggerContext } from '@core/observability/infrastructure/context/logger-context.adapter'
+import type { LoggerContext } from '@core/observability/domain/logger-context'
 import { extractBearerToken } from '@core/utils'
 import { NextFunction, Request, RequestHandler, Response } from 'express'
 
@@ -14,7 +14,7 @@ import { NextFunction, Request, RequestHandler, Response } from 'express'
  * válido, adjunta la identidad autenticada al request y al contexto. Es la superficie
  * pública de auth que otros módulos consumen para proteger sus rutas.
  */
-export function createRequireAuthentication(verifyAccessToken: ForVerifyingAccessToken): RequestHandler {
+export function createRequireAuthentication(verifyAccessToken: ForVerifyingAccessToken, loggerContext: LoggerContext): RequestHandler {
   return async (req: Request, _res: Response, next: NextFunction) => {
     // obtiene el access token desde el Bearer
     const accessToken = extractBearerToken(req.headers.authorization)

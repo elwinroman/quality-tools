@@ -11,6 +11,8 @@ import { DecryptionException } from '@core/exceptions'
 
 import { PASS_PHRASE } from '@/config/enviroment'
 
+import { CredentialCipher } from './credential-cipher.port'
+
 const passPhrase = PASS_PHRASE
 
 interface ScryptOptions {
@@ -20,7 +22,7 @@ interface ScryptOptions {
   keyLen: number // longitud de la clave
 }
 
-class CryptoCode {
+class CryptoCode implements CredentialCipher {
   private AES_BLOCK_SIZE: number
   private SCRYPT_OPTIONS: ScryptOptions
 
@@ -88,4 +90,4 @@ class CryptoCode {
   }
 }
 
-export default new CryptoCode()
+export const cryptocode = new CryptoCode()

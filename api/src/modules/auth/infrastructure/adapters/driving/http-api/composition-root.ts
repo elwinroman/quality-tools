@@ -18,8 +18,7 @@ import {
 } from '@auth/infrastructure/adapters/driven'
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
 import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
-import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
-import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
+import { credentialCipher } from '@core/crypto'
 import { loggerContext } from '@core/observability/infrastructure/context/logger-context.adapter'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
@@ -43,15 +42,7 @@ const compositionMock = () => {
   const cacheRepository = new ValkeyCacheRepository()
   const jwtTokenManager = new JwtTokenManagerAdapter()
   const tokenRevocationStore = new CacheTokenRevocationStoreAdapter(cacheRepository)
-  // la elección texto plano / encriptado se decide en composición, no en la lógica del use-case
-  const credentialDecryptor = createCredentialDecryptor()
-  const credentialEncryptor = createCredentialEncryptor()
-  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(
-    cacheRepository,
-    credentialEncryptor,
-    credentialDecryptor,
-    JWT_REFRESH_TOKEN_TTL,
-  )
+  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
   const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
 
   // USE CASES

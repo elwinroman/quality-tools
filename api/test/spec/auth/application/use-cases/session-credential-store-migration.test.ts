@@ -10,8 +10,7 @@ import { User } from '@auth/domain/schemas/user'
 import { UserHashId } from '@auth/domain/value-objects/user-hash-id'
 import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
 import { KeyValueStore } from '@core/cache/key-value-store'
-import { CredentialDecryptor } from '@core/crypto/credential-decryptor'
-import { CredentialEncryptor } from '@core/crypto/credential-encryptor'
+import type { CredentialCipher } from '@core/crypto'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@core/exceptions/http'
 import { Logger } from '@core/observability/domain/logger'
@@ -212,9 +211,8 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       ttl: vi.fn(async () => ttl),
       keys: vi.fn(async () => []),
     }
-    const encryptor: CredentialEncryptor = { encrypt: vi.fn(value => value) }
-    const decryptor: CredentialDecryptor = { decrypt: vi.fn(value => value) }
-    const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, encryptor, decryptor, 120)
+    const cipher: CredentialCipher = { encrypt: vi.fn(value => value), decrypt: vi.fn(value => value) }
+    const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, cipher, 120)
     const storeRepository = createStoreRepository()
     const useCase = new SwitchDatabaseUseCase(sessionCredentialStore, storeRepository, logger)
 
