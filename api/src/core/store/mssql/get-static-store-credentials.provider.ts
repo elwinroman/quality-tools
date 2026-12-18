@@ -1,4 +1,4 @@
-import cryptocodeUtil from '@core/utils/cryptocode.util'
+import { credentialCipher } from '@core/crypto'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { StoreCredentials, StoreUserSchema } from '@shared/domain/store'
 
@@ -7,13 +7,11 @@ import {
   DBPASSWORD,
   DBSERVER,
   DBUSERNAME,
-  NODE_ENV,
   PREPROD_DBNAME,
   PREPROD_DBPASSWORD,
   PREPROD_DBSERVER,
   PREPROD_DBUSERNAME,
 } from '@/config/enviroment'
-import { MODE } from '@/constants/commons'
 
 import { DatabaseName } from '../schemas/database.enum'
 
@@ -42,9 +40,13 @@ export function getStaticDatabaseCredentials(name: DatabaseName): StoreCredentia
 
   const raw = STATIC_CREDENTIALS[name]
 
-  // En producción, las credenciales estáticas del .env están encriptadas
-  const credentials: StoreUserSchema =
-    NODE_ENV !== MODE.development ? { ...raw, user: cryptocodeUtil.decrypt(raw.user), password: cryptocodeUtil.decrypt(raw.password) } : raw
+  // El cipher aplica la política según el entorno: texto plano en desarrollo,
+  // cryptocode (desencriptado) en el resto.
+  const credentials: StoreUserSchema = {
+    ...raw,
+    user: credentialCipher.decrypt(raw.user),
+    password: credentialCipher.decrypt(raw.password),
+  }
 
   return { credentials, origin: CredentialOrigin.Application }
 }

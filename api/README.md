@@ -44,56 +44,6 @@ http://localhost:3000/api/docs
 ### Produccion con Docker
 Ver [README.md](../README.md#produccion-con-docker) de la raiz del repositorio.
 
-## CLI de Criptografia
-
-Herramienta de linea de comandos para encriptar y desencriptar credenciales de forma segura usando AES-256-GCM. Util para generar valores encriptados que se usan en las variables de entorno de produccion.
-
-### Uso
-```bash
-pnpm run cli:crypto
-```
-
-La CLI presenta un menu interactivo:
-- **Encriptar texto**: Convierte texto plano a texto encriptado
-- **Desencriptar texto**: Convierte texto encriptado a texto plano
-
-### Ejemplo
-```bash
-$ pnpm run cli:crypto
-
-? Que operacion deseas realizar? Encriptar texto
-? Ingresa el texto a encriptar: mi-password-super-secreto
-
-Resultado:
-AsDf123*AsDf123*AsDf123*AsDf123
-
-? Deseas realizar otra operacion? Yes
-? Que operacion deseas realizar? Desencriptar texto
-? Ingresa el texto a desencriptar: AsDf123*AsDf123*AsDf123*AsDf123
-
-Resultado:
-mi-password-super-secreto
-```
-
-### Casos de uso
-1. **Encriptar credenciales para produccion**: ejecuta la CLI, encripta la contrasena real y copia el resultado al `.env.backend`
-2. **Verificar credenciales encriptadas**: desencripta el valor del `.env.backend` y verifica que coincida
-
-### Arquitectura de la CLI
-```
-src/modules/cli-crypto/
-├── domain/              # Reglas de negocio
-│   ├── ports/           # Interfaces (contratos)
-│   └── schemas/         # Validaciones con Zod
-├── application/         # Casos de uso
-│   └── use-cases/
-└── infrastructure/      # Detalles tecnicos
-    ├── adapters/        # Implementaciones concretas
-    └── cli.entrypoint.ts
-```
-
-> La CLI usa la variable `PASS_PHRASE` cargada desde `.env.local` cuando se ejecuta localmente.
-
 ## Configuracion del editor
 
 Las configuraciones de editor estan incluidas en `.vscode/settings.json`:

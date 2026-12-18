@@ -1,8 +1,7 @@
 import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
 import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
-import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
-import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
+import { credentialCipher } from '@core/crypto'
 import { mssqlQueryGateway } from '@core/store/composition-root'
 import { MssqlSysObjectIdRepositoryAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-sysobject-id-repository.adapter'
 
@@ -17,14 +16,7 @@ import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'
 const compositionRoot = () => {
   // DRIVEN
   const cacheRepository = new ValkeyCacheRepository()
-  const credentialDecryptor = createCredentialDecryptor()
-  const credentialEncryptor = createCredentialEncryptor()
-  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(
-    cacheRepository,
-    credentialEncryptor,
-    credentialDecryptor,
-    JWT_REFRESH_TOKEN_TTL,
-  )
+  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
   const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
 
   // PROXY

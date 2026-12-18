@@ -5,8 +5,7 @@ import {
   SessionCredentials,
 } from '@auth/domain/ports/driven/for-session-credentials.port'
 import { KeyValueStore } from '@core/cache/key-value-store'
-import { CredentialDecryptor } from '@core/crypto/credential-decryptor'
-import { CredentialEncryptor } from '@core/crypto/credential-encryptor'
+import type { CredentialCipher } from '@core/crypto'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { StoreUserSchema } from '@shared/domain/store'
@@ -14,8 +13,7 @@ import { StoreUserSchema } from '@shared/domain/store'
 export class CacheSessionCredentialStoreAdapter implements ForSessionCredentials {
   constructor(
     private readonly cacheRepository: KeyValueStore,
-    private readonly credentialEncryptor: CredentialEncryptor,
-    private readonly credentialDecryptor: CredentialDecryptor,
+    private readonly cipher: CredentialCipher,
     private readonly sessionLifetimeSeconds: number,
   ) {}
 
@@ -28,8 +26,8 @@ export class CacheSessionCredentialStoreAdapter implements ForSessionCredentials
     if (!cachedCredentials) return null
 
     const credentials: StoreUserSchema = JSON.parse(cachedCredentials)
-    credentials.user = this.credentialDecryptor.decrypt(credentials.user)
-    credentials.password = this.credentialDecryptor.decrypt(credentials.password)
+    credentials.user = this.cipher.decrypt(credentials.user)
+    credentials.password = this.cipher.decrypt(credentials.password)
 
     return { credentials, origin: CredentialOrigin.User }
   }
@@ -65,8 +63,8 @@ export class CacheSessionCredentialStoreAdapter implements ForSessionCredentials
     return JSON.stringify({
       host: credentials.host,
       database: credentials.database,
-      user: this.credentialEncryptor.encrypt(credentials.user),
-      password: this.credentialEncryptor.encrypt(credentials.password),
+      user: this.cipher.encrypt(credentials.user),
+      password: this.cipher.encrypt(credentials.password),
     })
   }
 }

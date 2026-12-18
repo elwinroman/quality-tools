@@ -1,5 +1,5 @@
+import { cryptocode } from '@core/crypto'
 import { DecryptionException } from '@core/exceptions'
-import CryptoCode from '@core/utils/cryptocode.util'
 import { describe, expect, it } from 'vitest'
 
 describe('CryptoCode', () => {
@@ -21,20 +21,20 @@ describe('CryptoCode', () => {
 
   it('debe cifrar y descifrar correctamente', () => {
     messages.forEach(content => {
-      const encrypted = CryptoCode.encrypt(content)
-      const decrypted = CryptoCode.decrypt(encrypted)
+      const encrypted = cryptocode.encrypt(content)
+      const decrypted = cryptocode.decrypt(encrypted)
       expect(decrypted).toBe(content) // verifica que el texto descifrado es el mismo que el original
     })
   })
 
   it('debería generar cifrados distintos para el mismo contenido', () => {
     const content = 'credencial-secreta'
-    const firstEncrypted = CryptoCode.encrypt(content)
-    const secondEncrypted = CryptoCode.encrypt(content)
+    const firstEncrypted = cryptocode.encrypt(content)
+    const secondEncrypted = cryptocode.encrypt(content)
 
     expect(firstEncrypted).not.toBe(secondEncrypted)
-    expect(CryptoCode.decrypt(firstEncrypted)).toBe(content)
-    expect(CryptoCode.decrypt(secondEncrypted)).toBe(content)
+    expect(cryptocode.decrypt(firstEncrypted)).toBe(content)
+    expect(cryptocode.decrypt(secondEncrypted)).toBe(content)
   })
 
   it('debería devolver un string encriptado con separadores "*"', () => {
@@ -43,7 +43,7 @@ describe('CryptoCode', () => {
     messages
       .filter(content => content !== '')
       .forEach(content => {
-        const encrypted = CryptoCode.encrypt(content)
+        const encrypted = cryptocode.encrypt(content)
         const parts = encrypted.split('*')
 
         // asegura que hay 4 partes: texto, salt, iv, tag
@@ -54,7 +54,7 @@ describe('CryptoCode', () => {
         })
       })
 
-    const emptyParts = CryptoCode.encrypt('').split('*')
+    const emptyParts = cryptocode.encrypt('').split('*')
 
     expect(emptyParts).toHaveLength(4)
     expect(emptyParts[0]).toBe('')
@@ -66,7 +66,7 @@ describe('CryptoCode', () => {
     let thrown: unknown
 
     try {
-      CryptoCode.decrypt(fakeEncrypted)
+      cryptocode.decrypt(fakeEncrypted)
     } catch (error) {
       thrown = error
     }
@@ -80,7 +80,7 @@ describe('CryptoCode', () => {
 
   it('debería lanzar DecryptionException si el contenido es alterado', () => {
     messages.forEach(content => {
-      const encrypted = CryptoCode.encrypt(content)
+      const encrypted = cryptocode.encrypt(content)
       const parts = encrypted.split('*')
 
       // manipula IV para invalidar el cifrado
@@ -88,7 +88,7 @@ describe('CryptoCode', () => {
       const tampered = parts.join('*')
 
       expect(() => {
-        CryptoCode.decrypt(tampered)
+        cryptocode.decrypt(tampered)
       }).toThrow(DecryptionException)
     })
   })
