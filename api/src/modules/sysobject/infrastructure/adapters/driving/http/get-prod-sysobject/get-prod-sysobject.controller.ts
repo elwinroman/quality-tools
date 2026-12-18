@@ -10,7 +10,7 @@ import { GetProdSysObjectHttpDto, GetProdSysObjectParamsSchema } from './get-pro
 export class GetProdSysObjectController {
   constructor(
     private readonly sysObjectService: SysObjectService,
-    private readonly authenticatorProxyAdapter: ForVerifyingAccessToken,
+    private readonly verifyAccessToken: ForVerifyingAccessToken,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -24,7 +24,7 @@ export class GetProdSysObjectController {
       const accessToken = extractBearerToken(req.headers.authorization)
       // si existe el token, se válida el token
       if (accessToken) {
-        const decodedToken = await this.authenticatorProxyAdapter.verifyAccessToken(accessToken)
+        const decodedToken = await this.verifyAccessToken.verifyAccessToken(accessToken)
         idUser = decodedToken.user_id
       }
 

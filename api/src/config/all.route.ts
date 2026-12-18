@@ -1,4 +1,5 @@
 import { authRouter } from '@auth/infrastructure/adapters/driving/http-api/auth.router'
+import { requireAuthentication } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
 import { busquedaRecienteRouter } from '@busqueda-reciente/infrastructure/adapters/driving/http-api/busqueda-reciente.router'
 // import { finLogRouter } from '@finlog/infrastructure/adapters/driving/http-api/fin-log.router'
 import { sysObjectRouter } from '@sysobject/infrastructure/adapters/driving/http/sysobject.route'
@@ -12,11 +13,11 @@ export function createAllRouter(): Router {
   const router = Router()
 
   router.use('/status', healthRouter())
-  router.use('/api/v1/auth', authRouter())
-  router.use('/api/v1/sysobject', sysObjectRouter())
-  router.use('/api/v1/busqueda-reciente', busquedaRecienteRouter())
-  router.use('/api/v1/favorito', favoritoRouter())
-  router.use('/api/v1/performance', performanceRouter())
+  router.use('/api/v1/auth', authRouter(requireAuthentication))
+  router.use('/api/v1/sysobject', sysObjectRouter(requireAuthentication))
+  router.use('/api/v1/busqueda-reciente', busquedaRecienteRouter(requireAuthentication))
+  router.use('/api/v1/favorito', favoritoRouter(requireAuthentication))
+  router.use('/api/v1/performance', performanceRouter(requireAuthentication))
 
   return router
 }

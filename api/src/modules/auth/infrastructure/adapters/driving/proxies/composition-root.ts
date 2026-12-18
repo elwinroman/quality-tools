@@ -1,4 +1,3 @@
-import { AccessTokenVerificationService } from '@auth/application/access-token-verification.service'
 import { VerifyAccessTokenUseCase } from '@auth/application/use-cases'
 import {
   CacheSessionCredentialStoreAdapter,
@@ -13,7 +12,7 @@ import { logger } from '@core/observability/infrastructure/logging/logger-instan
 
 import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'
 
-import { AuthenticatorProxyAdapter } from './authenticator-proxy-adapter'
+import { createRequireAuthentication } from './require-authentication'
 
 /**********************************
  * Inyección de dependencias PROXY
@@ -33,24 +32,16 @@ const compositionMock = () => {
     JWT_REFRESH_TOKEN_TTL,
   )
 
-  // USE CASES
-  const verifyAccessTokenUC = new VerifyAccessTokenUseCase(
-    tokenManager,
-    tokenRevocationStore,
-    logger,
-    loggerContext,
-    sessionCredentialStore,
-  )
-
-  // SERVICE ORCHESTRATOR
-  const authenticatorService = new AccessTokenVerificationService(verifyAccessTokenUC)
-
-  // PROXY ADAPTER
-  const authenticatorProxyAdapter = new AuthenticatorProxyAdapter(authenticatorService)
+  // USE CASE: implementa el puerto ForVerifyingAccessToken directamente (sin service ni proxy intermedios)
+  const verifyAccessToken = new VerifyAccessTokenUseCase(tokenManager, tokenRevocationStore, logger, loggerContext, sessionCredentialStore)
 
   return {
-    authenticatorProxyAdapter,
+    verifyAccessToken,
   }
 }
 
-export const { authenticatorProxyAdapter } = compositionMock()
+// Puerto ForVerifyingAccessToken, expuesto como superficie pública para los demás módulos.
+export const { verifyAccessToken } = compositionMock()
+
+// Guard de autenticación, expuesto como superficie pública para los demás módulos.
+export const requireAuthentication = createRequireAuthentication(verifyAccessToken)

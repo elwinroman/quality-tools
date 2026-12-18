@@ -1,10 +1,13 @@
 import { AccessTokenDecoded, ForSessionCredentials, ForTokenManagement, ForTokenRevocation } from '@auth/domain/ports/driven'
+import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@core/exceptions/http'
 import { Logger } from '@core/observability/domain/logger'
 import { LoggerContext } from '@core/observability/domain/logger-context'
 
-export class VerifyAccessTokenUseCase {
+import { toAuthContext } from '../auth-context.mapper'
+
+export class VerifyAccessTokenUseCase implements ForVerifyingAccessToken {
   constructor(
     private readonly tokenManager: ForTokenManagement,
     private readonly tokenRevocationStore: ForTokenRevocation,
@@ -13,26 +16,13 @@ export class VerifyAccessTokenUseCase {
     private readonly sessionCredentialStore: ForSessionCredentials,
   ) {}
 
-  async execute(token: string): Promise<AccessTokenDecoded> {
+  async verifyAccessToken(token: string): Promise<AccessTokenDecoded> {
     const decoded = this.tokenManager.verifyAccessToken(token)
 
     // comprobar que el access token no esté en la blacklist
     const isRevoked = await this.tokenRevocationStore.isRevoked(decoded.jti)
     if (isRevoked) {
-      this.loggerContext.set({
-        auth: { status: 'failed', reason: 'revoked_token' },
-        user: {
-          userId: decoded.user_id,
-          username: decoded.username,
-          role: decoded.role,
-        },
-        session: {
-          id: decoded.session_id,
-          jti: decoded.jti,
-          type: decoded.type,
-          expirationCountdown: decoded.expirationCountdown,
-        },
-      })
+      this.loggerContext.set(toAuthContext(decoded, 'failed', 'revoked_token'))
       this.logger.warn(`[auth] Se está intentando usar un token revocado. TYPE: ${decoded.type} JTI: ${decoded.jti}`)
       throw new ForbiddenException()
     }
@@ -42,20 +32,7 @@ export class VerifyAccessTokenUseCase {
     const cacheCredentials = await this.sessionCredentialStore.find(decoded.user_id, decoded.session_id)
 
     if (!cacheCredentials) {
-      this.loggerContext.set({
-        auth: { status: 'failed', reason: 'cache_credentials_not_found' },
-        user: {
-          userId: decoded.user_id,
-          username: decoded.username,
-          role: decoded.role,
-        },
-        session: {
-          id: decoded.session_id,
-          jti: decoded.jti,
-          type: decoded.type,
-          expirationCountdown: decoded.expirationCountdown,
-        },
-      })
+      this.loggerContext.set(toAuthContext(decoded, 'failed', 'cache_credentials_not_found'))
 
       // invalida el access token para proteger el sistema de envío de errores ya que no se encuentra la credencial asociada en la caché
       await this.tokenRevocationStore.revoke({ type: decoded.type, jti: decoded.jti, userId: decoded.user_id }, decoded.expirationCountdown)
@@ -64,20 +41,7 @@ export class VerifyAccessTokenUseCase {
     }
 
     // Este use-case emite logs antes de volver al middleware; por eso fija aquí el contexto autenticado.
-    this.loggerContext.set({
-      auth: { status: 'authenticated' },
-      user: {
-        userId: decoded.user_id,
-        username: decoded.username,
-        role: decoded.role,
-      },
-      session: {
-        id: decoded.session_id,
-        jti: decoded.jti,
-        type: decoded.type,
-        expirationCountdown: decoded.expirationCountdown,
-      },
-    })
+    this.loggerContext.set(toAuthContext(decoded, 'authenticated'))
 
     this.logger.info('[auth] Token de acceso verificado', {
       actionDetails: {

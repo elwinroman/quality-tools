@@ -1,5 +1,4 @@
-import { verifyTokenMiddleware } from '@auth/infrastructure/adapters/driving/http-api/verify-token.middleware'
-import { type Router as ExpressRouter, Router } from 'express'
+import { type RequestHandler, type Router as ExpressRouter, Router } from 'express'
 
 import {
   checkSessionController,
@@ -10,15 +9,19 @@ import {
   switchDatabaseController,
 } from './composition-root'
 
-export function authRouter(): ExpressRouter {
+export function authRouter(requireAuthentication: RequestHandler): ExpressRouter {
   const router = Router()
 
+  // Públicos, opcionales y autovalidantes
   router.post('/login', loginController.run.bind(loginController))
-  router.post('/logout', logoutController.run.bind(logoutController))
   router.post('/refresh-token', refreshTokenController.run.bind(refreshTokenController))
-  router.get('/check-session', verifyTokenMiddleware, checkSessionController.run.bind(checkSessionController))
   router.post('/databases', listDatabasesController.run.bind(listDatabasesController))
-  router.patch('/switch-database', verifyTokenMiddleware, switchDatabaseController.run.bind(switchDatabaseController))
+  router.post('/logout', logoutController.run.bind(logoutController))
+
+  // Protegidos (requieren autenticación)
+  router.use(requireAuthentication)
+  router.get('/check-session', checkSessionController.run.bind(checkSessionController))
+  router.patch('/switch-database', switchDatabaseController.run.bind(switchDatabaseController))
 
   return router
 }

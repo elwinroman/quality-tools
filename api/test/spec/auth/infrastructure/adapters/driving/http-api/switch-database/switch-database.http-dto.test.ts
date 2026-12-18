@@ -1,4 +1,4 @@
-import { SwitchDatabaseSchema } from '@auth/infrastructure/adapters/driving/http-api/switch-database/switch-database.dto'
+import { SwitchDatabaseSchema } from '@auth/infrastructure/adapters/driving/http-api/switch-database/switch-database.http-dto'
 import { describe, expect, it } from 'vitest'
 
 describe('SwitchDatabaseSchema', () => {

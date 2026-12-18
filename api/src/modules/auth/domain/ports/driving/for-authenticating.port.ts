@@ -1,10 +1,12 @@
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
-import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
 import { StoreUserSchema } from '@shared/domain/store'
 
-import { AccessTokenDecoded } from '../driven/for-token-management.port'
 import { NewTokens } from '../driven/for-token-management.port'
 
+/**
+ * Capacidad "autenticar": ciclo de vida de la sesión del usuario.
+ * Agrupa las funciones que una misma intención (autenticarse) requiere.
+ */
 export interface ForAuthenticating {
   login(sqlUser: StoreUserSchema): Promise<AuthenticatedUser>
   logout(tokens: NewTokens): Promise<{ message: string }>
@@ -12,13 +14,4 @@ export interface ForAuthenticating {
   checkSession(
     credentials: StoreUserSchema,
   ): Promise<{ databaseConnection: string; viewdefinitionPermission: boolean; checkedAt: Date | string; database: string }>
-  health(): void
-  listDatabases(credentials: Omit<StoreUserSchema, 'database'>): Promise<string[]>
-  switchDatabase(
-    userId: number,
-    sessionId: string,
-    newDatabase: string,
-    currentCredentials: StoreUserSchema,
-  ): Promise<StoreInfo & PermissionStore>
-  verifyAccessToken(token: string): Promise<AccessTokenDecoded>
 }
