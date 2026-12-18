@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import type { StoreCredentials, StoreUserSchema } from '@shared/domain/store'
 import sql, { ConnectionPool } from 'mssql'
 
-import { translateConnectionError } from '../schemas/connection-error-translator'
+import { translateConnectionError } from '../connection-error-translator'
 import type { MSSQLConnection } from './mssql-connection'
 
 /** Mapa de conexiones activas, claveada por un hash de las credenciales. */
@@ -25,7 +25,7 @@ interface PoolStack {
  * intercepción natural para un aspecto (Proxy) aplicado en la composición, que mida o
  * trace sin invadir el store.
  */
-export class MSSQLDatabaseConnection implements MSSQLConnection {
+export class MSSQLConnectionPool implements MSSQLConnection {
   private pools: PoolStack = {}
   private pendingPools = new Map<string, Promise<ConnectionPool>>()
 

@@ -1,5 +1,5 @@
 import { CacheTokenRevocationStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-token-revocation-store.adapter'
-import { KeyValueStore } from '@core/cache/key-value-store'
+import { KeyValueStore } from '@core/cache/key-value-store.port'
 import { describe, expect, it, vi } from 'vitest'
 
 function createCacheRepository(overrides: Partial<KeyValueStore> = {}): KeyValueStore {

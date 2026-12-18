@@ -1,8 +1,8 @@
 import type { ForQuerying } from '../ports/for-querying.port'
 import { annotateDatabaseError } from '../schemas/database-error'
 import type { ProcedureCommand, QueryResult, SqlCommand } from '../schemas/query'
+import { bindParameters } from './map-mssql-parameter.mapper'
 import type { MSSQLConnection } from './mssql-connection'
-import { bindParameters } from './mssql-parameter'
 
 /**
  * Adapter mssql del puerto de LECTURA (`ForQuerying`).

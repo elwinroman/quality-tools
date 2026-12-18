@@ -4,7 +4,7 @@ import {
   SelectedDatabaseUpdateResult,
   SessionCredentials,
 } from '@auth/domain/ports/driven/for-session-credentials.port'
-import { KeyValueStore } from '@core/cache/key-value-store'
+import { KeyValueStore } from '@core/cache/key-value-store.port'
 import type { CredentialCipher } from '@core/crypto'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { CredentialOrigin } from '@shared/domain/credential-origin'

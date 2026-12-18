@@ -1,6 +1,6 @@
 import { BusquedaRecienteInput } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { CacheBusquedaRecienteRepositoryAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/cache-busqueda-reciente-repository.adapter'
-import { KeyValueStore } from '@core/cache/key-value-store'
+import { KeyValueStore } from '@core/cache/key-value-store.port'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it, vi } from 'vitest'
 
