@@ -14,4 +14,4 @@ export const CheckSessionDataSchema = z.object({
   database: z.string(),
 })
 
-export type CheckSessionDataHttpDto = z.infer<typeof CheckSessionDataSchema>
+export type CheckSessionDataResponse = z.infer<typeof CheckSessionDataSchema>

@@ -28,5 +28,10 @@ describe('LoginUserSchema', () => {
       expect(LoginUserSchema.safeParse({ ...validLogin, host: 'a'.repeat(65) }).success).toBe(false)
       expect(LoginUserSchema.safeParse({ ...validLogin, password: 'a'.repeat(65) }).success).toBe(false)
     })
+
+    it('debería aceptar database de hasta 128 caracteres y rechazar más (límite de SQL Server)', () => {
+      expect(LoginUserSchema.safeParse({ ...validLogin, database: 'a'.repeat(128) }).success).toBe(true)
+      expect(LoginUserSchema.safeParse({ ...validLogin, database: 'a'.repeat(129) }).success).toBe(false)
+    })
   })
 })

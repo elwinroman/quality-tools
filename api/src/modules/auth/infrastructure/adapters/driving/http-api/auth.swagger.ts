@@ -5,10 +5,10 @@ import { registry } from '@core/swagger/openapi-registry'
 import { errorResponses, registerException, SuccessListResponseSchema, SuccessResponseSchema } from '@core/swagger/schemas'
 import { z } from 'zod'
 
-import { CheckSessionDataSchema } from './check-session/check-session.dto'
-import { ListDatabasesSchema } from './list-databases/list-databases.dto'
+import { CheckSessionDataSchema } from './check-session/check-session.response'
+import { ListDatabasesSchema } from './list-databases/list-databases.http-dto'
 import { LoginUserSchema } from './login/login.http-dto'
-import { SwitchDatabaseSchema } from './switch-database/switch-database.dto'
+import { SwitchDatabaseSchema } from './switch-database/switch-database.http-dto'
 
 extendZodWithOpenApi(z)
 

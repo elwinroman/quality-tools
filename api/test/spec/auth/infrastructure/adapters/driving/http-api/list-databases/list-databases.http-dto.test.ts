@@ -1,4 +1,4 @@
-import { ListDatabasesSchema } from '@auth/infrastructure/adapters/driving/http-api/list-databases/list-databases.dto'
+import { ListDatabasesSchema } from '@auth/infrastructure/adapters/driving/http-api/list-databases/list-databases.http-dto'
 import { describe, expect, it } from 'vitest'
 
 describe('ListDatabasesSchema', () => {

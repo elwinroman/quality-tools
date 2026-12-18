@@ -1,13 +1,13 @@
-import { verifyTokenMiddleware } from '@auth/infrastructure/adapters/driving/http-api/verify-token.middleware'
-import { type Router as ExpressRouter, Router } from 'express'
+import { type RequestHandler, type Router as ExpressRouter, Router } from 'express'
 
 import { deleteBusquedaRecienteController, getAllBusquedaRecienteController } from './composition-root'
 
-export function busquedaRecienteRouter(): ExpressRouter {
+export function busquedaRecienteRouter(requireAuthentication: RequestHandler): ExpressRouter {
   const router = Router()
 
-  router.get('/', verifyTokenMiddleware, getAllBusquedaRecienteController.run.bind(getAllBusquedaRecienteController))
-  router.delete('/:id', verifyTokenMiddleware, deleteBusquedaRecienteController.run.bind(deleteBusquedaRecienteController))
+  router.use(requireAuthentication)
+  router.get('/', getAllBusquedaRecienteController.run.bind(getAllBusquedaRecienteController))
+  router.delete('/:id', deleteBusquedaRecienteController.run.bind(deleteBusquedaRecienteController))
 
   return router
 }

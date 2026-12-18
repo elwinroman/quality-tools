@@ -1,6 +1,6 @@
 import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
-import { authenticatorProxyAdapter } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
+import { verifyAccessToken } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
 import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
 import { createCredentialDecryptor } from '@core/crypto/create-credential-decryptor.factory'
 import { createCredentialEncryptor } from '@core/crypto/create-credential-encryptor.factory'
@@ -80,7 +80,7 @@ const compositionMock = () => {
   const searchSuggestionsController = new SearchSuggestionsController(sysObjectService)
   const getSysObjectController = new GetSysObjectController(sysObjectService, currentStoreContextResolver)
   const getSysUsertableController = new GetSysUsertableController(sysObjectService, currentStoreContextResolver)
-  const getProdSysObjectController = new GetProdSysObjectController(sysObjectService, authenticatorProxyAdapter)
+  const getProdSysObjectController = new GetProdSysObjectController(sysObjectService, verifyAccessToken)
   const getSysObjectReferencesController = new GetSysObjectReferencesController(sysObjectService)
   const getSysObjectDependenciesController = new GetSysObjectDependenciesController(sysObjectService)
 

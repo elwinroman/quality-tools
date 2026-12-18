@@ -101,7 +101,7 @@ describe('VerifyAccessTokenUseCase', () => {
         sessionCredentialStore,
       )
 
-      await expect(useCase.execute('token-revocado')).rejects.toBeInstanceOf(ForbiddenException)
+      await expect(useCase.verifyAccessToken('token-revocado')).rejects.toBeInstanceOf(ForbiddenException)
       expect(verifyAccessToken).toHaveBeenCalledWith('token-revocado')
       // El arreglo sólo captura nivel `warn`: fija a la vez el nivel y el mensaje del evento.
       expect(warnCalls).toEqual([`[auth] Se está intentando usar un token revocado. TYPE: ${DECODED.type} JTI: ${DECODED.jti}`])
@@ -128,7 +128,7 @@ describe('VerifyAccessTokenUseCase', () => {
         sessionCredentialStore,
       )
 
-      await expect(useCase.execute('token-vigente')).rejects.toBeInstanceOf(CacheCredentialNotFoundException)
+      await expect(useCase.verifyAccessToken('token-vigente')).rejects.toBeInstanceOf(CacheCredentialNotFoundException)
 
       expect(findCalls).toEqual([{ userId: DECODED.user_id, sessionId: DECODED.session_id }])
 
@@ -153,7 +153,7 @@ describe('VerifyAccessTokenUseCase', () => {
         createFakeSessionCredentialStore(),
       )
 
-      await expect(useCase.execute('token-vigente')).rejects.toBe(revocationFailure)
+      await expect(useCase.verifyAccessToken('token-vigente')).rejects.toBe(revocationFailure)
     })
   })
 })

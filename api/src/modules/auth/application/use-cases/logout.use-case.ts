@@ -2,6 +2,8 @@ import { ForTokenManagement, ForTokenRevocation, NewTokens } from '@auth/domain/
 import { Logger } from '@core/observability/domain/logger'
 import { LoggerContext } from '@core/observability/domain/logger-context'
 
+import { toAuthContext } from '../auth-context.mapper'
+
 export class LogoutUseCase {
   constructor(
     private readonly tokenRevocationStore: ForTokenRevocation,
@@ -15,20 +17,7 @@ export class LogoutUseCase {
     const decodedRefreshToken = this.tokenManager.verifyRefreshToken(tokens.refreshToken)
 
     // Logout valida los tokens directamente; fija el contexto para que el log de cierre no salga anónimo.
-    this.loggerContext.set({
-      auth: { status: 'authenticated' },
-      user: {
-        userId: decodedAccessToken.user_id,
-        username: decodedAccessToken.username,
-        role: decodedAccessToken.role,
-      },
-      session: {
-        id: decodedAccessToken.session_id,
-        jti: decodedAccessToken.jti,
-        type: decodedAccessToken.type,
-        expirationCountdown: decodedAccessToken.expirationCountdown,
-      },
-    })
+    this.loggerContext.set(toAuthContext(decodedAccessToken, 'authenticated'))
 
     // todo: ¿verificar que los tokens estén en la blacklist?
 

@@ -1,4 +1,5 @@
 import { AuthenticatorService } from '@auth/application/authenticator.service'
+import { DatabaseManagementService } from '@auth/application/database-management.service'
 import {
   CheckSessionUseCase,
   ListDatabasesUseCase,
@@ -68,24 +69,21 @@ const compositionMock = () => {
   const listDatabaseUseCase = new ListDatabasesUseCase(storeRepositoty, logger)
   const switchDatabaseUseCase = new SwitchDatabaseUseCase(sessionCredentialStore, storeRepositoty, logger)
 
-  // SERVICE ORCHESTRATOR
-  const controlAuthenticatorService = new AuthenticatorService(
-    loginUseCase,
-    logoutUseCase,
-    refreshTokenUseCase,
-    checkSessionUseCase,
-    listDatabaseUseCase,
-    switchDatabaseUseCase,
-    verifyAccessTokenUseCase,
-  )
+  // SERVICE ORCHESTRATOR (una implementación por puerto/sub-capacidad)
+  const authenticatorService = new AuthenticatorService(loginUseCase, logoutUseCase, refreshTokenUseCase, checkSessionUseCase)
+  const databaseManagementService = new DatabaseManagementService(listDatabaseUseCase, switchDatabaseUseCase)
 
   // CONTROLLERS
-  const loginController = new LoginController(controlAuthenticatorService, jwtTokenManager)
-  const logoutController = new LogoutController(controlAuthenticatorService)
-  const refreshTokenController = new RefreshTokenController(controlAuthenticatorService)
-  const checkSessionController = new CheckSessionController(controlAuthenticatorService, currentStoreContextResolver)
-  const listDatabasesController = new ListDatabasesController(controlAuthenticatorService, currentStoreContextResolver)
-  const switchDatabaseController = new SwitchDatabaseController(controlAuthenticatorService, currentStoreContextResolver)
+  const loginController = new LoginController(authenticatorService, jwtTokenManager)
+  const logoutController = new LogoutController(authenticatorService)
+  const refreshTokenController = new RefreshTokenController(authenticatorService)
+  const checkSessionController = new CheckSessionController(authenticatorService, currentStoreContextResolver)
+  const listDatabasesController = new ListDatabasesController(
+    databaseManagementService,
+    verifyAccessTokenUseCase,
+    currentStoreContextResolver,
+  )
+  const switchDatabaseController = new SwitchDatabaseController(databaseManagementService, currentStoreContextResolver)
 
   return {
     loginController,

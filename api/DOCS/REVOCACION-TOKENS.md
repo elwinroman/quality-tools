@@ -14,7 +14,7 @@ Para la arquitectura completa de sesiones y credenciales por dispositivo, ver [A
 - Cada token tiene un `session_id` que identifica la sesión/dispositivo
 - El `session_id` se usa como `session.id` en logs y como parte de la llave `auth:credentials:{userId}:{sessionId}`
 - El `jti` se loguea en cada request autenticado a través del `LoggerRequestContext.session`
-- El middleware `verifyTokenMiddleware` inyecta el contexto de sesión (`id`, `jti`, `type`, `expirationCountdown`) en el logger
+- El guard de autenticación `requireAuthentication` inyecta el contexto de sesión (`id`, `jti`, `type`, `expirationCountdown`) en el logger
 
 ### Blacklist
 

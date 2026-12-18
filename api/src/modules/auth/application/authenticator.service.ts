@@ -1,18 +1,9 @@
-import { AccessTokenDecoded, NewTokens } from '@auth/domain/ports/driven/for-token-management.port'
+import { NewTokens } from '@auth/domain/ports/driven/for-token-management.port'
 import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
-import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
 import { StoreUserSchema } from '@shared/domain/store'
 
-import {
-  CheckSessionUseCase,
-  ListDatabasesUseCase,
-  LoginUseCase,
-  LogoutUseCase,
-  RefreshTokenUseCase,
-  SwitchDatabaseUseCase,
-  VerifyAccessTokenUseCase,
-} from './use-cases'
+import { CheckSessionUseCase, LoginUseCase, LogoutUseCase, RefreshTokenUseCase } from './use-cases'
 
 export class AuthenticatorService implements ForAuthenticating {
   constructor(
@@ -20,9 +11,6 @@ export class AuthenticatorService implements ForAuthenticating {
     private readonly logoutUC: LogoutUseCase,
     private readonly refreshTokenUC: RefreshTokenUseCase,
     private readonly checkSessionUC: CheckSessionUseCase,
-    private readonly listDatabasesUC: ListDatabasesUseCase,
-    private readonly switchDatabaseUC: SwitchDatabaseUseCase,
-    private readonly verifyAccessTokenUC: VerifyAccessTokenUseCase,
   ) {}
 
   async login(sqlUser: StoreUserSchema): Promise<AuthenticatedUser> {
@@ -41,26 +29,5 @@ export class AuthenticatorService implements ForAuthenticating {
     credentials: StoreUserSchema,
   ): Promise<{ databaseConnection: string; viewdefinitionPermission: boolean; checkedAt: Date | string; database: string }> {
     return this.checkSessionUC.execute(credentials)
-  }
-
-  health(): void {
-    // code here
-  }
-
-  async listDatabases(credentials: Omit<StoreUserSchema, 'database'>): Promise<string[]> {
-    return this.listDatabasesUC.execute(credentials)
-  }
-
-  async switchDatabase(
-    userId: number,
-    sessionId: string,
-    newDatabase: string,
-    currentCredentials: StoreUserSchema,
-  ): Promise<StoreInfo & PermissionStore> {
-    return this.switchDatabaseUC.execute(userId, sessionId, newDatabase, currentCredentials)
-  }
-
-  async verifyAccessToken(token: string): Promise<AccessTokenDecoded> {
-    return this.verifyAccessTokenUC.execute(token)
   }
 }

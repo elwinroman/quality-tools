@@ -1,22 +1,24 @@
 import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
-import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
+import { ForManagingDatabases } from '@auth/domain/ports/driving/for-managing-databases.port'
+import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
 import { setAuthContext } from '@auth/infrastructure/auth-context'
 import { extractBearerToken } from '@core/utils/extract-bearer-token.util'
 import { NextFunction, Request, Response } from 'express'
 
-import type { ListDatabasesHttpDto } from './list-databases.dto'
-import { ListDatabasesSchema } from './list-databases.dto'
+import type { ListDatabasesHttpDto } from './list-databases.http-dto'
+import { ListDatabasesSchema } from './list-databases.http-dto'
 
 export class ListDatabasesController {
   constructor(
-    private readonly authenticatorService: ForAuthenticating,
+    private readonly databaseManagement: ForManagingDatabases,
+    private readonly verifyAccessToken: ForVerifyingAccessToken,
     private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
     try {
       const credentials = await this.resolveCredentials(req)
-      const result = await this.authenticatorService.listDatabases(credentials)
+      const result = await this.databaseManagement.listDatabases(credentials)
 
       return res.status(200).json({ correlationId: req.correlationId, data: result })
     } catch (err) {
@@ -30,7 +32,7 @@ export class ListDatabasesController {
 
     // Post-login: credenciales desde la cache del usuario autenticado
     if (accessToken) {
-      const decoded = await this.authenticatorService.verifyAccessToken(accessToken)
+      const decoded = await this.verifyAccessToken.verifyAccessToken(accessToken)
       setAuthContext({ userId: decoded.user_id, sessionId: decoded.session_id })
 
       const { store } = await this.currentStoreContextResolver.resolve()
