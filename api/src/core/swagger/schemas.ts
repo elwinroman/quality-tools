@@ -1,11 +1,5 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
-// Auth Exceptions
-import { NotProvidedTokenException, TokenExpiredException, UserAlreadyAuthenticatedException } from '@auth/application/exceptions'
-import { InvalidCredentialsException, PermissionDenyException } from '@auth/domain/exceptions'
-// Busqueda Reciente Exceptions
-import { BusquedaRecienteNotFoundException } from '@busqueda-reciente/domain/exceptions/busqueda-reciente-not-found.exception'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
-// Application Exceptions
 import {
   ForbiddenException,
   RouteNotFoundException,
@@ -13,11 +7,7 @@ import {
   UnauthorizedException,
   ValidationException,
 } from '@core/exceptions/http'
-// Domain Exceptions
 import { InternalServerErrorException } from '@core/exceptions/http/internal-server-error.exception'
-// Sysobject Exceptions
-import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
-import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
 import { z } from 'zod'
 
 extendZodWithOpenApi(z)
@@ -90,102 +80,29 @@ interface ExceptionClass {
   readonly title: string
 }
 
-/**
- * Registro de excepciones del sistema.
- * Las excepciones se importan directamente y su metadata se lee estáticamente.
- * NO hay duplicación: los valores vienen de las clases originales.
- */
-const exceptionRegistry = {
-  // Global (1xxx)
-  ValidationException: {
-    class: ValidationException,
-    detail: 'Algunos campos no cumplen con el formato esperado.',
-  },
-  RouteNotFoundException: {
-    class: RouteNotFoundException,
-    detail: 'La dirección solicitada no existe o no está disponible.',
-  },
-  InternalServerErrorException: {
-    class: InternalServerErrorException,
-    detail: 'Ha ocurrido un error inesperado.',
-  },
-  SafeInternalServerErrorException: {
-    class: SafeInternalServerErrorException,
-    detail: 'No pudimos completar la operación.',
-  },
-  UnauthorizedException: {
-    class: UnauthorizedException,
-    detail: 'No tienes los permisos necesarios para acceder a este recurso.',
-  },
-  ForbiddenException: {
-    class: ForbiddenException,
-    detail: 'Tu cuenta no tiene permisos suficientes para esta acción.',
-  },
-
-  // Auth (2xxx)
-  InvalidCredentialsException: {
-    class: InvalidCredentialsException,
-    detail: 'No se pudo conectar con el servidor. Verifique sus credenciales.',
-  },
-  UserAlreadyAuthenticatedException: {
-    class: UserAlreadyAuthenticatedException,
-    detail: 'Ya tienes una sesión activa.',
-  },
-  TokenExpiredException: {
-    class: TokenExpiredException,
-    detail: 'El token ha expirado.',
-  },
-  NotProvidedTokenException: {
-    class: NotProvidedTokenException,
-    detail: 'Debes proporcionar el token para acceder a este recurso.',
-  },
-  PermissionDenyException: {
-    class: PermissionDenyException,
-    detail: 'Tu cuenta está inactiva o no tienes permisos.',
-  },
-  CacheCredentialNotFoundException: {
-    class: CacheCredentialNotFoundException,
-    detail: 'No se encontraron las credenciales de base de datos en caché para la sesión.',
-  },
-
-  // Sysobject (3xxx)
-  SysObjectNotFoundException: {
-    class: SysObjectNotFoundException,
-    detail: 'No se ha encontrado el objeto SQL solicitado.',
-  },
-  ProdSysObjectNotFoundException: {
-    class: ProdSysObjectNotFoundException,
-    detail: 'No se ha encontrado el objeto en producción.',
-  },
-
-  // Busqueda Reciente (4xxx)
-  BusquedaRecienteNotFoundException: {
-    class: BusquedaRecienteNotFoundException,
-    detail: 'La búsqueda reciente solicitada no fue encontrada.',
-  },
-} as const
-
-type ExceptionName = keyof typeof exceptionRegistry
+/** Registro de excepciones del sistema, poblado por core y por cada módulo. */
+const exceptionRegistry = new Map<string, { class: ExceptionClass; detail: string }>()
 
 /**
- * Obtiene la metadata de una excepción desde su clase.
+ * Registra una excepción (clase + detalle) para que `errorResponses` lea su metadata.
+ * Core registra sus excepciones globales; cada módulo registra las suyas en su `.swagger.ts`.
  */
-function getExceptionInfo(name: ExceptionName): {
-  status: number
-  errorCode: number
-  title: string
-  detail: string
-} {
-  const entry = exceptionRegistry[name]
-  const ExceptionClass = entry.class as unknown as ExceptionClass
-
-  return {
-    status: ExceptionClass.metadata.status,
-    errorCode: ExceptionClass.metadata.errorCode,
-    title: ExceptionClass.title,
-    detail: entry.detail,
-  }
+export function registerException(name: string, exceptionClass: ExceptionClass, detail: string): void {
+  exceptionRegistry.set(name, { class: exceptionClass, detail })
 }
+
+// --- Excepciones globales de core ---
+registerException('ValidationException', ValidationException, 'Algunos campos no cumplen con el formato esperado.')
+registerException('RouteNotFoundException', RouteNotFoundException, 'La dirección solicitada no existe o no está disponible.')
+registerException('InternalServerErrorException', InternalServerErrorException, 'Ha ocurrido un error inesperado.')
+registerException('SafeInternalServerErrorException', SafeInternalServerErrorException, 'No pudimos completar la operación.')
+registerException('UnauthorizedException', UnauthorizedException, 'No tienes los permisos necesarios para acceder a este recurso.')
+registerException('ForbiddenException', ForbiddenException, 'Tu cuenta no tiene permisos suficientes para esta acción.')
+registerException(
+  'CacheCredentialNotFoundException',
+  CacheCredentialNotFoundException,
+  'No se encontraron las credenciales de base de datos en caché para la sesión.',
+)
 
 /**
  * Genera respuestas de error para OpenAPI a partir de los nombres de excepciones.
@@ -195,17 +112,23 @@ function getExceptionInfo(name: ExceptionName): {
  * errorResponses('InvalidCredentialsException', 'ValidationException')
  * // → { 401: { description: '**Autenticación fallida** — ...' }, 422: { description: '...' } }
  */
-export function errorResponses(...exceptionNames: ExceptionName[]): ErrorResponseConfig {
+export function errorResponses(...exceptionNames: string[]): ErrorResponseConfig {
   const statusGroups: Record<number, string[]> = {}
 
   for (const name of exceptionNames) {
-    const info = getExceptionInfo(name)
+    const entry = exceptionRegistry.get(name)
+    if (!entry) throw new Error(`[swagger] La excepción "${name}" no está registrada.`)
+
+    const info = {
+      status: entry.class.metadata.status,
+      errorCode: entry.class.metadata.errorCode,
+      title: entry.class.title,
+      detail: entry.detail,
+    }
 
     const label = `**${info.title}** — ${info.detail} \`errorCode: ${info.errorCode}\``
 
-    if (!statusGroups[info.status]) {
-      statusGroups[info.status] = []
-    }
+    if (!statusGroups[info.status]) statusGroups[info.status] = []
     statusGroups[info.status].push(label)
   }
 

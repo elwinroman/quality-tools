@@ -1,12 +1,20 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
+import { BusquedaRecienteNotFoundException } from '@busqueda-reciente/domain/exceptions/busqueda-reciente-not-found.exception'
 import { registry } from '@core/swagger/openapi-registry'
-import { DeleteResponseSchema, errorResponses, SuccessListResponseSchema } from '@core/swagger/schemas'
+import { DeleteResponseSchema, errorResponses, registerException, SuccessListResponseSchema } from '@core/swagger/schemas'
 import { z } from 'zod'
 
 import { DeleteBusquedaRecienteParamsSchema } from './delete-busqueda-reciente/delete-busqueda-reciente.http-dto'
 import { GetAllBusquedaRecienteQuerySchema } from './get-all-busqueda-reciente/get-all-busqueda-reciente-query.http-dto'
 
 extendZodWithOpenApi(z)
+
+// Registro de excepciones de búsqueda reciente para la documentación OpenAPI.
+registerException(
+  'BusquedaRecienteNotFoundException',
+  BusquedaRecienteNotFoundException,
+  'La búsqueda reciente solicitada no fue encontrada.',
+)
 
 // GET /api/v1/busqueda-reciente
 registry.registerPath({
