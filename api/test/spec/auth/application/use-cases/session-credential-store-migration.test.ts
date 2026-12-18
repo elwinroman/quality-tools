@@ -9,7 +9,7 @@ import { ForUserRepository } from '@auth/domain/ports/driven/for-user-repository
 import { User } from '@auth/domain/schemas/user'
 import { UserHashId } from '@auth/domain/value-objects/user-hash-id'
 import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
-import { KeyValueStore } from '@core/cache/key-value-store'
+import { KeyValueStore } from '@core/cache/key-value-store.port'
 import type { CredentialCipher } from '@core/crypto'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@core/exceptions/http'

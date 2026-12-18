@@ -1,7 +1,7 @@
 import { CACHE_PROVIDER } from '@/config/enviroment'
 
 import { CacheType } from './cache-type'
-import type { KeyValueStore } from './key-value-store'
+import type { KeyValueStore } from './key-value-store.port'
 import { ValkeyKeyValueStore } from './valkey-key-value-store.adapter'
 
 type CacheRepositoryFactory = () => KeyValueStore

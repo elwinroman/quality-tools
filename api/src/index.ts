@@ -1,7 +1,7 @@
 import { ALLOWED_ORIGINS, PORT } from './config/enviroment'
 import { shutdownLogger } from './core/observability/infrastructure/logging/logger-instance'
 import { shutdownTelemetry, startTelemetry } from './core/observability/infrastructure/telemetry/opentelemetry-telemetry'
-import { registerConnectionErrorTranslator } from './core/store/schemas/connection-error-translator'
+import { registerConnectionErrorTranslator } from './core/store/connection-error-translator'
 import { authConnectionErrorTranslator } from './modules/auth/infrastructure/connection-error.translator'
 
 async function bootstrap(): Promise<void> {

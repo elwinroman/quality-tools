@@ -1,4 +1,4 @@
-import { MSSQLDatabaseConnection } from '@core/store/mssql/mssql-database-connection'
+import { MSSQLConnectionPool } from '@core/store/mssql/mssql-connection-pool'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import type { StoreUserSchema } from '@shared/domain/store'
 import sql from 'mssql'
@@ -69,7 +69,7 @@ const internalLoginCredentials: StoreUserSchema = {
   password: 'app_password',
 }
 
-describe('MSSQLDatabaseConnection.connect', () => {
+describe('MSSQLConnectionPool.connect', () => {
   beforeEach(() => {
     connectionPoolControl.nextError = undefined
   })
@@ -78,7 +78,7 @@ describe('MSSQLDatabaseConnection.connect', () => {
     const originalError = new sql.ConnectionError('Login failed for user', 'ELOGIN')
     connectionPoolControl.nextError = originalError
 
-    const connection = new MSSQLDatabaseConnection()
+    const connection = new MSSQLConnectionPool()
     const error = await captureSettled(connection.connect({ credentials: externalLoginCredentials, origin: CredentialOrigin.User }))
 
     expect(error).toBe(originalError)
@@ -89,7 +89,7 @@ describe('MSSQLDatabaseConnection.connect', () => {
     const originalError = new sql.ConnectionError('Failed to connect to server', 'ESOCKET')
     connectionPoolControl.nextError = originalError
 
-    const connection = new MSSQLDatabaseConnection()
+    const connection = new MSSQLConnectionPool()
     const error = await captureSettled(connection.connect({ credentials: externalSocketCredentials, origin: CredentialOrigin.User }))
 
     expect(error).toBe(originalError)
@@ -100,7 +100,7 @@ describe('MSSQLDatabaseConnection.connect', () => {
     const originalError = new sql.ConnectionError('Login failed for application user', 'ELOGIN')
     connectionPoolControl.nextError = originalError
 
-    const connection = new MSSQLDatabaseConnection()
+    const connection = new MSSQLConnectionPool()
     const error = await captureSettled(connection.connect({ credentials: internalLoginCredentials, origin: CredentialOrigin.Application }))
 
     expect(error).toBe(originalError)

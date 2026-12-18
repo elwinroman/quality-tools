@@ -1,12 +1,12 @@
 import { MssqlCommandGateway } from './mssql/mssql-command-gateway.adapter'
-import { MSSQLDatabaseConnection } from './mssql/mssql-database-connection'
+import { MSSQLConnectionPool } from './mssql/mssql-connection-pool'
 import { MssqlQueryGateway } from './mssql/mssql-query-gateway.adapter'
 
 /**
  * Conexión única compartida por los adapters de lectura y escritura: el caché de
  * pools no se duplica y, con credenciales iguales, todos comparten un único pool.
  */
-const mssqlConnection = new MSSQLDatabaseConnection()
+const mssqlConnection = new MSSQLConnectionPool()
 
 /** Adapter mssql del puerto de LECTURA (`ForQuerying`). */
 export const mssqlQueryGateway = new MssqlQueryGateway(mssqlConnection)

@@ -5,8 +5,8 @@ import sql from 'mssql'
 import type { CommandTransactionContext, ForCommanding } from '../ports/for-commanding.port'
 import { annotateDatabaseError } from '../schemas/database-error'
 import type { QueryResult, SqlCommand, TransactionCommand } from '../schemas/query'
+import { bindParameters } from './map-mssql-parameter.mapper'
 import type { MSSQLConnection } from './mssql-connection'
-import { bindParameters } from './mssql-parameter'
 
 /**
  * Adapter mssql del puerto de ESCRITURA (`ForCommanding`).
