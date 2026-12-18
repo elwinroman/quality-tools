@@ -1,7 +1,7 @@
 import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
 import { verifyAccessToken } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
-import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
+import { cacheRepository } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
@@ -32,7 +32,6 @@ import { SearchSuggestionsController } from './search-suggestions/search-suggest
  *************************************/
 const compositionMock = () => {
   // DRIVEN
-  const cacheRepository = new ValkeyCacheRepository()
   const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
   const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
   const sysObjectRepository = new MssqlSysObjectRepositoryAdapter(mssqlQueryGateway, currentStoreContextResolver)

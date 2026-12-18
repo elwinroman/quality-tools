@@ -17,7 +17,7 @@ import {
   MssqlUserRepositoryAdapter,
 } from '@auth/infrastructure/adapters/driven'
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
-import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
+import { cacheRepository } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
 import { loggerContext } from '@core/observability/infrastructure/context/logger-context.adapter'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
@@ -39,7 +39,6 @@ const compositionMock = () => {
   // DRIVEN
   const storeRepositoty = new MssqlStoreRepositoryAdapter(mssqlQueryGateway) // repositorio
   const userRepository = new MssqlUserRepositoryAdapter(mssqlQueryGateway, mssqlCommandGateway) // repositorio
-  const cacheRepository = new ValkeyCacheRepository()
   const jwtTokenManager = new JwtTokenManagerAdapter()
   const tokenRevocationStore = new CacheTokenRevocationStoreAdapter(cacheRepository)
   const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)

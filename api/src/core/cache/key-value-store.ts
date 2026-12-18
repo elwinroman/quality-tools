@@ -32,4 +32,7 @@ export interface KeyValueStore {
 
   /** Lista las claves que coinciden con un patrón glob (por ejemplo `prefijo:*`). */
   keys(pattern: string): Promise<string[]>
+
+  /** Verifica la conectividad con el backend de caché. Retorna 'PONG' si está disponible. */
+  ping(): Promise<string>
 }

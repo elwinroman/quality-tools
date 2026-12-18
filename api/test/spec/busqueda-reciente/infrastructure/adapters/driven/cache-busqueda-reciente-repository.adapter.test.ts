@@ -1,5 +1,5 @@
 import { BusquedaRecienteInput } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
-import { ValkeyCacheBusquedaRecienteRepositoryAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/valkey-busqueda-reciente-repository.adapter'
+import { CacheBusquedaRecienteRepositoryAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/cache-busqueda-reciente-repository.adapter'
 import { KeyValueStore } from '@core/cache/key-value-store'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it, vi } from 'vitest'
@@ -50,6 +50,7 @@ function createFakeCache() {
       const matcher = globToRegExp(pattern)
       return [...store.keys()].filter(key => matcher.test(key))
     },
+    ping: async () => 'PONG',
   }
 
   return { cache, store, setCalls, keysCalls }
@@ -73,11 +74,11 @@ function buildInput(overrides: Partial<BusquedaRecienteInput> = {}): BusquedaRec
   }
 }
 
-describe('ValkeyCacheBusquedaRecienteRepositoryAdapter', () => {
+describe('CacheBusquedaRecienteRepositoryAdapter', () => {
   describe('forma de la clave', () => {
     it('debería usar el prefijo, el usuario y la base en minúsculas separados por dos puntos', async () => {
       const { cache, store, setCalls } = createFakeCache()
-      const adapter = new ValkeyCacheBusquedaRecienteRepositoryAdapter(cache)
+      const adapter = new CacheBusquedaRecienteRepositoryAdapter(cache)
 
       await expect(adapter.createOrUpdate(buildInput({ idUser: 12, database: 'QualityTools' }))).resolves.toBe(true)
 
@@ -89,7 +90,7 @@ describe('ValkeyCacheBusquedaRecienteRepositoryAdapter', () => {
   describe('identidad de la entrada', () => {
     it('debería generar un id determinista e insensible a mayúsculas y deduplicar por ese id', async () => {
       const { cache, store } = createFakeCache()
-      const adapter = new ValkeyCacheBusquedaRecienteRepositoryAdapter(cache)
+      const adapter = new CacheBusquedaRecienteRepositoryAdapter(cache)
 
       await adapter.createOrUpdate(buildInput({ database: 'QualityTools', schema: 'dbo', objectName: 'vw_orders' }))
       await adapter.createOrUpdate(buildInput({ database: 'qualitytools', schema: 'DBO', objectName: 'VW_ORDERS' }))
@@ -109,7 +110,7 @@ describe('ValkeyCacheBusquedaRecienteRepositoryAdapter', () => {
   describe('ordenamiento', () => {
     it('debería persistir las entradas ordenadas por fecha descendente', async () => {
       const { cache, store } = createFakeCache()
-      const adapter = new ValkeyCacheBusquedaRecienteRepositoryAdapter(cache)
+      const adapter = new CacheBusquedaRecienteRepositoryAdapter(cache)
       const old = new Date('2026-01-01T00:00:00.000Z')
       const recent = new Date('2026-03-01T00:00:00.000Z')
       const mid = new Date('2026-02-01T00:00:00.000Z')
@@ -127,7 +128,7 @@ describe('ValkeyCacheBusquedaRecienteRepositoryAdapter', () => {
   describe('deduplicación', () => {
     it('debería reemplazar la entrada existente cuando el id coincide en lugar de duplicarla', async () => {
       const { cache, store } = createFakeCache()
-      const adapter = new ValkeyCacheBusquedaRecienteRepositoryAdapter(cache)
+      const adapter = new CacheBusquedaRecienteRepositoryAdapter(cache)
 
       await adapter.createOrUpdate(
         buildInput({ type: TypeSysObjectEnum.VIEW, isActive: true, dateSearch: new Date('2026-01-01T00:00:00.000Z') }),
@@ -145,7 +146,7 @@ describe('ValkeyCacheBusquedaRecienteRepositoryAdapter', () => {
   describe('límite de entradas', () => {
     it('debería conservar solo las 30 más recientes y descartar la más antigua al superar el tope', async () => {
       const { cache, store } = createFakeCache()
-      const adapter = new ValkeyCacheBusquedaRecienteRepositoryAdapter(cache)
+      const adapter = new CacheBusquedaRecienteRepositoryAdapter(cache)
 
       for (let index = 0; index <= 30; index++) {
         await adapter.createOrUpdate(buildInput({ objectName: `obj_${index}`, dateSearch: new Date(Date.UTC(2026, 0, 1 + index)) }))
@@ -162,7 +163,7 @@ describe('ValkeyCacheBusquedaRecienteRepositoryAdapter', () => {
   describe('filtrado por tipo', () => {
     it('debería excluir las inactivas, filtrar por tipo y respetar el límite con el total real', async () => {
       const { cache } = createFakeCache()
-      const adapter = new ValkeyCacheBusquedaRecienteRepositoryAdapter(cache)
+      const adapter = new CacheBusquedaRecienteRepositoryAdapter(cache)
 
       await adapter.createOrUpdate(
         buildInput({ objectName: 'view_active', type: TypeSysObjectEnum.VIEW, dateSearch: new Date('2026-03-01T00:00:00.000Z') }),
@@ -194,7 +195,7 @@ describe('ValkeyCacheBusquedaRecienteRepositoryAdapter', () => {
   describe('eliminación', () => {
     it('debería escanear las claves del prefijo y borrar la entrada de la clave que la contiene', async () => {
       const { cache, store, keysCalls } = createFakeCache()
-      const adapter = new ValkeyCacheBusquedaRecienteRepositoryAdapter(cache)
+      const adapter = new CacheBusquedaRecienteRepositoryAdapter(cache)
 
       await adapter.createOrUpdate(buildInput({ idUser: 1, objectName: 'other_user' }))
       await adapter.createOrUpdate(buildInput({ idUser: 2, objectName: 'target' }))
@@ -212,7 +213,7 @@ describe('ValkeyCacheBusquedaRecienteRepositoryAdapter', () => {
 
     it('debería eliminar la clave completa cuando se borra la última entrada', async () => {
       const { cache, store } = createFakeCache()
-      const adapter = new ValkeyCacheBusquedaRecienteRepositoryAdapter(cache)
+      const adapter = new CacheBusquedaRecienteRepositoryAdapter(cache)
 
       await adapter.createOrUpdate(buildInput())
       const id = readEntries(store, 'busqueda-reciente:7:qualitytools')[0].id
@@ -223,7 +224,7 @@ describe('ValkeyCacheBusquedaRecienteRepositoryAdapter', () => {
 
     it('debería devolver false cuando el id no existe en ninguna clave', async () => {
       const { cache } = createFakeCache()
-      const adapter = new ValkeyCacheBusquedaRecienteRepositoryAdapter(cache)
+      const adapter = new CacheBusquedaRecienteRepositoryAdapter(cache)
 
       await adapter.createOrUpdate(buildInput())
 
@@ -234,7 +235,7 @@ describe('ValkeyCacheBusquedaRecienteRepositoryAdapter', () => {
   describe('valores ausentes', () => {
     it('debería devolver null y colecciones vacías cuando la clave no existe', async () => {
       const { cache } = createFakeCache()
-      const adapter = new ValkeyCacheBusquedaRecienteRepositoryAdapter(cache)
+      const adapter = new CacheBusquedaRecienteRepositoryAdapter(cache)
 
       await expect(adapter.getById('id-inexistente', { idUser: 7, database: 'QualityTools' })).resolves.toBeNull()
       await expect(adapter.findMany({ idUser: 7, database: 'QualityTools', type: TypeSysObjectEnum.ALL }, 10)).resolves.toEqual({

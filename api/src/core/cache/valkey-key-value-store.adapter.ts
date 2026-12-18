@@ -22,10 +22,9 @@ const COMPARE_AND_SET_SCRIPT = `
 `
 
 /**
- * Repositorio de caché que utiliza Valkey (alternativa a Redis).
- * Implementa la interfaz `KeyValueStore` para gestionar operaciones de caché.
+ * Adapter Valkey del puerto `KeyValueStore` (alternativa a Redis).
  */
-export class ValkeyCacheRepository implements KeyValueStore {
+export class ValkeyKeyValueStore implements KeyValueStore {
   async set(key: string, value: string, ttl = 3600): Promise<void> {
     await valkeyClient.set(key, value, 'EX', ttl)
   }
@@ -50,5 +49,9 @@ export class ValkeyCacheRepository implements KeyValueStore {
 
   async keys(pattern: string): Promise<string[]> {
     return await valkeyClient.keys(pattern)
+  }
+
+  async ping(): Promise<string> {
+    return await valkeyClient.ping()
   }
 }

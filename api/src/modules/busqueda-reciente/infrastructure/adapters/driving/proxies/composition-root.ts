@@ -1,7 +1,7 @@
 import { BusquedaRecienteRegistrationService } from '@busqueda-reciente/application/busqueda-reciente-registration.service'
 import { RegisterBusquedaRecienteUseCase } from '@busqueda-reciente/application/use-cases'
-import { ValkeyCacheBusquedaRecienteRepositoryAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/valkey-busqueda-reciente-repository.adapter'
-import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
+import { CacheBusquedaRecienteRepositoryAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/cache-busqueda-reciente-repository.adapter'
+import { cacheRepository } from '@core/cache'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 
 import { RegisterBusquedaRecienteProxy } from './register-busqueda-reciente-proxy.adapter'
@@ -11,7 +11,7 @@ import { RegisterBusquedaRecienteProxy } from './register-busqueda-reciente-prox
  *************************************/
 const compositionRoot = () => {
   // DRIVEN
-  const repository = new ValkeyCacheBusquedaRecienteRepositoryAdapter(new ValkeyCacheRepository())
+  const repository = new CacheBusquedaRecienteRepositoryAdapter(cacheRepository)
 
   // USE CASES
   const registerBusquedaRecienteUseCase = new RegisterBusquedaRecienteUseCase(repository, logger)

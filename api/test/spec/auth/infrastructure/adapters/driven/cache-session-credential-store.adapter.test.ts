@@ -13,6 +13,7 @@ describe('CacheSessionCredentialStoreAdapter', () => {
     delete: vi.fn(),
     ttl: vi.fn(),
     keys: vi.fn(),
+    ping: vi.fn(),
   }
   const cipher: CredentialCipher = {
     encrypt: vi.fn(value => `encrypted:${value}`),

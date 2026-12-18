@@ -28,7 +28,7 @@ interface CacheEntry {
 const CACHE_PREFIX = 'busqueda-reciente'
 const MAX_ENTRIES_PER_KEY = 30
 
-export class ValkeyCacheBusquedaRecienteRepositoryAdapter implements ForBusquedaRecienteRepository {
+export class CacheBusquedaRecienteRepositoryAdapter implements ForBusquedaRecienteRepository {
   constructor(private readonly cacheRepository: KeyValueStore) {}
 
   async createOrUpdate(input: BusquedaRecienteInput): Promise<boolean> {

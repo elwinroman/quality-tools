@@ -4,7 +4,7 @@ import {
   CacheTokenRevocationStoreAdapter,
   JwtTokenManagerAdapter,
 } from '@auth/infrastructure/adapters/driven'
-import { ValkeyCacheRepository } from '@core/cache/valkey-cache-repository'
+import { cacheRepository } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
 import { loggerContext } from '@core/observability/infrastructure/context/logger-context.adapter'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
@@ -19,7 +19,6 @@ import { createRequireAuthentication } from './require-authentication'
 const compositionMock = () => {
   // DRIVEN
   const tokenManager = new JwtTokenManagerAdapter()
-  const cacheRepository = new ValkeyCacheRepository()
   const tokenRevocationStore = new CacheTokenRevocationStoreAdapter(cacheRepository)
   const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
 
