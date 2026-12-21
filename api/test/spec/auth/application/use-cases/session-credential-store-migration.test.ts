@@ -1,11 +1,12 @@
 import { LoginUseCase } from '@auth/application/use-cases/login.use-case'
 import { RefreshTokenUseCase } from '@auth/application/use-cases/refresh-token.use-case'
 import { SwitchDatabaseUseCase } from '@auth/application/use-cases/switch-database.use-case'
-import { ForSessionCredentials } from '@auth/domain/ports/driven/for-session-credentials.port'
-import { ForStoreRepository } from '@auth/domain/ports/driven/for-store-repository.port'
-import { ForTokenManagement, RefreshTokenDecoded } from '@auth/domain/ports/driven/for-token-management.port'
-import { ForTokenRevocation } from '@auth/domain/ports/driven/for-token-revocation.port'
-import { ForUserRepository } from '@auth/domain/ports/driven/for-user-repository.port'
+import { ForCreatingTokens } from '@auth/domain/ports/driven/for-creating-tokens.port'
+import { ForManagingUsers } from '@auth/domain/ports/driven/for-managing-users.port'
+import { ForQueryingStore } from '@auth/domain/ports/driven/for-querying-store.port'
+import { ForRevokingTokens } from '@auth/domain/ports/driven/for-revoking-tokens.port'
+import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
+import { ForVerifyingTokens, RefreshTokenDecoded } from '@auth/domain/ports/driven/for-verifying-tokens.port'
 import { User } from '@auth/domain/schemas/user'
 import { UserHashId } from '@auth/domain/value-objects/user-hash-id'
 import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
@@ -48,7 +49,7 @@ const logger: Logger = {
 
 const loggerContext: LoggerContext = { set: vi.fn() }
 
-function createSessionStore(overrides: Partial<ForSessionCredentials> = {}): ForSessionCredentials {
+function createSessionStore(overrides: Partial<ForStoringSessionCredentials> = {}): ForStoringSessionCredentials {
   return {
     save: vi.fn(async () => undefined),
     find: vi.fn(async () => null),
@@ -57,7 +58,7 @@ function createSessionStore(overrides: Partial<ForSessionCredentials> = {}): For
   }
 }
 
-function createStoreRepository(): ForStoreRepository {
+function createStoreRepository(): ForQueryingStore {
   return {
     getDetails: vi.fn(async () => details),
     getPermission: vi.fn(async () => ({ viewdefinitionPermission: true })),
@@ -65,7 +66,7 @@ function createStoreRepository(): ForStoreRepository {
   }
 }
 
-function createTokenManager(refreshDecoded?: RefreshTokenDecoded): ForTokenManagement {
+function createTokenManager(refreshDecoded?: RefreshTokenDecoded): ForCreatingTokens & ForVerifyingTokens {
   return {
     createAccessToken: vi.fn(() => 'access-token'),
     createRefreshToken: vi.fn(() => 'refresh-token'),
@@ -76,14 +77,13 @@ function createTokenManager(refreshDecoded?: RefreshTokenDecoded): ForTokenManag
       if (!refreshDecoded) throw new Error('not used')
       return refreshDecoded
     }),
-    checkIfUserIsAlreadyAuthenticated: vi.fn(() => false),
   }
 }
 
 describe('migración de casos de uso al almacén de credenciales de sesión', () => {
   it('debería guardar en login las credenciales resueltas a través del almacén semántico', async () => {
     const sessionCredentialStore = createSessionStore()
-    const userRepository: ForUserRepository = {
+    const userRepository: ForManagingUsers = {
       getOrCreate: vi.fn(async () =>
         User.persisted({
           id: 17,
@@ -112,12 +112,12 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       expirationCountdown: 600,
     }
     const sessionCredentialStore = createSessionStore()
-    const tokenRevocationStore: ForTokenRevocation = {
+    const tokenRevocationStore: ForRevokingTokens = {
       isRevoked: vi.fn(async () => false),
       revoke: vi.fn(async () => undefined),
     }
     const tokenManager = createTokenManager(decoded)
-    const useCase = new RefreshTokenUseCase(tokenManager, tokenRevocationStore, logger, loggerContext, sessionCredentialStore)
+    const useCase = new RefreshTokenUseCase(tokenManager, tokenManager, tokenRevocationStore, logger, loggerContext, sessionCredentialStore)
 
     await expect(useCase.execute('refresh-token')).rejects.toBeInstanceOf(CacheCredentialNotFoundException)
 
@@ -138,12 +138,12 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
     const sessionCredentialStore = createSessionStore({
       find: vi.fn(async () => ({ credentials, origin: CredentialOrigin.User })),
     })
-    const tokenRevocationStore: ForTokenRevocation = {
+    const tokenRevocationStore: ForRevokingTokens = {
       isRevoked: vi.fn(async () => false),
       revoke: vi.fn(async () => undefined),
     }
     const tokenManager = createTokenManager(decoded)
-    const useCase = new RefreshTokenUseCase(tokenManager, tokenRevocationStore, logger, loggerContext, sessionCredentialStore)
+    const useCase = new RefreshTokenUseCase(tokenManager, tokenManager, tokenRevocationStore, logger, loggerContext, sessionCredentialStore)
 
     await expect(useCase.execute('refresh-token')).resolves.toEqual({ accessToken: 'access-token' })
 
@@ -162,11 +162,12 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       expirationCountdown: 600,
     }
     const sessionCredentialStore = createSessionStore()
-    const tokenRevocationStore: ForTokenRevocation = {
+    const tokenRevocationStore: ForRevokingTokens = {
       isRevoked: vi.fn(async () => true),
       revoke: vi.fn(async () => undefined),
     }
     const useCase = new RefreshTokenUseCase(
+      createTokenManager(decoded),
       createTokenManager(decoded),
       tokenRevocationStore,
       logger,
@@ -191,13 +192,20 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       jti: 'refresh-jti',
       expirationCountdown: 600,
     }
-    const tokenRevocationStore: ForTokenRevocation = {
+    const tokenRevocationStore: ForRevokingTokens = {
       isRevoked: vi.fn(async () => false),
       revoke: vi.fn(async () => {
         throw revocationFailure
       }),
     }
-    const useCase = new RefreshTokenUseCase(createTokenManager(decoded), tokenRevocationStore, logger, loggerContext, createSessionStore())
+    const useCase = new RefreshTokenUseCase(
+      createTokenManager(decoded),
+      createTokenManager(decoded),
+      tokenRevocationStore,
+      logger,
+      loggerContext,
+      createSessionStore(),
+    )
 
     await expect(useCase.execute('refresh-token')).rejects.toBe(revocationFailure)
   })

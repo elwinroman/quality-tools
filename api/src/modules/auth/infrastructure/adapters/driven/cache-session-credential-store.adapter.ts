@@ -1,16 +1,16 @@
 import {
-  ForSessionCredentials,
+  ForStoringSessionCredentials,
   PreparedSelectedDatabaseUpdate,
   SelectedDatabaseUpdateResult,
   SessionCredentials,
-} from '@auth/domain/ports/driven/for-session-credentials.port'
+} from '@auth/domain/ports/driven/for-storing-session-credentials.port'
 import { KeyValueStore } from '@core/cache/key-value-store.port'
 import type { CredentialCipher } from '@core/crypto'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { StoreUserSchema } from '@shared/domain/store'
 
-export class CacheSessionCredentialStoreAdapter implements ForSessionCredentials {
+export class CacheSessionCredentialStoreAdapter implements ForStoringSessionCredentials {
   constructor(
     private readonly cacheRepository: KeyValueStore,
     private readonly cipher: CredentialCipher,

@@ -1,20 +1,20 @@
 import { randomUUID } from 'node:crypto'
 
 import { TokenExpiredException } from '@auth/application/exceptions'
+import { ForCreatingTokens, TokenTypeEnum } from '@auth/domain/ports/driven/for-creating-tokens.port'
 import {
   AccessTokenDecoded,
   AccessTokenPayload,
-  ForTokenManagement,
+  ForVerifyingTokens,
   RefreshTokenDecoded,
   RefreshTokenPayload,
-  TokenTypeEnum,
-} from '@auth/domain/ports/driven/for-token-management.port'
+} from '@auth/domain/ports/driven/for-verifying-tokens.port'
 import { UnauthorizedException } from '@core/exceptions/http'
 import jwt, { JwtPayload } from 'jsonwebtoken'
 
 import { JWT_ACCESS_TOKEN_TTL, JWT_REFRESH_TOKEN_TTL, JWT_SECRET } from '@/config/enviroment'
 
-export class JwtTokenManagerAdapter implements ForTokenManagement {
+export class JwtTokenManagerAdapter implements ForCreatingTokens, ForVerifyingTokens {
   createAccessToken(id: number, username: string, sessionId: string): string {
     const accessTokenPaylod: AccessTokenPayload = {
       user_id: id,
@@ -97,11 +97,5 @@ export class JwtTokenManagerAdapter implements ForTokenManagement {
 
       throw new UnauthorizedException()
     }
-  }
-
-  // todo: creo que no es necesario esta función, refactorizar
-  checkIfUserIsAlreadyAuthenticated(accessToken: string): boolean {
-    this.verifyAccessToken(accessToken)
-    return true
   }
 }

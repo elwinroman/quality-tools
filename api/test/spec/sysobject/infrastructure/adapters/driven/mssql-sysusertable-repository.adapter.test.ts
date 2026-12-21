@@ -1,4 +1,4 @@
-import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
+import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { MssqlSysUsertableRepositoryAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-sysusertable-repository.adapter'
@@ -10,7 +10,7 @@ const credentials = { host: 'host', database: 'database', user: 'user', password
 const query = vi.fn()
 const queryGateway: ForQuerying = { query, queryStoredProcedure: vi.fn() }
 
-function buildResolver(): ForCurrentStoreContextResolving {
+function buildResolver(): ForResolvingCurrentStoreContext {
   return {
     resolve: vi.fn(async () => ({
       authContext: { userId: 1, sessionId: 'session' },
@@ -224,7 +224,7 @@ describe('MssqlSysUsertableRepositoryAdapter resolución y store', () => {
 
   it('debería propagar el error del resolver sin intentar consultar', async () => {
     const failure = new Error('sin sesión')
-    const resolver: ForCurrentStoreContextResolving = { resolve: vi.fn(async () => Promise.reject(failure)) }
+    const resolver: ForResolvingCurrentStoreContext = { resolve: vi.fn(async () => Promise.reject(failure)) }
 
     const adapter = new MssqlSysUsertableRepositoryAdapter(queryGateway, resolver)
 

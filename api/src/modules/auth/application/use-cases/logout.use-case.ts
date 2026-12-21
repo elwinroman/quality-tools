@@ -1,4 +1,4 @@
-import { ForTokenManagement, ForTokenRevocation, NewTokens } from '@auth/domain/ports/driven'
+import { ForRevokingTokens, ForVerifyingTokens, NewTokens } from '@auth/domain/ports/driven'
 import { Logger } from '@core/observability/domain/logger'
 import { LoggerContext } from '@core/observability/domain/logger-context'
 
@@ -6,15 +6,15 @@ import { toAuthContext } from '../auth-context.mapper'
 
 export class LogoutUseCase {
   constructor(
-    private readonly tokenRevocationStore: ForTokenRevocation,
-    private readonly tokenManager: ForTokenManagement,
+    private readonly tokenRevocationStore: ForRevokingTokens,
+    private readonly verifyingTokens: ForVerifyingTokens,
     private readonly logger: Logger,
     private readonly loggerContext: LoggerContext,
   ) {}
 
   async execute(tokens: NewTokens): Promise<{ message: string }> {
-    const decodedAccessToken = this.tokenManager.verifyAccessToken(tokens.accessToken)
-    const decodedRefreshToken = this.tokenManager.verifyRefreshToken(tokens.refreshToken)
+    const decodedAccessToken = this.verifyingTokens.verifyAccessToken(tokens.accessToken)
+    const decodedRefreshToken = this.verifyingTokens.verifyRefreshToken(tokens.refreshToken)
 
     // Logout valida los tokens directamente; fija el contexto para que el log de cierre no salga anónimo.
     this.loggerContext.set(toAuthContext(decodedAccessToken, 'authenticated'))

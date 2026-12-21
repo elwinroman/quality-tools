@@ -19,22 +19,8 @@ export interface RefreshTokenPayload {
 
 export type RefreshTokenDecoded = RefreshTokenPayload & { expirationCountdown: number }
 
-export interface NewTokens {
-  accessToken: string
-  refreshToken: string
-}
-
-export const TokenTypeEnum = {
-  Access: 'access_token',
-  Refresh: 'refresh_token',
-} as const
-
-export type TokenType = keyof typeof TokenTypeEnum
-
-export interface ForTokenManagement {
-  createAccessToken(id: number, username: string, sessionId: string): string
-  createRefreshToken(id: number, username: string, sessionId: string): string
+/** Verifica tokens de acceso y de refresco (JWT). */
+export interface ForVerifyingTokens {
   verifyAccessToken(accessToken: string): AccessTokenDecoded
   verifyRefreshToken(refreshToken: string): RefreshTokenDecoded
-  checkIfUserIsAlreadyAuthenticated(accessToken: string): boolean
 }

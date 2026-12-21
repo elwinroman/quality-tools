@@ -13,7 +13,7 @@ export interface RevocableToken {
  * del token por compatibilidad operativa, tratar cualquier marcador persistido
  * como revocado y propagar los fallos de persistencia.
  */
-export interface ForTokenRevocation {
+export interface ForRevokingTokens {
   isRevoked(jti: string): Promise<boolean>
   revoke(token: RevocableToken, expiresInSeconds: number): Promise<void>
 }

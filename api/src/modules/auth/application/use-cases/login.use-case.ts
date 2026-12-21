@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 
 import { PermissionDenyException } from '@auth/domain/exceptions'
-import { ForSessionCredentials, ForStoreRepository, ForTokenManagement, ForUserRepository } from '@auth/domain/ports/driven'
+import { ForCreatingTokens, ForManagingUsers, ForQueryingStore, ForStoringSessionCredentials } from '@auth/domain/ports/driven'
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
 import { User } from '@auth/domain/schemas/user'
 import { Logger } from '@core/observability/domain/logger'
@@ -9,10 +9,10 @@ import { StoreUserSchema } from '@shared/domain/store'
 
 export class LoginUseCase {
   constructor(
-    private readonly userRepository: ForUserRepository,
-    private readonly storeRepository: ForStoreRepository,
-    private readonly sessionCredentialStore: ForSessionCredentials,
-    private readonly tokenManager: ForTokenManagement,
+    private readonly userRepository: ForManagingUsers,
+    private readonly storeRepository: ForQueryingStore,
+    private readonly sessionCredentialStore: ForStoringSessionCredentials,
+    private readonly creatingTokens: ForCreatingTokens,
     private readonly logger: Logger,
   ) {}
 
@@ -37,8 +37,8 @@ export class LoginUseCase {
 
     // genera el token y las credenciales las guarda en cache (el tiempo se actualiza con la última sesión)
     const sessionId = randomBytes(16).toString('base64url')
-    const accessToken = this.tokenManager.createAccessToken(repoUser.id, repoUser.user, sessionId)
-    const refreshToken = this.tokenManager.createRefreshToken(repoUser.id, repoUser.user, sessionId)
+    const accessToken = this.creatingTokens.createAccessToken(repoUser.id, repoUser.user, sessionId)
+    const refreshToken = this.creatingTokens.createRefreshToken(repoUser.id, repoUser.user, sessionId)
 
     await this.sessionCredentialStore.save(repoUser.id, sessionId, {
       host: sqlUser.host,

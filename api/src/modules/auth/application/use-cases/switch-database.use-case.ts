@@ -1,13 +1,13 @@
 import { SelectedDatabaseConflictException } from '@auth/application/exceptions/selected-database-conflict.exception'
-import { ForSessionCredentials, ForStoreRepository } from '@auth/domain/ports/driven'
+import { ForQueryingStore, ForStoringSessionCredentials } from '@auth/domain/ports/driven'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
 import { Logger } from '@core/observability/domain/logger'
 import { StoreUserSchema } from '@shared/domain/store'
 
 export class SwitchDatabaseUseCase {
   constructor(
-    private readonly sessionCredentialStore: ForSessionCredentials,
-    private readonly storeRepository: ForStoreRepository,
+    private readonly sessionCredentialStore: ForStoringSessionCredentials,
+    private readonly storeRepository: ForQueryingStore,
     private readonly logger: Logger,
   ) {}
 

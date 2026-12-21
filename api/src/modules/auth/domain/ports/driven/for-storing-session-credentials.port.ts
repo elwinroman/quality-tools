@@ -36,7 +36,7 @@ export interface PreparedSelectedDatabaseUpdate {
  * cuando se confirma el reemplazo. Los fallos de almacenamiento y de la
  * transformación configurada se propagan sin respaldo alternativo.
  */
-export interface ForSessionCredentials {
+export interface ForStoringSessionCredentials {
   save(userId: number, sessionId: string, credentials: StoreUserSchema): Promise<void>
   find(userId: number, sessionId: string): Promise<SessionCredentials | null>
   prepareSelectedDatabaseUpdate(userId: number, sessionId: string): Promise<PreparedSelectedDatabaseUpdate>

@@ -1,4 +1,4 @@
-import { ForSessionCredentials } from '@auth/domain/ports/driven/for-session-credentials.port'
+import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
 import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
@@ -19,7 +19,7 @@ describe('CurrentStoreContextResolverAdapter', () => {
     user: 'encrypted-user',
     password: 'encrypted-password',
   }
-  const sessionCredentialStore: ForSessionCredentials = {
+  const sessionCredentialStore: ForStoringSessionCredentials = {
     save: vi.fn(),
     find: vi.fn(),
     prepareSelectedDatabaseUpdate: vi.fn(),

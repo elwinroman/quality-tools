@@ -1,7 +1,7 @@
 import { UserAlreadyAuthenticatedException } from '@auth/application/exceptions'
-import { TokenTypeEnum } from '@auth/domain/ports/driven/for-token-management.port'
+import { TokenTypeEnum } from '@auth/domain/ports/driven/for-creating-tokens.port'
+import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-tokens.port'
 import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
-import { JwtTokenManagerAdapter } from '@auth/infrastructure/adapters/driven'
 import { extractBearerToken } from '@core/utils'
 import { NextFunction, Request, Response } from 'express'
 
@@ -10,7 +10,7 @@ import { LoginUserHttpDto, LoginUserSchema } from './login.http-dto'
 export class LoginController {
   constructor(
     private readonly authenticatorService: ForAuthenticating,
-    private readonly tokenManager: JwtTokenManagerAdapter,
+    private readonly verifyingTokens: ForVerifyingTokens,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -20,8 +20,11 @@ export class LoginController {
     try {
       const dto: LoginUserHttpDto = LoginUserSchema.parse({ host, database, user, password })
 
-      // si no existe el accessToken, es un inicio de sesión nuevo, pero si existe no debería permitir loguearse
-      if (accessToken && this.tokenManager.checkIfUserIsAlreadyAuthenticated(accessToken)) throw new UserAlreadyAuthenticatedException()
+      // si el access token sigue válido, el usuario ya tiene una sesión activa
+      if (accessToken) {
+        this.verifyingTokens.verifyAccessToken(accessToken)
+        throw new UserAlreadyAuthenticatedException()
+      }
 
       // extrae 'refresh-token' de los resultados
       const { token, ...resultWithoutTokens } = await this.authenticatorService.login(dto)
