@@ -3,7 +3,7 @@
  *
  * Este NO es un puerto orientado a la aplicación. Las funcionalidades deben
  * depender de sus propios puertos semánticos (por ejemplo
- * `ForSessionCredentials` o `ForTokenRevocation`) en lugar de recurrir a
+ * `ForStoringSessionCredentials` o `ForRevokingTokens`) en lugar de recurrir a
  * este contrato de almacenamiento genérico. Solo los componentes de
  * infraestructura y las raíces de composición pueden depender de él.
  */

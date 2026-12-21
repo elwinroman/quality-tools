@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { TokenExpiredException } from '@auth/application/exceptions/token-expired.exception'
-import { TokenTypeEnum } from '@auth/domain/ports/driven/for-token-management.port'
+import { TokenTypeEnum } from '@auth/domain/ports/driven/for-creating-tokens.port'
 import { JwtTokenManagerAdapter } from '@auth/infrastructure/adapters/driven/jwt-token-manager.adapter'
 import { UnauthorizedException } from '@core/exceptions/http/unauthorized.exception'
 import jwt from 'jsonwebtoken'

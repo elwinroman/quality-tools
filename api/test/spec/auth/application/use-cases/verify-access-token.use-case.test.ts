@@ -1,7 +1,7 @@
 import { VerifyAccessTokenUseCase } from '@auth/application/use-cases/verify-access-token.use-case'
-import { ForSessionCredentials } from '@auth/domain/ports/driven/for-session-credentials.port'
-import { AccessTokenDecoded, ForTokenManagement } from '@auth/domain/ports/driven/for-token-management.port'
-import { ForTokenRevocation } from '@auth/domain/ports/driven/for-token-revocation.port'
+import { ForRevokingTokens } from '@auth/domain/ports/driven/for-revoking-tokens.port'
+import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
+import { AccessTokenDecoded, ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-tokens.port'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@core/exceptions/http/forbidden.exception'
 import { Logger } from '@core/observability/domain/logger'
@@ -30,7 +30,7 @@ const DECODED: AccessTokenDecoded = {
   expirationCountdown: 900,
 }
 
-function createFakeSessionCredentialStore(overrides: Partial<ForSessionCredentials> = {}): ForSessionCredentials {
+function createFakeSessionCredentialStore(overrides: Partial<ForStoringSessionCredentials> = {}): ForStoringSessionCredentials {
   return {
     save: async () => undefined,
     find: async () => null,
@@ -39,20 +39,17 @@ function createFakeSessionCredentialStore(overrides: Partial<ForSessionCredentia
   }
 }
 
-function createFakeTokenManager(overrides: Partial<ForTokenManagement> = {}): ForTokenManagement {
+function createFakeVerifyingTokens(overrides: Partial<ForVerifyingTokens> = {}): ForVerifyingTokens {
   return {
-    createAccessToken: () => 'access-token',
-    createRefreshToken: () => 'refresh-token',
     verifyAccessToken: () => DECODED,
     verifyRefreshToken: () => {
       throw new Error('verifyRefreshToken no debería invocarse')
     },
-    checkIfUserIsAlreadyAuthenticated: () => true,
     ...overrides,
   }
 }
 
-function createFakeTokenRevocationStore(overrides: Partial<ForTokenRevocation> = {}): ForTokenRevocation {
+function createFakeTokenRevocationStore(overrides: Partial<ForRevokingTokens> = {}): ForRevokingTokens {
   return {
     isRevoked: async () => false,
     revoke: async () => undefined,
@@ -94,7 +91,7 @@ describe('VerifyAccessTokenUseCase', () => {
         },
       })
       const useCase = new VerifyAccessTokenUseCase(
-        createFakeTokenManager({ verifyAccessToken }),
+        createFakeVerifyingTokens({ verifyAccessToken }),
         createFakeTokenRevocationStore({ isRevoked: async () => true }),
         logger,
         loggerContext,
@@ -121,7 +118,7 @@ describe('VerifyAccessTokenUseCase', () => {
         },
       })
       const useCase = new VerifyAccessTokenUseCase(
-        createFakeTokenManager(),
+        createFakeVerifyingTokens(),
         createFakeTokenRevocationStore({ revoke }),
         logger,
         loggerContext,
@@ -142,7 +139,7 @@ describe('VerifyAccessTokenUseCase', () => {
       const { logger } = createFakeLogger()
       const { loggerContext } = createFakeLoggerContext()
       const useCase = new VerifyAccessTokenUseCase(
-        createFakeTokenManager(),
+        createFakeVerifyingTokens(),
         createFakeTokenRevocationStore({
           revoke: async () => {
             throw revocationFailure

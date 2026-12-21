@@ -1,4 +1,4 @@
-import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
+import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
 import { ForManagingDatabases } from '@auth/domain/ports/driving/for-managing-databases.port'
 import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
 import { setAuthContext } from '@auth/infrastructure/auth-context'
@@ -12,7 +12,7 @@ export class ListDatabasesController {
   constructor(
     private readonly databaseManagement: ForManagingDatabases,
     private readonly verifyAccessToken: ForVerifyingAccessToken,
-    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
+    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {

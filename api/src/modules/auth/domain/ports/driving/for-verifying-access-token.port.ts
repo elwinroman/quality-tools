@@ -1,4 +1,4 @@
-import { AccessTokenDecoded } from '../driven/for-token-management.port'
+import { AccessTokenDecoded } from '../driven/for-verifying-tokens.port'
 
 export interface ForVerifyingAccessToken {
   verifyAccessToken(token: string): Promise<AccessTokenDecoded>

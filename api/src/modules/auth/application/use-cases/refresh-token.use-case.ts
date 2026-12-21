@@ -1,4 +1,4 @@
-import { ForSessionCredentials, ForTokenManagement, ForTokenRevocation } from '@auth/domain/ports/driven'
+import { ForCreatingTokens, ForRevokingTokens, ForStoringSessionCredentials, ForVerifyingTokens } from '@auth/domain/ports/driven'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@core/exceptions/http'
 import { Logger } from '@core/observability/domain/logger'
@@ -8,15 +8,16 @@ import { toAuthContext } from '../auth-context.mapper'
 
 export class RefreshTokenUseCase {
   constructor(
-    private readonly tokenManager: ForTokenManagement,
-    private readonly tokenRevocationStore: ForTokenRevocation,
+    private readonly verifyingTokens: ForVerifyingTokens,
+    private readonly creatingTokens: ForCreatingTokens,
+    private readonly tokenRevocationStore: ForRevokingTokens,
     private readonly logger: Logger,
     private readonly loggerContext: LoggerContext,
-    private readonly sessionCredentialStore: ForSessionCredentials,
+    private readonly sessionCredentialStore: ForStoringSessionCredentials,
   ) {}
 
   async execute(refreshToken: string): Promise<{ accessToken: string }> {
-    const decoded = this.tokenManager.verifyRefreshToken(refreshToken)
+    const decoded = this.verifyingTokens.verifyRefreshToken(refreshToken)
 
     // comprobar que el refresh token no esté en la blacklist
     const isRevoked = await this.tokenRevocationStore.isRevoked(decoded.jti)
@@ -38,7 +39,7 @@ export class RefreshTokenUseCase {
       throw new CacheCredentialNotFoundException(decoded.user_id)
     }
 
-    const accessToken = this.tokenManager.createAccessToken(decoded.user_id, decoded.username, decoded.session_id)
+    const accessToken = this.creatingTokens.createAccessToken(decoded.user_id, decoded.username, decoded.session_id)
 
     // Refresh no pasa por requireAuthentication; el propio use-case fija la identidad al validar el refresh token.
     this.loggerContext.set(toAuthContext(decoded, 'authenticated'))

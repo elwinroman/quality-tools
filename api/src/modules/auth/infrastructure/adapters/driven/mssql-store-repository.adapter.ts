@@ -1,4 +1,4 @@
-import { ForStoreRepository } from '@auth/domain/ports/driven'
+import { ForQueryingStore } from '@auth/domain/ports/driven'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
@@ -16,7 +16,7 @@ import {
   StorePermissionRowSchema,
 } from './store.mapper'
 
-export class MssqlStoreRepositoryAdapter implements ForStoreRepository {
+export class MssqlStoreRepositoryAdapter implements ForQueryingStore {
   constructor(private readonly queryGateway: ForQuerying) {}
 
   async getDetails(credential: StoreUserSchema): Promise<StoreInfo> {

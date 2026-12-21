@@ -1,4 +1,4 @@
-import { NewTokens } from '@auth/domain/ports/driven/for-token-management.port'
+import { NewTokens } from '@auth/domain/ports/driven/for-creating-tokens.port'
 import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
 import { StoreUserSchema } from '@shared/domain/store'

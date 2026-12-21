@@ -1,4 +1,4 @@
-import { AccessTokenDecoded, ForSessionCredentials, ForTokenManagement, ForTokenRevocation } from '@auth/domain/ports/driven'
+import { AccessTokenDecoded, ForRevokingTokens, ForStoringSessionCredentials, ForVerifyingTokens } from '@auth/domain/ports/driven'
 import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@core/exceptions/http'
@@ -9,15 +9,15 @@ import { toAuthContext } from '../auth-context.mapper'
 
 export class VerifyAccessTokenUseCase implements ForVerifyingAccessToken {
   constructor(
-    private readonly tokenManager: ForTokenManagement,
-    private readonly tokenRevocationStore: ForTokenRevocation,
+    private readonly verifyingTokens: ForVerifyingTokens,
+    private readonly tokenRevocationStore: ForRevokingTokens,
     private readonly logger: Logger,
     private readonly loggerContext: LoggerContext,
-    private readonly sessionCredentialStore: ForSessionCredentials,
+    private readonly sessionCredentialStore: ForStoringSessionCredentials,
   ) {}
 
   async verifyAccessToken(token: string): Promise<AccessTokenDecoded> {
-    const decoded = this.tokenManager.verifyAccessToken(token)
+    const decoded = this.verifyingTokens.verifyAccessToken(token)
 
     // comprobar que el access token no esté en la blacklist
     const isRevoked = await this.tokenRevocationStore.isRevoked(decoded.jti)

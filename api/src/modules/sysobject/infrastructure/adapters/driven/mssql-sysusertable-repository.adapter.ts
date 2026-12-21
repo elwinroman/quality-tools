@@ -1,4 +1,4 @@
-import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
+import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
 import { ForSysUsertableRepository } from '@sysobject/domain/ports/driven/for-sysusertable-repository.port'
@@ -22,7 +22,7 @@ import {
 export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableRepository {
   constructor(
     private readonly queryGateway: ForQuerying,
-    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
+    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
   ) {}
 
   async getBySchemaAndName(schema: string, name: string): Promise<UsertableSysObject | null> {

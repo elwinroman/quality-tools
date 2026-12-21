@@ -1,4 +1,4 @@
-import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
+import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import type { DatabaseParameter } from '@core/store/schemas/query'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const credentials = { host: 'host', database: 'database', user: 'user', password: 'password' }
 
-const currentStoreContextResolver: ForCurrentStoreContextResolving = {
+const currentStoreContextResolver: ForResolvingCurrentStoreContext = {
   resolve: vi.fn(async () => ({
     authContext: { userId: 1, sessionId: 'session' },
     store: { credentials, origin: CredentialOrigin.User },

@@ -1,10 +1,10 @@
-import { ForStoreRepository } from '@auth/domain/ports/driven'
+import { ForQueryingStore } from '@auth/domain/ports/driven'
 import { Logger } from '@core/observability/domain/logger'
 import { StoreUserSchema } from '@shared/domain/store'
 
 export class CheckSessionUseCase {
   constructor(
-    private readonly storeRepository: ForStoreRepository,
+    private readonly storeRepository: ForQueryingStore,
     private readonly logger: Logger,
   ) {}
 

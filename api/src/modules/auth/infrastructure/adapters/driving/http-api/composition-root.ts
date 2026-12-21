@@ -47,7 +47,14 @@ const compositionMock = () => {
   // USE CASES
   const loginUseCase = new LoginUseCase(userRepository, storeRepositoty, sessionCredentialStore, jwtTokenManager, logger)
   const logoutUseCase = new LogoutUseCase(tokenRevocationStore, jwtTokenManager, logger, loggerContext)
-  const refreshTokenUseCase = new RefreshTokenUseCase(jwtTokenManager, tokenRevocationStore, logger, loggerContext, sessionCredentialStore)
+  const refreshTokenUseCase = new RefreshTokenUseCase(
+    jwtTokenManager,
+    jwtTokenManager,
+    tokenRevocationStore,
+    logger,
+    loggerContext,
+    sessionCredentialStore,
+  )
   const checkSessionUseCase = new CheckSessionUseCase(storeRepositoty, logger)
   const verifyAccessTokenUseCase = new VerifyAccessTokenUseCase(
     jwtTokenManager,

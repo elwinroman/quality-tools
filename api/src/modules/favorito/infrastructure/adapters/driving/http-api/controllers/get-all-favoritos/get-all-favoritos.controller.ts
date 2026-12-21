@@ -1,5 +1,5 @@
-import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
-import { ForUserRepository } from '@auth/domain/ports/driven/for-user-repository.port'
+import { ForManagingUsers } from '@auth/domain/ports/driven/for-managing-users.port'
+import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
 import { ForFavoritoManaging } from '@favorito/domain/ports/driving/for-favorito-managing.port'
 import { FavoriteScopeContext, FavoritoFilter } from '@favorito/domain/schemas/favorito'
 import { TypeSysObject } from '@sysobject/domain/schemas/sysobject'
@@ -10,8 +10,8 @@ import { GetAllFavoritosQuery, GetAllFavoritosQuerySchema } from './get-all-favo
 export class GetAllFavoritosController {
   constructor(
     private readonly service: ForFavoritoManaging,
-    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
-    private readonly userRepository: ForUserRepository,
+    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
+    private readonly userRepository: ForManagingUsers,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {

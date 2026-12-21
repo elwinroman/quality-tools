@@ -1,4 +1,4 @@
-import type { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
+import type { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import type { DatabaseParameter } from '@core/store/schemas/query'
 import { decodeRows } from '@core/utils/decode-recordset.util'
@@ -9,7 +9,7 @@ import { sysobjectIdRowMapper, SysObjectIdRowSchema } from './sysobject-id.mappe
 export class MssqlSysObjectIdRepositoryAdapter implements ForResolvingSysObjectIds {
   constructor(
     private readonly queryGateway: ForQuerying,
-    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
+    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
   ) {}
 
   async findIDsByNameAndSchema(sysObjects: SysObjectIdentifier[]): Promise<(number | null)[]> {

@@ -1,4 +1,4 @@
-import { ForCurrentStoreContextResolving } from '@auth/domain/ports/driven/for-current-store-context-resolving.port'
+import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
 import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { StoreUserSchema } from '@shared/domain/store'
 import { NextFunction, Request, Response } from 'express'
@@ -6,7 +6,7 @@ import { NextFunction, Request, Response } from 'express'
 export class CheckSessionController {
   constructor(
     private readonly authenticatorService: ForAuthenticating,
-    private readonly currentStoreContextResolver: ForCurrentStoreContextResolving,
+    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {

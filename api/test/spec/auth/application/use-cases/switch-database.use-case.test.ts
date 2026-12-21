@@ -1,7 +1,7 @@
 import { SelectedDatabaseConflictException } from '@auth/application/exceptions/selected-database-conflict.exception'
 import { SwitchDatabaseUseCase } from '@auth/application/use-cases/switch-database.use-case'
-import { ForSessionCredentials } from '@auth/domain/ports/driven/for-session-credentials.port'
-import { ForStoreRepository } from '@auth/domain/ports/driven/for-store-repository.port'
+import { ForQueryingStore } from '@auth/domain/ports/driven/for-querying-store.port'
+import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
 import { BusinessError } from '@core/exceptions/business-error'
 import { Logger } from '@core/observability/domain/logger'
 import { StoreUserSchema } from '@shared/domain/store'
@@ -40,7 +40,7 @@ function createLogger(): Logger {
 
 function createSessionCredentialStore(committed: boolean) {
   const commit = vi.fn(async () => ({ committed }))
-  const store: ForSessionCredentials = {
+  const store: ForStoringSessionCredentials = {
     save: vi.fn(async () => undefined),
     find: vi.fn(async () => null),
     prepareSelectedDatabaseUpdate: vi.fn(async () => ({ commit })),
@@ -49,7 +49,7 @@ function createSessionCredentialStore(committed: boolean) {
   return { store, commit }
 }
 
-function createStoreRepository(): ForStoreRepository {
+function createStoreRepository(): ForQueryingStore {
   return {
     getDetails: vi.fn(async () => details),
     getPermission: vi.fn(async () => ({ viewdefinitionPermission: true })),

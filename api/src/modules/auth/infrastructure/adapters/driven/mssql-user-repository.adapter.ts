@@ -1,4 +1,4 @@
-import { ForUserRepository } from '@auth/domain/ports/driven'
+import { ForManagingUsers } from '@auth/domain/ports/driven'
 import { PersistedUser, PrimitiveUser } from '@auth/domain/schemas/user'
 import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
 import type { ForCommanding } from '@core/store/ports/for-commanding.port'
@@ -7,7 +7,7 @@ import { decodeRow } from '@core/utils/decode-recordset.util'
 
 import { userRowMapper, UserRowSchema } from './user.mapper'
 
-export class MssqlUserRepositoryAdapter implements ForUserRepository {
+export class MssqlUserRepositoryAdapter implements ForManagingUsers {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 
   constructor(
