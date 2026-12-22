@@ -10,19 +10,19 @@ import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-c
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { StoreUserSchema } from '@shared/domain/store'
 
-export class CacheSessionCredentialStoreAdapter implements ForStoringSessionCredentials {
+export class CacheStoringSessionCredentialsAdapter implements ForStoringSessionCredentials {
   constructor(
-    private readonly cacheRepository: KeyValueStore,
+    private readonly keyValueStore: KeyValueStore,
     private readonly cipher: CredentialCipher,
     private readonly sessionLifetimeSeconds: number,
   ) {}
 
   async save(userId: number, sessionId: string, credentials: StoreUserSchema): Promise<void> {
-    await this.cacheRepository.set(this.buildKey(userId, sessionId), this.serialize(credentials), this.sessionLifetimeSeconds)
+    await this.keyValueStore.set(this.buildKey(userId, sessionId), this.serialize(credentials), this.sessionLifetimeSeconds)
   }
 
   async find(userId: number, sessionId: string): Promise<SessionCredentials | null> {
-    const cachedCredentials = await this.cacheRepository.get(this.buildKey(userId, sessionId))
+    const cachedCredentials = await this.keyValueStore.get(this.buildKey(userId, sessionId))
     if (!cachedCredentials) return null
 
     const credentials: StoreUserSchema = JSON.parse(cachedCredentials)
@@ -37,18 +37,18 @@ export class CacheSessionCredentialStoreAdapter implements ForStoringSessionCred
     // El TTL se lee únicamente para detectar sesiones expiradas o inexistentes
     // (ttl <= 0). No se re-aplica: la confirmación conserva la expiración propia
     // de la clave, de modo que el vencimiento no se desplaza.
-    const remainingTtl = await this.cacheRepository.ttl(key)
+    const remainingTtl = await this.keyValueStore.ttl(key)
     if (remainingTtl <= 0) throw new CacheCredentialNotFoundException(userId)
 
     // Pre-imagen cruda del blob para el reemplazo condicional: debe compararse
     // literalmente contra lo almacenado, no contra una re-serializacion.
-    const expected = await this.cacheRepository.get(key)
+    const expected = await this.keyValueStore.get(key)
 
     return {
       commit: async (credentials): Promise<SelectedDatabaseUpdateResult> => {
         if (expected === null) return { committed: false }
 
-        const committed = await this.cacheRepository.compareAndSet(key, expected, this.serialize(credentials))
+        const committed = await this.keyValueStore.compareAndSet(key, expected, this.serialize(credentials))
 
         return { committed }
       },

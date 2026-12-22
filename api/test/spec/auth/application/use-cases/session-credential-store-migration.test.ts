@@ -9,7 +9,7 @@ import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-stor
 import { ForVerifyingTokens, RefreshTokenDecoded } from '@auth/domain/ports/driven/for-verifying-tokens.port'
 import { User } from '@auth/domain/schemas/user'
 import { UserHashId } from '@auth/domain/value-objects/user-hash-id'
-import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
+import { CacheStoringSessionCredentialsAdapter } from '@auth/infrastructure/adapters/driven/cache-storing-session-credentials.adapter'
 import { KeyValueStore } from '@core/cache/key-value-store.port'
 import type { CredentialCipher } from '@core/crypto'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
@@ -82,8 +82,8 @@ function createTokenManager(refreshDecoded?: RefreshTokenDecoded): ForCreatingTo
 
 describe('migración de casos de uso al almacén de credenciales de sesión', () => {
   it('debería guardar en login las credenciales resueltas a través del almacén semántico', async () => {
-    const sessionCredentialStore = createSessionStore()
-    const userRepository: ForManagingUsers = {
+    const storingSessionCredentials = createSessionStore()
+    const managingUsers: ForManagingUsers = {
       getOrCreate: vi.fn(async () =>
         User.persisted({
           id: 17,
@@ -95,11 +95,11 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       ),
       getById: vi.fn(async () => null),
     }
-    const useCase = new LoginUseCase(userRepository, createStoreRepository(), sessionCredentialStore, createTokenManager(), logger)
+    const useCase = new LoginUseCase(managingUsers, createStoreRepository(), storingSessionCredentials, createTokenManager(), logger)
 
     await useCase.execute(credentials)
 
-    expect(sessionCredentialStore.save).toHaveBeenCalledWith(17, expect.any(String), { ...credentials, database: 'resolved' })
+    expect(storingSessionCredentials.save).toHaveBeenCalledWith(17, expect.any(String), { ...credentials, database: 'resolved' })
   })
 
   it('debería usar en refresh los almacenes semánticos y revocar el token durante su vida restante cuando no hay credenciales', async () => {
@@ -111,19 +111,19 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       jti: 'refresh-jti',
       expirationCountdown: 600,
     }
-    const sessionCredentialStore = createSessionStore()
-    const tokenRevocationStore: ForRevokingTokens = {
+    const storingSessionCredentials = createSessionStore()
+    const revokingTokens: ForRevokingTokens = {
       isRevoked: vi.fn(async () => false),
       revoke: vi.fn(async () => undefined),
     }
-    const tokenManager = createTokenManager(decoded)
-    const useCase = new RefreshTokenUseCase(tokenManager, tokenManager, tokenRevocationStore, logger, loggerContext, sessionCredentialStore)
+    const tokens = createTokenManager(decoded)
+    const useCase = new RefreshTokenUseCase(tokens, tokens, revokingTokens, logger, loggerContext, storingSessionCredentials)
 
     await expect(useCase.execute('refresh-token')).rejects.toBeInstanceOf(CacheCredentialNotFoundException)
 
-    expect(tokenManager.verifyRefreshToken).toHaveBeenCalledWith('refresh-token')
-    expect(sessionCredentialStore.find).toHaveBeenCalledWith(17, 'session-42')
-    expect(tokenRevocationStore.revoke).toHaveBeenCalledWith({ type: 'refresh_token', jti: 'refresh-jti', userId: 17 }, 600)
+    expect(tokens.verifyRefreshToken).toHaveBeenCalledWith('refresh-token')
+    expect(storingSessionCredentials.find).toHaveBeenCalledWith(17, 'session-42')
+    expect(revokingTokens.revoke).toHaveBeenCalledWith({ type: 'refresh_token', jti: 'refresh-jti', userId: 17 }, 600)
   })
 
   it('debería crear un nuevo token de acceso en refresh tras una consulta exitosa de credenciales', async () => {
@@ -135,21 +135,21 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       jti: 'refresh-jti',
       expirationCountdown: 600,
     }
-    const sessionCredentialStore = createSessionStore({
+    const storingSessionCredentials = createSessionStore({
       find: vi.fn(async () => ({ credentials, origin: CredentialOrigin.User })),
     })
-    const tokenRevocationStore: ForRevokingTokens = {
+    const revokingTokens: ForRevokingTokens = {
       isRevoked: vi.fn(async () => false),
       revoke: vi.fn(async () => undefined),
     }
-    const tokenManager = createTokenManager(decoded)
-    const useCase = new RefreshTokenUseCase(tokenManager, tokenManager, tokenRevocationStore, logger, loggerContext, sessionCredentialStore)
+    const tokens = createTokenManager(decoded)
+    const useCase = new RefreshTokenUseCase(tokens, tokens, revokingTokens, logger, loggerContext, storingSessionCredentials)
 
     await expect(useCase.execute('refresh-token')).resolves.toEqual({ accessToken: 'access-token' })
 
-    expect(sessionCredentialStore.find).toHaveBeenCalledWith(17, 'session-42')
-    expect(tokenManager.createAccessToken).toHaveBeenCalledWith(17, 'analyst', 'session-42')
-    expect(tokenRevocationStore.revoke).not.toHaveBeenCalled()
+    expect(storingSessionCredentials.find).toHaveBeenCalledWith(17, 'session-42')
+    expect(tokens.createAccessToken).toHaveBeenCalledWith(17, 'analyst', 'session-42')
+    expect(revokingTokens.revoke).not.toHaveBeenCalled()
   })
 
   it('debería rechazar en refresh un token revocado antes de consultar las credenciales de sesión', async () => {
@@ -161,25 +161,25 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       jti: 'refresh-jti',
       expirationCountdown: 600,
     }
-    const sessionCredentialStore = createSessionStore()
-    const tokenRevocationStore: ForRevokingTokens = {
+    const storingSessionCredentials = createSessionStore()
+    const revokingTokens: ForRevokingTokens = {
       isRevoked: vi.fn(async () => true),
       revoke: vi.fn(async () => undefined),
     }
     const useCase = new RefreshTokenUseCase(
       createTokenManager(decoded),
       createTokenManager(decoded),
-      tokenRevocationStore,
+      revokingTokens,
       logger,
       loggerContext,
-      sessionCredentialStore,
+      storingSessionCredentials,
     )
 
     await expect(useCase.execute('refresh-token')).rejects.toBeInstanceOf(ForbiddenException)
 
-    expect(tokenRevocationStore.isRevoked).toHaveBeenCalledWith('refresh-jti')
-    expect(sessionCredentialStore.find).not.toHaveBeenCalled()
-    expect(tokenRevocationStore.revoke).not.toHaveBeenCalled()
+    expect(revokingTokens.isRevoked).toHaveBeenCalledWith('refresh-jti')
+    expect(storingSessionCredentials.find).not.toHaveBeenCalled()
+    expect(revokingTokens.revoke).not.toHaveBeenCalled()
   })
 
   it('debería propagar en refresh el fallo de revocación en lugar de reemplazarlo por CacheCredentialNotFoundException', async () => {
@@ -192,7 +192,7 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       jti: 'refresh-jti',
       expirationCountdown: 600,
     }
-    const tokenRevocationStore: ForRevokingTokens = {
+    const revokingTokens: ForRevokingTokens = {
       isRevoked: vi.fn(async () => false),
       revoke: vi.fn(async () => {
         throw revocationFailure
@@ -201,7 +201,7 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
     const useCase = new RefreshTokenUseCase(
       createTokenManager(decoded),
       createTokenManager(decoded),
-      tokenRevocationStore,
+      revokingTokens,
       logger,
       loggerContext,
       createSessionStore(),
@@ -211,7 +211,7 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
   })
 
   it.each([-2, -1, 0])('debería rechazar en switch-database TTL %i antes de llamar al repositorio de store', async ttl => {
-    const cacheRepository: KeyValueStore = {
+    const keyValueStore: KeyValueStore = {
       set: vi.fn(async () => undefined),
       compareAndSet: vi.fn(async () => false),
       get: vi.fn(async () => null),
@@ -221,25 +221,25 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       ping: vi.fn(async () => 'PONG'),
     }
     const cipher: CredentialCipher = { encrypt: vi.fn(value => value), decrypt: vi.fn(value => value) }
-    const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, cipher, 120)
-    const storeRepository = createStoreRepository()
-    const useCase = new SwitchDatabaseUseCase(sessionCredentialStore, storeRepository, logger)
+    const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(keyValueStore, cipher, 120)
+    const queryingStore = createStoreRepository()
+    const useCase = new SwitchDatabaseUseCase(storingSessionCredentials, queryingStore, logger)
 
     await expect(useCase.execute(17, 'session-42', 'requested-target', credentials)).rejects.toBeInstanceOf(
       CacheCredentialNotFoundException,
     )
 
-    expect(storeRepository.getDetails).not.toHaveBeenCalled()
-    expect(storeRepository.getPermission).not.toHaveBeenCalled()
-    expect(cacheRepository.set).not.toHaveBeenCalled()
+    expect(queryingStore.getDetails).not.toHaveBeenCalled()
+    expect(queryingStore.getPermission).not.toHaveBeenCalled()
+    expect(keyValueStore.set).not.toHaveBeenCalled()
   })
 
   it('debería preparar en switch-database antes de la validación y confirmar la base de datos resuelta', async () => {
     const commit = vi.fn(async () => ({ committed: true }))
     const prepare = vi.fn(async () => ({ commit }))
-    const sessionCredentialStore = createSessionStore({ prepareSelectedDatabaseUpdate: prepare })
-    const storeRepository = createStoreRepository()
-    const useCase = new SwitchDatabaseUseCase(sessionCredentialStore, storeRepository, logger)
+    const storingSessionCredentials = createSessionStore({ prepareSelectedDatabaseUpdate: prepare })
+    const queryingStore = createStoreRepository()
+    const useCase = new SwitchDatabaseUseCase(storingSessionCredentials, queryingStore, logger)
 
     const result = await useCase.execute(17, 'session-42', 'requested-target', credentials)
 
@@ -249,7 +249,7 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       ...credentials,
       database: 'resolved',
     })
-    expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(storeRepository.getDetails).mock.invocationCallOrder[0])
-    expect(vi.mocked(storeRepository.getPermission).mock.invocationCallOrder[0]).toBeLessThan(commit.mock.invocationCallOrder[0])
+    expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(queryingStore.getDetails).mock.invocationCallOrder[0])
+    expect(vi.mocked(queryingStore.getPermission).mock.invocationCallOrder[0]).toBeLessThan(commit.mock.invocationCallOrder[0])
   })
 })

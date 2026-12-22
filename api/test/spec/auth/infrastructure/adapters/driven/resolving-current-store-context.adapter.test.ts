@@ -1,5 +1,5 @@
 import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
-import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
+import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,14 +12,14 @@ vi.mock('@auth/infrastructure/auth-context', () => ({
   getAuthContext: authContextControl.get,
 }))
 
-describe('CurrentStoreContextResolverAdapter', () => {
+describe('ResolvingCurrentStoreContextAdapter', () => {
   const cachedCredentials = {
     host: 'database.local',
     database: 'quality',
     user: 'encrypted-user',
     password: 'encrypted-password',
   }
-  const sessionCredentialStore: ForStoringSessionCredentials = {
+  const storingSessionCredentials: ForStoringSessionCredentials = {
     save: vi.fn(),
     find: vi.fn(),
     prepareSelectedDatabaseUpdate: vi.fn(),
@@ -28,7 +28,7 @@ describe('CurrentStoreContextResolverAdapter', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     authContextControl.get.mockReturnValue({ userId: 17, sessionId: 'session-42' })
-    vi.mocked(sessionCredentialStore.find).mockResolvedValue({
+    vi.mocked(storingSessionCredentials.find).mockResolvedValue({
       credentials: {
         ...cachedCredentials,
         user: 'decrypted:encrypted-user',
@@ -39,7 +39,7 @@ describe('CurrentStoreContextResolverAdapter', () => {
   })
 
   it('resuelve el mismo contexto de store con credenciales cacheadas desencriptadas', async () => {
-    const resolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
+    const resolver = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
 
     await expect(resolver.resolve()).resolves.toEqual({
       authContext: { userId: 17, sessionId: 'session-42' },
@@ -53,20 +53,20 @@ describe('CurrentStoreContextResolverAdapter', () => {
         origin: CredentialOrigin.User,
       },
     })
-    expect(sessionCredentialStore.find).toHaveBeenCalledWith(17, 'session-42')
+    expect(storingSessionCredentials.find).toHaveBeenCalledWith(17, 'session-42')
   })
 
   it('preserva el error cuando no existe contexto de autenticación', async () => {
     authContextControl.get.mockReturnValue(undefined)
-    const resolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
+    const resolver = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
 
     await expect(resolver.resolve()).rejects.toThrow('No se pudo recuperar el contexto de autenticación')
-    expect(sessionCredentialStore.find).not.toHaveBeenCalled()
+    expect(storingSessionCredentials.find).not.toHaveBeenCalled()
   })
 
   it('preserva el error cuando no existen credenciales cacheadas', async () => {
-    vi.mocked(sessionCredentialStore.find).mockResolvedValue(null)
-    const resolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
+    vi.mocked(storingSessionCredentials.find).mockResolvedValue(null)
+    const resolver = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
 
     await expect(resolver.resolve()).rejects.toBeInstanceOf(CacheCredentialNotFoundException)
   })

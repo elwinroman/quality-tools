@@ -9,16 +9,16 @@ import { StoreUserSchema } from '@shared/domain/store'
 
 export class LoginUseCase {
   constructor(
-    private readonly userRepository: ForManagingUsers,
-    private readonly storeRepository: ForQueryingStore,
-    private readonly sessionCredentialStore: ForStoringSessionCredentials,
+    private readonly managingUsers: ForManagingUsers,
+    private readonly queryingStore: ForQueryingStore,
+    private readonly storingSessionCredentials: ForStoringSessionCredentials,
     private readonly creatingTokens: ForCreatingTokens,
     private readonly logger: Logger,
   ) {}
 
   async execute(sqlUser: StoreUserSchema): Promise<AuthenticatedUser> {
-    const details = await this.storeRepository.getDetails(sqlUser)
-    const permissionStore = await this.storeRepository.getPermission(sqlUser)
+    const details = await this.queryingStore.getDetails(sqlUser)
+    const permissionStore = await this.queryingStore.getPermission(sqlUser)
 
     const user = User.create({
       user: sqlUser.user,
@@ -27,7 +27,7 @@ export class LoginUseCase {
     })
 
     // se pasa los datos del usuario y el nombre de la base de datos
-    const repoUser = await this.userRepository.getOrCreate(user.toValue(), details.name)
+    const repoUser = await this.managingUsers.getOrCreate(user.toValue(), details.name)
 
     // cuando el usuario no se pudo crear
     if (!repoUser) throw new Error('Error al obtener y/o crear el usuario')
@@ -40,7 +40,7 @@ export class LoginUseCase {
     const accessToken = this.creatingTokens.createAccessToken(repoUser.id, repoUser.user, sessionId)
     const refreshToken = this.creatingTokens.createRefreshToken(repoUser.id, repoUser.user, sessionId)
 
-    await this.sessionCredentialStore.save(repoUser.id, sessionId, {
+    await this.storingSessionCredentials.save(repoUser.id, sessionId, {
       host: sqlUser.host,
       database: details.name,
       user: sqlUser.user,

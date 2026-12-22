@@ -1,10 +1,6 @@
 import { VerifyAccessTokenUseCase } from '@auth/application/use-cases'
-import {
-  CacheSessionCredentialStoreAdapter,
-  CacheTokenRevocationStoreAdapter,
-  JwtTokenManagerAdapter,
-} from '@auth/infrastructure/adapters/driven'
-import { cacheRepository } from '@core/cache'
+import { CacheRevokingTokensAdapter, CacheStoringSessionCredentialsAdapter, JwtTokensAdapter } from '@auth/infrastructure/adapters/driven'
+import { cacheRepository as keyValueStore } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
 import { loggerContext } from '@core/observability/infrastructure/context/logger-context.adapter'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
@@ -18,12 +14,12 @@ import { createRequireAuthentication } from './require-authentication'
  **********************************/
 const compositionMock = () => {
   // DRIVEN
-  const tokenManager = new JwtTokenManagerAdapter()
-  const tokenRevocationStore = new CacheTokenRevocationStoreAdapter(cacheRepository)
-  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
+  const tokens = new JwtTokensAdapter()
+  const revokingTokens = new CacheRevokingTokensAdapter(keyValueStore)
+  const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(keyValueStore, credentialCipher, JWT_REFRESH_TOKEN_TTL)
 
   // USE CASE: implementa el puerto ForVerifyingAccessToken directamente (sin service ni proxy intermedios)
-  const verifyAccessToken = new VerifyAccessTokenUseCase(tokenManager, tokenRevocationStore, logger, loggerContext, sessionCredentialStore)
+  const verifyAccessToken = new VerifyAccessTokenUseCase(tokens, revokingTokens, logger, loggerContext, storingSessionCredentials)
 
   return {
     verifyAccessToken,

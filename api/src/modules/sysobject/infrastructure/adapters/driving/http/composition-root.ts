@@ -1,5 +1,5 @@
-import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
-import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
+import { CacheStoringSessionCredentialsAdapter } from '@auth/infrastructure/adapters/driven/cache-storing-session-credentials.adapter'
+import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
 import { verifyAccessToken } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
 import { cacheRepository } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
@@ -32,8 +32,8 @@ import { SearchSuggestionsController } from './search-suggestions/search-suggest
  *************************************/
 const compositionMock = () => {
   // DRIVEN
-  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
-  const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
+  const sessionCredentialStore = new CacheStoringSessionCredentialsAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
+  const currentStoreContextResolver = new ResolvingCurrentStoreContextAdapter(sessionCredentialStore)
   const sysObjectRepository = new MssqlSysObjectRepositoryAdapter(mssqlQueryGateway, currentStoreContextResolver)
   const sysUsertableRepository = new MssqlSysUsertableRepositoryAdapter(mssqlQueryGateway, currentStoreContextResolver)
   const prodSysObjectRepository = new MssqlProdSysObjectRepositoryAdapter(mssqlQueryGateway)

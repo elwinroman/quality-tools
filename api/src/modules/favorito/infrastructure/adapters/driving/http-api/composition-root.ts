@@ -1,6 +1,6 @@
-import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
-import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
-import { MssqlUserRepositoryAdapter } from '@auth/infrastructure/adapters/driven/mssql-user-repository.adapter'
+import { CacheStoringSessionCredentialsAdapter } from '@auth/infrastructure/adapters/driven/cache-storing-session-credentials.adapter'
+import { MssqlManagingUsersAdapter } from '@auth/infrastructure/adapters/driven/mssql-managing-users.adapter'
+import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
 import { cacheRepository } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
@@ -23,11 +23,11 @@ import { RegisterFavoritoController } from './controllers/register-favorito/regi
 const compositionRoot = () => {
   // DRIVEN
   const repository = new MSSQLFavoritoRepositoryAdapter(mssqlQueryGateway, mssqlCommandGateway) // repositorio de favorito
-  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
-  const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
+  const sessionCredentialStore = new CacheStoringSessionCredentialsAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
+  const currentStoreContextResolver = new ResolvingCurrentStoreContextAdapter(sessionCredentialStore)
   const sysobjectRepository = new SysobjectIdResolverAdapter(sysobjectIdResolver)
   // El alcance necesita el server de instancia del usuario (cServer), resuelto desde dbo.Usuario.
-  const userRepository = new MssqlUserRepositoryAdapter(mssqlQueryGateway, mssqlCommandGateway)
+  const userRepository = new MssqlManagingUsersAdapter(mssqlQueryGateway, mssqlCommandGateway)
 
   // USE CASES
   const registerFavoritoUC = new RegisterFavoritoUseCase(repository, logger)

@@ -6,8 +6,8 @@ import { StoreUserSchema } from '@shared/domain/store'
 
 export class SwitchDatabaseUseCase {
   constructor(
-    private readonly sessionCredentialStore: ForStoringSessionCredentials,
-    private readonly storeRepository: ForQueryingStore,
+    private readonly storingSessionCredentials: ForStoringSessionCredentials,
+    private readonly queryingStore: ForQueryingStore,
     private readonly logger: Logger,
   ) {}
 
@@ -17,12 +17,12 @@ export class SwitchDatabaseUseCase {
     newDatabase: string,
     currentCredentials: StoreUserSchema,
   ): Promise<StoreInfo & PermissionStore> {
-    const preparedUpdate = await this.sessionCredentialStore.prepareSelectedDatabaseUpdate(userId, sessionId)
+    const preparedUpdate = await this.storingSessionCredentials.prepareSelectedDatabaseUpdate(userId, sessionId)
     const newCredentials: StoreUserSchema = { ...currentCredentials, database: newDatabase }
 
     // valida conexión a la nueva BD (propaga el error crudo de MSSQL si falla; lo clasifica el middleware global)
-    const details = await this.storeRepository.getDetails(newCredentials)
-    const permissionStore = await this.storeRepository.getPermission(newCredentials)
+    const details = await this.queryingStore.getDetails(newCredentials)
+    const permissionStore = await this.queryingStore.getPermission(newCredentials)
 
     const commitResult = await preparedUpdate.commit({
       ...currentCredentials,

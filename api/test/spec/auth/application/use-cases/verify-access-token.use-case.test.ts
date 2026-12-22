@@ -85,7 +85,7 @@ describe('VerifyAccessTokenUseCase', () => {
       const verifyAccessToken = vi.fn(() => DECODED)
       const { logger, warnCalls } = createFakeLogger()
       const { loggerContext } = createFakeLoggerContext()
-      const sessionCredentialStore = createFakeSessionCredentialStore({
+      const storingSessionCredentials = createFakeSessionCredentialStore({
         find: async () => {
           throw new Error('la credencial no debería consultarse cuando el token está revocado')
         },
@@ -95,7 +95,7 @@ describe('VerifyAccessTokenUseCase', () => {
         createFakeTokenRevocationStore({ isRevoked: async () => true }),
         logger,
         loggerContext,
-        sessionCredentialStore,
+        storingSessionCredentials,
       )
 
       await expect(useCase.verifyAccessToken('token-revocado')).rejects.toBeInstanceOf(ForbiddenException)
@@ -111,7 +111,7 @@ describe('VerifyAccessTokenUseCase', () => {
       const { loggerContext, updates } = createFakeLoggerContext()
       const findCalls: Array<{ userId: number; sessionId: string }> = []
       const revoke = vi.fn(async () => undefined)
-      const sessionCredentialStore = createFakeSessionCredentialStore({
+      const storingSessionCredentials = createFakeSessionCredentialStore({
         find: async (userId, sessionId) => {
           findCalls.push({ userId, sessionId })
           return null
@@ -122,7 +122,7 @@ describe('VerifyAccessTokenUseCase', () => {
         createFakeTokenRevocationStore({ revoke }),
         logger,
         loggerContext,
-        sessionCredentialStore,
+        storingSessionCredentials,
       )
 
       await expect(useCase.verifyAccessToken('token-vigente')).rejects.toBeInstanceOf(CacheCredentialNotFoundException)

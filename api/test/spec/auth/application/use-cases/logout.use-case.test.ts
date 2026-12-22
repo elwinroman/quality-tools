@@ -22,7 +22,7 @@ function createFakeVerifyingTokens(overrides: Partial<ForVerifyingTokens> = {}):
 function createFakeTokenRevocationStore(onRevoke?: (token: RevocableToken) => void) {
   const revocationCalls: RevocationCall[] = []
 
-  const tokenRevocationStore: ForRevokingTokens = {
+  const revokingTokens: ForRevokingTokens = {
     isRevoked: async () => false,
     revoke: async (token, expiresInSeconds) => {
       revocationCalls.push({ token, expiresInSeconds })
@@ -30,7 +30,7 @@ function createFakeTokenRevocationStore(onRevoke?: (token: RevocableToken) => vo
     },
   }
 
-  return { tokenRevocationStore, revocationCalls }
+  return { revokingTokens, revocationCalls }
 }
 
 function createFakeLogger() {
@@ -91,7 +91,7 @@ describe('LogoutUseCase', () => {
       const operations: string[] = []
       const verifiedAccessTokens: string[] = []
       const verifiedRefreshTokens: string[] = []
-      const tokenManager = createFakeVerifyingTokens({
+      const tokens = createFakeVerifyingTokens({
         verifyAccessToken: accessToken => {
           operations.push('verify-access')
           verifiedAccessTokens.push(accessToken)
@@ -103,12 +103,12 @@ describe('LogoutUseCase', () => {
           return DECODED_REFRESH_TOKEN
         },
       })
-      const { tokenRevocationStore, revocationCalls } = createFakeTokenRevocationStore(token => {
+      const { revokingTokens, revocationCalls } = createFakeTokenRevocationStore(token => {
         operations.push(`revoke-${token.type}`)
       })
       const { logger } = createFakeLogger()
       const { loggerContext } = createFakeLoggerContext()
-      const useCase = new LogoutUseCase(tokenRevocationStore, tokenManager, logger, loggerContext)
+      const useCase = new LogoutUseCase(revokingTokens, tokens, logger, loggerContext)
 
       await useCase.execute(TOKENS)
 
@@ -136,10 +136,10 @@ describe('LogoutUseCase', () => {
     })
 
     it('debería fijar el contexto de log a partir del access token decodificado', async () => {
-      const { tokenRevocationStore } = createFakeTokenRevocationStore()
+      const { revokingTokens } = createFakeTokenRevocationStore()
       const { logger } = createFakeLogger()
       const { loggerContext, updates } = createFakeLoggerContext()
-      const useCase = new LogoutUseCase(tokenRevocationStore, createFakeVerifyingTokens(), logger, loggerContext)
+      const useCase = new LogoutUseCase(revokingTokens, createFakeVerifyingTokens(), logger, loggerContext)
 
       await useCase.execute(TOKENS)
 
@@ -162,10 +162,10 @@ describe('LogoutUseCase', () => {
     })
 
     it('debería registrar el cierre y devolver el mensaje de sesión cerrada', async () => {
-      const { tokenRevocationStore } = createFakeTokenRevocationStore()
+      const { revokingTokens } = createFakeTokenRevocationStore()
       const { logger, infoCalls } = createFakeLogger()
       const { loggerContext } = createFakeLoggerContext()
-      const useCase = new LogoutUseCase(tokenRevocationStore, createFakeVerifyingTokens(), logger, loggerContext)
+      const useCase = new LogoutUseCase(revokingTokens, createFakeVerifyingTokens(), logger, loggerContext)
 
       await expect(useCase.execute(TOKENS)).resolves.toEqual({ message: 'Sesión cerrada correctamente.' })
       // El arreglo sólo captura nivel `info`: fija a la vez el nivel y el mensaje del evento.
@@ -175,15 +175,15 @@ describe('LogoutUseCase', () => {
 
   describe('token inválido', () => {
     it('debería propagar el error y no escribir en la blacklist cuando falla la verificación', async () => {
-      const tokenManager = createFakeVerifyingTokens({
+      const tokens = createFakeVerifyingTokens({
         verifyAccessToken: () => {
           throw new Error('token inválido')
         },
       })
-      const { tokenRevocationStore, revocationCalls } = createFakeTokenRevocationStore()
+      const { revokingTokens, revocationCalls } = createFakeTokenRevocationStore()
       const { logger, infoCalls } = createFakeLogger()
       const { loggerContext } = createFakeLoggerContext()
-      const useCase = new LogoutUseCase(tokenRevocationStore, tokenManager, logger, loggerContext)
+      const useCase = new LogoutUseCase(revokingTokens, tokens, logger, loggerContext)
 
       await expect(useCase.execute(TOKENS)).rejects.toThrow('token inválido')
       expect(revocationCalls).toHaveLength(0)
@@ -194,7 +194,7 @@ describe('LogoutUseCase', () => {
   it('debería propagar el fallo de revocación de access sin revocar refresh ni registrar el éxito', async () => {
     const revocationFailure = new Error('revocation failed')
     const revokeCalls: RevocableToken[] = []
-    const tokenRevocationStore: ForRevokingTokens = {
+    const revokingTokens: ForRevokingTokens = {
       isRevoked: async () => false,
       revoke: async token => {
         revokeCalls.push(token)
@@ -203,7 +203,7 @@ describe('LogoutUseCase', () => {
     }
     const { logger, infoCalls } = createFakeLogger()
     const { loggerContext } = createFakeLoggerContext()
-    const useCase = new LogoutUseCase(tokenRevocationStore, createFakeVerifyingTokens(), logger, loggerContext)
+    const useCase = new LogoutUseCase(revokingTokens, createFakeVerifyingTokens(), logger, loggerContext)
 
     await expect(useCase.execute(TOKENS)).rejects.toBe(revocationFailure)
 

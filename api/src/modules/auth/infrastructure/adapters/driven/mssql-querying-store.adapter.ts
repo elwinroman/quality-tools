@@ -16,7 +16,7 @@ import {
   StorePermissionRowSchema,
 } from './store.mapper'
 
-export class MssqlStoreRepositoryAdapter implements ForQueryingStore {
+export class MssqlQueryingStoreAdapter implements ForQueryingStore {
   constructor(private readonly queryGateway: ForQuerying) {}
 
   async getDetails(credential: StoreUserSchema): Promise<StoreInfo> {

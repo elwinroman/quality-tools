@@ -42,13 +42,13 @@ describe('CheckSessionUseCase', () => {
   describe('verificación correcta', () => {
     it('debería delegar las credenciales y mapear el permiso de VIEW DEFINITION', async () => {
       const received: StoreUserSchema[] = []
-      const storeRepository = createFakeStoreRepository({
+      const queryingStore = createFakeStoreRepository({
         getPermission: async credential => {
           received.push(credential)
           return { viewdefinitionPermission: true }
         },
       })
-      const useCase = new CheckSessionUseCase(storeRepository, createFakeLogger().logger)
+      const useCase = new CheckSessionUseCase(queryingStore, createFakeLogger().logger)
 
       const status = await useCase.execute(CREDENTIALS)
 
@@ -60,8 +60,8 @@ describe('CheckSessionUseCase', () => {
     })
 
     it('debería exponer la base de datos activa recibida en las credenciales', async () => {
-      const storeRepository = createFakeStoreRepository()
-      const useCase = new CheckSessionUseCase(storeRepository, createFakeLogger().logger)
+      const queryingStore = createFakeStoreRepository()
+      const useCase = new CheckSessionUseCase(queryingStore, createFakeLogger().logger)
       const credentials: StoreUserSchema = { ...CREDENTIALS, database: 'OtraBase' }
 
       const status = await useCase.execute(credentials)
@@ -70,9 +70,9 @@ describe('CheckSessionUseCase', () => {
     })
 
     it('debería registrar la verificación de sesión', async () => {
-      const storeRepository = createFakeStoreRepository()
+      const queryingStore = createFakeStoreRepository()
       const { logger, infoCalls } = createFakeLogger()
-      const useCase = new CheckSessionUseCase(storeRepository, logger)
+      const useCase = new CheckSessionUseCase(queryingStore, logger)
 
       await useCase.execute(CREDENTIALS)
 

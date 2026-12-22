@@ -6,7 +6,7 @@ import { toAuthContext } from '../auth-context.mapper'
 
 export class LogoutUseCase {
   constructor(
-    private readonly tokenRevocationStore: ForRevokingTokens,
+    private readonly revokingTokens: ForRevokingTokens,
     private readonly verifyingTokens: ForVerifyingTokens,
     private readonly logger: Logger,
     private readonly loggerContext: LoggerContext,
@@ -22,11 +22,11 @@ export class LogoutUseCase {
     // todo: ¿verificar que los tokens estén en la blacklist?
 
     // si no han expirado los tokens, colocarlo en la blacklist para invalidarlos y no poderse reutilizars
-    await this.tokenRevocationStore.revoke(
+    await this.revokingTokens.revoke(
       { type: decodedAccessToken.type, jti: decodedAccessToken.jti, userId: decodedAccessToken.user_id },
       decodedAccessToken.expirationCountdown,
     )
-    await this.tokenRevocationStore.revoke(
+    await this.revokingTokens.revoke(
       { type: decodedRefreshToken.type, jti: decodedRefreshToken.jti, userId: decodedRefreshToken.user_id },
       decodedRefreshToken.expirationCountdown,
     )

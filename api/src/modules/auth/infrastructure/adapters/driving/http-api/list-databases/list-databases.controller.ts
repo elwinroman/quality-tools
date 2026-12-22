@@ -12,7 +12,7 @@ export class ListDatabasesController {
   constructor(
     private readonly databaseManagement: ForManagingDatabases,
     private readonly verifyAccessToken: ForVerifyingAccessToken,
-    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
+    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -35,7 +35,7 @@ export class ListDatabasesController {
       const decoded = await this.verifyAccessToken.verifyAccessToken(accessToken)
       setAuthContext({ userId: decoded.user_id, sessionId: decoded.session_id })
 
-      const { store } = await this.currentStoreContextResolver.resolve()
+      const { store } = await this.resolvingCurrentStoreContext.resolve()
       const { database: _database, ...credentials } = store.credentials
 
       return credentials
