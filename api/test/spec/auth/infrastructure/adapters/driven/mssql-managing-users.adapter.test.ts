@@ -1,5 +1,5 @@
 import { User } from '@auth/domain/schemas/user'
-import { MssqlUserRepositoryAdapter } from '@auth/infrastructure/adapters/driven/mssql-user-repository.adapter'
+import { MssqlManagingUsersAdapter } from '@auth/infrastructure/adapters/driven/mssql-managing-users.adapter'
 import type { CommandTransactionContext, ForCommanding } from '@core/store/ports/for-commanding.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import type { StoreCredentials } from '@shared/domain/store'
@@ -13,7 +13,7 @@ vi.mock('@core/store', () => ({
   }),
 }))
 
-describe('MssqlUserRepositoryAdapter.getOrCreate', () => {
+describe('MssqlManagingUsersAdapter.getOrCreate', () => {
   const queryGateway = { query: vi.fn(), queryStoredProcedure: vi.fn() } as unknown as ForQuerying
   const transactionExecute = vi.fn()
   const rollback = vi.fn()
@@ -31,7 +31,7 @@ describe('MssqlUserRepositoryAdapter.getOrCreate', () => {
 
   it('debería solicitar rollback y devolver null cuando el MERGE no devuelve una fila', async () => {
     transactionExecute.mockResolvedValue({ rows: [] })
-    const adapter = new MssqlUserRepositoryAdapter(queryGateway, commandGateway)
+    const adapter = new MssqlManagingUsersAdapter(queryGateway, commandGateway)
 
     const user = User.create({
       user: 'usuario',

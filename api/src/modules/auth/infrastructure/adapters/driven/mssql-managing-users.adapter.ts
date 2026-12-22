@@ -7,7 +7,7 @@ import { decodeRow } from '@core/utils/decode-recordset.util'
 
 import { userRowMapper, UserRowSchema } from './user.mapper'
 
-export class MssqlUserRepositoryAdapter implements ForManagingUsers {
+export class MssqlManagingUsersAdapter implements ForManagingUsers {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 
   constructor(
@@ -62,9 +62,9 @@ export class MssqlUserRepositoryAdapter implements ForManagingUsers {
       }
 
       // se materializa antes del commit: una fila inválida hace rollback de la transacción
-      const userRepository = userRowMapper(row)
+      const persistedUser = userRowMapper(row)
 
-      return userRepository
+      return persistedUser
     })
   }
 

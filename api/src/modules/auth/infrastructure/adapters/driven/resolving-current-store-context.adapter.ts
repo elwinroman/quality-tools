@@ -3,15 +3,15 @@ import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-stor
 import { getAuthContext } from '@auth/infrastructure/auth-context'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 
-export class CurrentStoreContextResolverAdapter implements ForResolvingCurrentStoreContext {
-  constructor(private readonly sessionCredentialStore: ForStoringSessionCredentials) {}
+export class ResolvingCurrentStoreContextAdapter implements ForResolvingCurrentStoreContext {
+  constructor(private readonly storingSessionCredentials: ForStoringSessionCredentials) {}
 
   async resolve(): Promise<StoreAuthContext> {
     const authContext = getAuthContext()
     if (!authContext) throw new Error('No se pudo recuperar el contexto de autenticación')
     if (!authContext.sessionId) throw new CacheCredentialNotFoundException(authContext.userId)
 
-    const cached = await this.sessionCredentialStore.find(authContext.userId, authContext.sessionId)
+    const cached = await this.storingSessionCredentials.find(authContext.userId, authContext.sessionId)
     if (!cached) throw new CacheCredentialNotFoundException(authContext.userId)
 
     return {

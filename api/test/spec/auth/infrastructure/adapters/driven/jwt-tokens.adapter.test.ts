@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { TokenExpiredException } from '@auth/application/exceptions/token-expired.exception'
 import { TokenTypeEnum } from '@auth/domain/ports/driven/for-creating-tokens.port'
-import { JwtTokenManagerAdapter } from '@auth/infrastructure/adapters/driven/jwt-token-manager.adapter'
+import { JwtTokensAdapter } from '@auth/infrastructure/adapters/driven/jwt-tokens.adapter'
 import { UnauthorizedException } from '@core/exceptions/http/unauthorized.exception'
 import jwt from 'jsonwebtoken'
 import { describe, expect, it, vi } from 'vitest'
@@ -17,8 +17,8 @@ vi.mock('@/config/enviroment', () => ({
   JWT_REFRESH_TOKEN_TTL: 2_592_000,
 }))
 
-describe('JwtTokenManagerAdapter', () => {
-  const adapter = new JwtTokenManagerAdapter()
+describe('JwtTokensAdapter', () => {
+  const adapter = new JwtTokensAdapter()
 
   describe('createAccessToken', () => {
     it('debería firmar el payload con los claims de sesión y tipo access_token', () => {

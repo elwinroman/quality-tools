@@ -10,14 +10,14 @@ import {
   VerifyAccessTokenUseCase,
 } from '@auth/application/use-cases'
 import {
-  CacheSessionCredentialStoreAdapter,
-  CacheTokenRevocationStoreAdapter,
-  JwtTokenManagerAdapter,
-  MssqlStoreRepositoryAdapter,
-  MssqlUserRepositoryAdapter,
+  CacheRevokingTokensAdapter,
+  CacheStoringSessionCredentialsAdapter,
+  JwtTokensAdapter,
+  MssqlManagingUsersAdapter,
+  MssqlQueryingStoreAdapter,
 } from '@auth/infrastructure/adapters/driven'
-import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
-import { cacheRepository } from '@core/cache'
+import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
+import { cacheRepository as keyValueStore } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
 import { loggerContext } from '@core/observability/infrastructure/context/logger-context.adapter'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
@@ -37,50 +37,37 @@ import { SwitchDatabaseController } from './switch-database/switch-database.cont
  *************************************/
 const compositionMock = () => {
   // DRIVEN
-  const storeRepositoty = new MssqlStoreRepositoryAdapter(mssqlQueryGateway) // repositorio
-  const userRepository = new MssqlUserRepositoryAdapter(mssqlQueryGateway, mssqlCommandGateway) // repositorio
-  const jwtTokenManager = new JwtTokenManagerAdapter()
-  const tokenRevocationStore = new CacheTokenRevocationStoreAdapter(cacheRepository)
-  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
-  const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
+  const queryingStore = new MssqlQueryingStoreAdapter(mssqlQueryGateway)
+  const managingUsers = new MssqlManagingUsersAdapter(mssqlQueryGateway, mssqlCommandGateway)
+  const tokens = new JwtTokensAdapter()
+  const revokingTokens = new CacheRevokingTokensAdapter(keyValueStore)
+  const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(keyValueStore, credentialCipher, JWT_REFRESH_TOKEN_TTL)
+  const resolvingCurrentStoreContext = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
 
   // USE CASES
-  const loginUseCase = new LoginUseCase(userRepository, storeRepositoty, sessionCredentialStore, jwtTokenManager, logger)
-  const logoutUseCase = new LogoutUseCase(tokenRevocationStore, jwtTokenManager, logger, loggerContext)
-  const refreshTokenUseCase = new RefreshTokenUseCase(
-    jwtTokenManager,
-    jwtTokenManager,
-    tokenRevocationStore,
-    logger,
-    loggerContext,
-    sessionCredentialStore,
-  )
-  const checkSessionUseCase = new CheckSessionUseCase(storeRepositoty, logger)
-  const verifyAccessTokenUseCase = new VerifyAccessTokenUseCase(
-    jwtTokenManager,
-    tokenRevocationStore,
-    logger,
-    loggerContext,
-    sessionCredentialStore,
-  )
-  const listDatabaseUseCase = new ListDatabasesUseCase(storeRepositoty, logger)
-  const switchDatabaseUseCase = new SwitchDatabaseUseCase(sessionCredentialStore, storeRepositoty, logger)
+  const loginUseCase = new LoginUseCase(managingUsers, queryingStore, storingSessionCredentials, tokens, logger)
+  const logoutUseCase = new LogoutUseCase(revokingTokens, tokens, logger, loggerContext)
+  const refreshTokenUseCase = new RefreshTokenUseCase(tokens, tokens, revokingTokens, logger, loggerContext, storingSessionCredentials)
+  const checkSessionUseCase = new CheckSessionUseCase(queryingStore, logger)
+  const verifyAccessTokenUseCase = new VerifyAccessTokenUseCase(tokens, revokingTokens, logger, loggerContext, storingSessionCredentials)
+  const listDatabaseUseCase = new ListDatabasesUseCase(queryingStore, logger)
+  const switchDatabaseUseCase = new SwitchDatabaseUseCase(storingSessionCredentials, queryingStore, logger)
 
   // SERVICE ORCHESTRATOR (una implementación por puerto/sub-capacidad)
   const authenticatorService = new AuthenticatorService(loginUseCase, logoutUseCase, refreshTokenUseCase, checkSessionUseCase)
   const databaseManagementService = new DatabaseManagementService(listDatabaseUseCase, switchDatabaseUseCase)
 
   // CONTROLLERS
-  const loginController = new LoginController(authenticatorService, jwtTokenManager)
+  const loginController = new LoginController(authenticatorService, tokens)
   const logoutController = new LogoutController(authenticatorService)
   const refreshTokenController = new RefreshTokenController(authenticatorService)
-  const checkSessionController = new CheckSessionController(authenticatorService, currentStoreContextResolver)
+  const checkSessionController = new CheckSessionController(authenticatorService, resolvingCurrentStoreContext)
   const listDatabasesController = new ListDatabasesController(
     databaseManagementService,
     verifyAccessTokenUseCase,
-    currentStoreContextResolver,
+    resolvingCurrentStoreContext,
   )
-  const switchDatabaseController = new SwitchDatabaseController(databaseManagementService, currentStoreContextResolver)
+  const switchDatabaseController = new SwitchDatabaseController(databaseManagementService, resolvingCurrentStoreContext)
 
   return {
     loginController,

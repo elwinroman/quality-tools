@@ -1,5 +1,5 @@
-import { CacheSessionCredentialStoreAdapter } from '@auth/infrastructure/adapters/driven/cache-session-credential-store.adapter'
-import { CurrentStoreContextResolverAdapter } from '@auth/infrastructure/adapters/driven/current-store-context-resolver.adapter'
+import { CacheStoringSessionCredentialsAdapter } from '@auth/infrastructure/adapters/driven/cache-storing-session-credentials.adapter'
+import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
 import { cacheRepository } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
 import { mssqlQueryGateway } from '@core/store/composition-root'
@@ -15,8 +15,8 @@ import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'
  *************************************/
 const compositionRoot = () => {
   // DRIVEN
-  const sessionCredentialStore = new CacheSessionCredentialStoreAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
-  const currentStoreContextResolver = new CurrentStoreContextResolverAdapter(sessionCredentialStore)
+  const sessionCredentialStore = new CacheStoringSessionCredentialsAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
+  const currentStoreContextResolver = new ResolvingCurrentStoreContextAdapter(sessionCredentialStore)
 
   // PROXY
   const sysobjectIdResolver = new MssqlSysObjectIdRepositoryAdapter(mssqlQueryGateway, currentStoreContextResolver)

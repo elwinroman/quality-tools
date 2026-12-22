@@ -6,12 +6,12 @@ import { NextFunction, Request, Response } from 'express'
 export class CheckSessionController {
   constructor(
     private readonly authenticatorService: ForAuthenticating,
-    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
+    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
     try {
-      const { store } = await this.currentStoreContextResolver.resolve()
+      const { store } = await this.resolvingCurrentStoreContext.resolve()
       const credentials: StoreUserSchema = { ...store.credentials }
 
       const result = await this.authenticatorService.checkSession(credentials)

@@ -41,13 +41,13 @@ describe('ListDatabasesUseCase', () => {
   describe('consulta correcta', () => {
     it('debería forzar la base de datos master al consultar el repositorio', async () => {
       const received: StoreUserSchema[] = []
-      const storeRepository = createFakeStoreRepository({
+      const queryingStore = createFakeStoreRepository({
         getDatabases: async credential => {
           received.push(credential)
           return ['QualityTools']
         },
       })
-      const useCase = new ListDatabasesUseCase(storeRepository, createFakeLogger().logger)
+      const useCase = new ListDatabasesUseCase(queryingStore, createFakeLogger().logger)
 
       await useCase.execute(CREDENTIALS)
 
@@ -56,9 +56,9 @@ describe('ListDatabasesUseCase', () => {
 
     it('debería devolver la lista y registrar el evento cuando el repositorio responde', async () => {
       const databaseList = ['QualityTools', 'master']
-      const storeRepository = createFakeStoreRepository({ getDatabases: async () => databaseList })
+      const queryingStore = createFakeStoreRepository({ getDatabases: async () => databaseList })
       const { logger, infoCalls } = createFakeLogger()
-      const useCase = new ListDatabasesUseCase(storeRepository, logger)
+      const useCase = new ListDatabasesUseCase(queryingStore, logger)
 
       await expect(useCase.execute(CREDENTIALS)).resolves.toEqual(databaseList)
       // El arreglo sólo captura nivel `info`: fija a la vez el nivel y el mensaje del evento.
@@ -68,9 +68,9 @@ describe('ListDatabasesUseCase', () => {
 
   describe('repositorio sin lista', () => {
     it('debería lanzar Error y no registrar el evento cuando el repositorio devuelve null', async () => {
-      const storeRepository = createFakeStoreRepository({ getDatabases: async () => null })
+      const queryingStore = createFakeStoreRepository({ getDatabases: async () => null })
       const { logger, infoCalls } = createFakeLogger()
-      const useCase = new ListDatabasesUseCase(storeRepository, logger)
+      const useCase = new ListDatabasesUseCase(queryingStore, logger)
 
       await expect(useCase.execute(CREDENTIALS)).rejects.toThrow('No tienes ninguna lista de base de datos')
       expect(infoCalls).toHaveLength(0)

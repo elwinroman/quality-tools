@@ -4,14 +4,14 @@ import { StoreUserSchema } from '@shared/domain/store'
 
 export class CheckSessionUseCase {
   constructor(
-    private readonly storeRepository: ForQueryingStore,
+    private readonly queryingStore: ForQueryingStore,
     private readonly logger: Logger,
   ) {}
 
   async execute(
     credentials: StoreUserSchema,
   ): Promise<{ databaseConnection: string; viewdefinitionPermission: boolean; checkedAt: Date | string; database: string }> {
-    const permissionStore = await this.storeRepository.getPermission(credentials)
+    const permissionStore = await this.queryingStore.getPermission(credentials)
 
     const status = {
       databaseConnection: 'connected',

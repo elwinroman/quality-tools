@@ -14,7 +14,7 @@ import jwt, { JwtPayload } from 'jsonwebtoken'
 
 import { JWT_ACCESS_TOKEN_TTL, JWT_REFRESH_TOKEN_TTL, JWT_SECRET } from '@/config/enviroment'
 
-export class JwtTokenManagerAdapter implements ForCreatingTokens, ForVerifyingTokens {
+export class JwtTokensAdapter implements ForCreatingTokens, ForVerifyingTokens {
   createAccessToken(id: number, username: string, sessionId: string): string {
     const accessTokenPaylod: AccessTokenPayload = {
       user_id: id,
