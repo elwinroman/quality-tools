@@ -1,8 +1,8 @@
 import { Logger } from '@core/observability/domain/logger'
 import { TIPO_ACCION } from '@sysobject/application/constants/action-type.constant'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
-import { ForBusquedaRecienteRegistration } from '@sysobject/domain/ports/driven/for-busqueda-reciente-registration.port'
-import { ForSysUsertableRepository } from '@sysobject/domain/ports/driven/for-sysusertable-repository.port'
+import { ForQueryingSysUsertable } from '@sysobject/domain/ports/driven/for-querying-sysusertable.port'
+import { ForRegisteringBusquedaReciente } from '@sysobject/domain/ports/driven/for-registering-busqueda-reciente.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { Usertable, UsertableSysObject } from '@sysobject/domain/schemas/usertable'
 
@@ -10,14 +10,14 @@ import { RegisterSearchLogUseCase } from './register-search-log.use-case'
 
 export class GetSysUsertableUseCase {
   constructor(
-    private readonly sysUsertableRepository: ForSysUsertableRepository,
+    private readonly queryingSysUsertable: ForQueryingSysUsertable,
     private readonly registerSearchLogUC: RegisterSearchLogUseCase,
-    private readonly registerBusquedaRecienteProxy: ForBusquedaRecienteRegistration,
+    private readonly registeringBusquedaReciente: ForRegisteringBusquedaReciente,
     private readonly logger: Logger,
   ) {}
 
   async executeBySchemaAndName(schema: string, name: string, log: LogObjectContext): Promise<Usertable> {
-    const sysUsertable = await this.sysUsertableRepository.getBySchemaAndName(schema, name)
+    const sysUsertable = await this.queryingSysUsertable.getBySchemaAndName(schema, name)
 
     if (!sysUsertable) throw new SysObjectNotFoundException(`${schema}.${name}`)
 
@@ -27,10 +27,10 @@ export class GetSysUsertableUseCase {
   private async buildResponse(sysUsertable: UsertableSysObject, log: LogObjectContext): Promise<Usertable> {
     const id = sysUsertable.id
 
-    const tableExtendedProperties = await this.sysUsertableRepository.getUsertableExtendedPropertieById(id) // descripcion (extended propertie) del usertable
-    const columns = await this.sysUsertableRepository.getColumnsById(id) // columnas, incluye las descripciones (extended_properties)
-    const foreignKeys = await this.sysUsertableRepository.getForeignKeysById(id) // claves foraneas
-    const indexes = await this.sysUsertableRepository.getIndexesById(id) // indices
+    const tableExtendedProperties = await this.queryingSysUsertable.getUsertableExtendedPropertieById(id) // descripcion (extended propertie) del usertable
+    const columns = await this.queryingSysUsertable.getColumnsById(id) // columnas, incluye las descripciones (extended_properties)
+    const foreignKeys = await this.queryingSysUsertable.getForeignKeysById(id) // claves foraneas
+    const indexes = await this.queryingSysUsertable.getIndexesById(id) // indices
 
     // Guarda LOG de búsqueda con los detalles de la búsqueda realizada por el usuario.
     const currentDate = new Date()
@@ -47,7 +47,7 @@ export class GetSysUsertableUseCase {
     })
 
     // Cada vez que se realiza una búsqueda también guarda el timestamp como búsqueda reciente
-    await this.registerBusquedaRecienteProxy.send({
+    await this.registeringBusquedaReciente.registerBusquedaReciente({
       idUser: log.idUser,
       database: log.databaseName,
       schema: sysUsertable.schemaName,

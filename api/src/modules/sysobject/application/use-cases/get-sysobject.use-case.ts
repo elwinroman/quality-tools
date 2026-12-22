@@ -1,8 +1,8 @@
 import { Logger } from '@core/observability/domain/logger'
 import { TIPO_ACCION } from '@sysobject/application/constants/action-type.constant'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
-import { ForBusquedaRecienteRegistration } from '@sysobject/domain/ports/driven/for-busqueda-reciente-registration.port'
-import { ForSysObjectRepository } from '@sysobject/domain/ports/driven/for-sysobject-repository.port'
+import { ForQueryingSysObject } from '@sysobject/domain/ports/driven/for-querying-sysobject.port'
+import { ForRegisteringBusquedaReciente } from '@sysobject/domain/ports/driven/for-registering-busqueda-reciente.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import { SysObject } from '@sysobject/domain/schemas/sysobject'
@@ -11,14 +11,14 @@ import { RegisterSearchLogUseCase } from './register-search-log.use-case'
 
 export class GetSysObjectUseCase {
   constructor(
-    private readonly sysObjectRepository: ForSysObjectRepository,
+    private readonly queryingSysObject: ForQueryingSysObject,
     private readonly registerSearchLogUC: RegisterSearchLogUseCase,
-    private readonly registerBusquedaRecienteProxy: ForBusquedaRecienteRegistration,
+    private readonly registeringBusquedaReciente: ForRegisteringBusquedaReciente,
     private readonly logger: Logger,
   ) {}
 
   async executeBySchemaAndName(schema: string, name: string, log: LogObjectContext): Promise<SysObject & { permission: PermissionRol[] }> {
-    const sysObject = await this.sysObjectRepository.getBySchemaAndName(schema, name)
+    const sysObject = await this.queryingSysObject.getBySchemaAndName(schema, name)
     if (!sysObject) throw new SysObjectNotFoundException(`${schema}.${name}`)
 
     return this.buildResponse(sysObject, log)
@@ -26,7 +26,7 @@ export class GetSysObjectUseCase {
 
   private async buildResponse(sysObject: SysObject, log: LogObjectContext): Promise<SysObject & { permission: PermissionRol[] }> {
     const id = sysObject.id
-    const roles = await this.sysObjectRepository.getRolesById(id)
+    const roles = await this.queryingSysObject.getRolesById(id)
 
     const currentDate = new Date()
 
@@ -42,7 +42,7 @@ export class GetSysObjectUseCase {
     })
 
     // Cada vez que se realiza una búsqueda también guarda el timestamp como búsqueda reciente
-    await this.registerBusquedaRecienteProxy.send({
+    await this.registeringBusquedaReciente.registerBusquedaReciente({
       idUser: log.idUser,
       database: log.databaseName,
       schema: sysObject.schemaName,

@@ -4,10 +4,11 @@ import { TIPO_ACCION } from '@sysobject/application/constants/action-type.consta
 import { GetSysUsertableUseCase } from '@sysobject/application/use-cases/get-sysusertable.use-case'
 import { RegisterSearchLogUseCase } from '@sysobject/application/use-cases/register-search-log.use-case'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
-import { ForBusquedaRecienteRegistration } from '@sysobject/domain/ports/driven/for-busqueda-reciente-registration.port'
-import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/driven/for-log-repository.port'
-import { ForSysUsertableRepository } from '@sysobject/domain/ports/driven/for-sysusertable-repository.port'
+import { ForQueryingSysUsertable } from '@sysobject/domain/ports/driven/for-querying-sysusertable.port'
+import { ForRecordingSearchLog } from '@sysobject/domain/ports/driven/for-recording-search-log.port'
+import { ForRegisteringBusquedaReciente } from '@sysobject/domain/ports/driven/for-registering-busqueda-reciente.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
+import { SearchLog } from '@sysobject/domain/schemas/search-log'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { Column, ExtendedProperty, ForeignKey, Index, UsertableSysObject } from '@sysobject/domain/schemas/usertable'
 import { describe, expect, it } from 'vitest'
@@ -33,7 +34,7 @@ function createFakeLogger() {
   return { logger, infoCalls }
 }
 
-function createFakeSysUsertableRepository(overrides: Partial<ForSysUsertableRepository> = {}): ForSysUsertableRepository {
+function createFakeSysUsertableRepository(overrides: Partial<ForQueryingSysUsertable> = {}): ForQueryingSysUsertable {
   return {
     getBySchemaAndName: async () => null,
     getColumnsById: async () => [],
@@ -47,8 +48,8 @@ function createFakeSysUsertableRepository(overrides: Partial<ForSysUsertableRepo
 function createFakeBusquedaRecienteProxy() {
   const sent: BusquedaRecienteInput[] = []
 
-  const proxy: ForBusquedaRecienteRegistration = {
-    send: async busquedaReciente => {
+  const proxy: ForRegisteringBusquedaReciente = {
+    registerBusquedaReciente: async busquedaReciente => {
       sent.push(busquedaReciente)
     },
   }
@@ -59,7 +60,7 @@ function createFakeBusquedaRecienteProxy() {
 function createFakeLogRepository() {
   const created: SearchLog[] = []
 
-  const repository: ForLogRepository = {
+  const repository: ForRecordingSearchLog = {
     createSearchLog: async searchLog => {
       created.push(searchLog)
       return true
@@ -119,7 +120,7 @@ describe('GetSysUsertableUseCase', () => {
       const { repository: logRepository, created } = createFakeLogRepository()
       const registerSearchLog = new RegisterSearchLogUseCase(logRepository, createFakeLogger().logger)
       const { proxy, sent } = createFakeBusquedaRecienteProxy()
-      const sysUsertableRepository = createFakeSysUsertableRepository({
+      const queryingSysUsertable = createFakeSysUsertableRepository({
         getColumnsById: async () => {
           detailCalls.push('columns')
           return []
@@ -137,7 +138,7 @@ describe('GetSysUsertableUseCase', () => {
           return []
         },
       })
-      const useCase = new GetSysUsertableUseCase(sysUsertableRepository, registerSearchLog, proxy, createFakeLogger().logger)
+      const useCase = new GetSysUsertableUseCase(queryingSysUsertable, registerSearchLog, proxy, createFakeLogger().logger)
 
       await expect(useCase.executeBySchemaAndName('dbo', 'Orders', LOG_CONTEXT)).rejects.toBeInstanceOf(SysObjectNotFoundException)
       expect(detailCalls).toHaveLength(0)
@@ -159,14 +160,14 @@ describe('GetSysUsertableUseCase', () => {
           requestedIds.push(id)
           return result
         }
-      const sysUsertableRepository = createFakeSysUsertableRepository({
+      const queryingSysUsertable = createFakeSysUsertableRepository({
         getBySchemaAndName: async () => USERTABLE,
         getColumnsById: track(COLUMNS),
         getIndexesById: track(INDEXES),
         getForeignKeysById: track(FOREIGN_KEYS),
         getUsertableExtendedPropertieById: track(EXTENDED_PROPERTIES),
       })
-      const useCase = new GetSysUsertableUseCase(sysUsertableRepository, registerSearchLog, proxy, logger)
+      const useCase = new GetSysUsertableUseCase(queryingSysUsertable, registerSearchLog, proxy, logger)
 
       const result = await useCase.executeBySchemaAndName(USERTABLE.schemaName, USERTABLE.name, LOG_CONTEXT)
 
@@ -225,8 +226,8 @@ describe('GetSysUsertableUseCase', () => {
       const { repository: logRepository } = createFakeLogRepository()
       const registerSearchLog = new RegisterSearchLogUseCase(logRepository, createFakeLogger().logger)
       const { proxy } = createFakeBusquedaRecienteProxy()
-      const sysUsertableRepository = createFakeSysUsertableRepository({ getBySchemaAndName: async () => USERTABLE })
-      const useCase = new GetSysUsertableUseCase(sysUsertableRepository, registerSearchLog, proxy, createFakeLogger().logger)
+      const queryingSysUsertable = createFakeSysUsertableRepository({ getBySchemaAndName: async () => USERTABLE })
+      const useCase = new GetSysUsertableUseCase(queryingSysUsertable, registerSearchLog, proxy, createFakeLogger().logger)
 
       const result = await useCase.executeBySchemaAndName(USERTABLE.schemaName, USERTABLE.name, LOG_CONTEXT)
 

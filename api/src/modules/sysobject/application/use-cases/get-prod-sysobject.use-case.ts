@@ -1,6 +1,6 @@
 import { Logger } from '@core/observability/domain/logger'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
-import { ForProdSysObjectRepository } from '@sysobject/domain/ports/driven/for-prod-sysobject-repository.port'
+import { ForQueryingProdSysObject } from '@sysobject/domain/ports/driven/for-querying-prod-sysobject.port'
 import { LogProdObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import { SysObject } from '@sysobject/domain/schemas/sysobject'
@@ -9,7 +9,7 @@ import { RegisterSearchLogUseCase } from './register-search-log.use-case'
 
 export class GetProdSysObjectUseCase {
   constructor(
-    private readonly sysProdObjectRepository: ForProdSysObjectRepository,
+    private readonly queryingProdSysObject: ForQueryingProdSysObject,
     private readonly registerSearchLogUC: RegisterSearchLogUseCase,
     private readonly logger: Logger,
   ) {}
@@ -20,11 +20,11 @@ export class GetProdSysObjectUseCase {
     actionType: number,
     log: LogProdObjectContext,
   ): Promise<SysObject & { permission: PermissionRol[] }> {
-    const sysObject = await this.sysProdObjectRepository.getByNameAndSchema(name, schema)
+    const sysObject = await this.queryingProdSysObject.getByNameAndSchema(name, schema)
 
     if (!sysObject) throw new ProdSysObjectNotFoundException(name, schema)
 
-    const roles = await this.sysProdObjectRepository.getRolesById(sysObject.id)
+    const roles = await this.queryingProdSysObject.getRolesById(sysObject.id)
 
     // registrar el log de busqueda
     const anonymousUser = null

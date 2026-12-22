@@ -1,6 +1,6 @@
 import { Logger } from '@core/observability/domain/logger'
 import { SearchSuggestionsUseCase } from '@sysobject/application/use-cases/search-suggestions.use-case'
-import { ForSysObjectRepository } from '@sysobject/domain/ports/driven/for-sysobject-repository.port'
+import { ForQueryingSysObject } from '@sysobject/domain/ports/driven/for-querying-sysobject.port'
 import { SysObjectSummary, TypeSysObjectEnum, ValidTypeSysObject, ValidTypeSysObjectValues } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it } from 'vitest'
 
@@ -25,13 +25,11 @@ function createFakeLogger() {
   return { logger, infoCalls }
 }
 
-function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepository> = {}): ForSysObjectRepository {
+function createFakeSysObjectRepository(overrides: Partial<ForQueryingSysObject> = {}): ForQueryingSysObject {
   return {
     getBySchemaAndName: async () => null,
     getRolesById: async () => [],
     findByNameAndType: async () => [],
-    findDependentsBySchemaAndName: async () => ({ data: [] }),
-    findDependenciesBySchemaAndName: async () => ({ data: [] }),
     ...overrides,
   }
 }
@@ -56,7 +54,7 @@ describe('SearchSuggestionsUseCase', () => {
       const { logger, infoCalls } = createFakeLogger()
       const useCase = new SearchSuggestionsUseCase(repository, logger)
 
-      const result = await useCase.execute('ord', TypeSysObjectEnum.VIEW)
+      const result = await useCase.searchSuggestions('ord', TypeSysObjectEnum.VIEW)
 
       expect(result).toEqual(SUGGESTIONS)
       expect(calls).toEqual([{ name: 'ord', types: [TypeSysObjectEnum.VIEW] }])
@@ -72,7 +70,7 @@ describe('SearchSuggestionsUseCase', () => {
       const { repository, calls } = buildCallRecorder()
       const useCase = new SearchSuggestionsUseCase(repository, createFakeLogger().logger)
 
-      await useCase.execute('ord', TypeSysObjectEnum.ALL)
+      await useCase.searchSuggestions('ord', TypeSysObjectEnum.ALL)
 
       expect(calls).toEqual([{ name: 'ord', types: ValidTypeSysObjectValues }])
     })
@@ -81,7 +79,7 @@ describe('SearchSuggestionsUseCase', () => {
       const { repository, calls } = buildCallRecorder()
       const useCase = new SearchSuggestionsUseCase(repository, createFakeLogger().logger)
 
-      await useCase.execute('ord', TypeSysObjectEnum.ALL_EXCEPT_USERTABLE)
+      await useCase.searchSuggestions('ord', TypeSysObjectEnum.ALL_EXCEPT_USERTABLE)
 
       expect(calls).toEqual([{ name: 'ord', types: ValidTypeSysObjectValues.filter(type => type !== TypeSysObjectEnum.USER_TABLE) }])
     })
@@ -93,7 +91,7 @@ describe('SearchSuggestionsUseCase', () => {
       const { logger, infoCalls } = createFakeLogger()
       const useCase = new SearchSuggestionsUseCase(repository, logger)
 
-      await expect(useCase.execute('zzz', TypeSysObjectEnum.ALL)).resolves.toEqual([])
+      await expect(useCase.searchSuggestions('zzz', TypeSysObjectEnum.ALL)).resolves.toEqual([])
 
       expect(infoCalls[0].context).toMatchObject({ actionDetails: { resultsCount: 0 } })
     })

@@ -1,7 +1,7 @@
 import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
-import { ForProdSysObjectRepository } from '@sysobject/domain/ports/driven/for-prod-sysobject-repository.port'
+import { ForQueryingProdSysObject } from '@sysobject/domain/ports/driven/for-querying-prod-sysobject.port'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import { SysObject } from '@sysobject/domain/schemas/sysobject'
 
@@ -12,7 +12,7 @@ import {
   ProdSysObjectRowSchema,
 } from './prod-sysobject.mapper'
 
-export class MssqlProdSysObjectRepositoryAdapter implements ForProdSysObjectRepository {
+export class MssqlQueryingProdSysObjectAdapter implements ForQueryingProdSysObject {
   private db = getStaticDatabaseCredentials(DatabaseName.PREPROD)
 
   constructor(private readonly queryGateway: ForQuerying) {}

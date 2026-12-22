@@ -23,9 +23,9 @@ import { DatabaseRequestErrorException } from '@core/exceptions/store/database-r
 import { DatabaseTransactionErrorException } from '@core/exceptions/store/database-transaction-error.exception'
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
 import { TechnicalError } from '@core/exceptions/technical-error'
+import { RegisterSearchLogErrorException } from '@sysobject/application/exceptions/register-search-log-error.exception'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
-import { RegisterSearchLogErrorException } from '@sysobject/infrastructure/exceptions/register-search-log-error.exception'
 import { describe, expect, it } from 'vitest'
 
 /**

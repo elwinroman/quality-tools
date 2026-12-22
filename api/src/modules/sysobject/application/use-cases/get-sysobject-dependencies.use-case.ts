@@ -1,5 +1,5 @@
 import { Logger } from '@core/observability/domain/logger'
-import { ForSysObjectRepository } from '@sysobject/domain/ports/driven/for-sysobject-repository.port'
+import { ForQueryingSysObjectRelations } from '@sysobject/domain/ports/driven/for-querying-sysobject-relations.port'
 import { SysObjectDependency, SysObjectRelationsResult } from '@sysobject/domain/schemas/sysobject'
 
 /**
@@ -7,12 +7,12 @@ import { SysObjectDependency, SysObjectRelationsResult } from '@sysobject/domain
  */
 export class GetSysObjectDependenciesUseCase {
   constructor(
-    private readonly sysObjectRepository: ForSysObjectRepository,
+    private readonly queryingSysObjectRelations: ForQueryingSysObjectRelations,
     private readonly logger: Logger,
   ) {}
 
   async execute(name: string, schema: string): Promise<SysObjectRelationsResult<SysObjectDependency>> {
-    const result = await this.sysObjectRepository.findDependenciesBySchemaAndName(name, schema)
+    const result = await this.queryingSysObjectRelations.findDependenciesBySchemaAndName(name, schema)
 
     if (result.meta?.warning) {
       this.logger.warn('[sysobject] Fallback aplicado al recuperar dependencias', {

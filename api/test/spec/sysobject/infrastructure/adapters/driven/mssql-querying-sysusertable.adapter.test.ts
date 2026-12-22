@@ -1,7 +1,7 @@
 import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
-import { MssqlSysUsertableRepositoryAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-sysusertable-repository.adapter'
+import { MssqlQueryingSysUsertableAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-sysusertable.adapter'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ZodError } from 'zod'
 
@@ -56,7 +56,7 @@ function buildIndexRow(overrides: Record<string, unknown> = {}): Record<string, 
   }
 }
 
-describe('MssqlSysUsertableRepositoryAdapter.getColumnsById', () => {
+describe('MssqlQueryingSysUsertableAdapter.getColumnsById', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     query.mockResolvedValue({ rows: [] })
@@ -74,7 +74,7 @@ describe('MssqlSysUsertableRepositoryAdapter.getColumnsById', () => {
       ],
     })
 
-    const adapter = new MssqlSysUsertableRepositoryAdapter(queryGateway, buildResolver())
+    const adapter = new MssqlQueryingSysUsertableAdapter(queryGateway, buildResolver())
     const columns = await adapter.getColumnsById(10)
 
     const columnById = new Map(columns.map(column => [column.id, column]))
@@ -90,7 +90,7 @@ describe('MssqlSysUsertableRepositoryAdapter.getColumnsById', () => {
       ],
     })
 
-    const adapter = new MssqlSysUsertableRepositoryAdapter(queryGateway, buildResolver())
+    const adapter = new MssqlQueryingSysUsertableAdapter(queryGateway, buildResolver())
     const columns = await adapter.getColumnsById(10)
 
     const columnById = new Map(columns.map(column => [column.id, column]))
@@ -105,7 +105,7 @@ describe('MssqlSysUsertableRepositoryAdapter.getColumnsById', () => {
       recordsets: [[buildColumnRow({ column_id: 1, name: 'id' })], [buildExtendedPropertyRow({ column_id: 99, value: 'huerfana' })]],
     })
 
-    const adapter = new MssqlSysUsertableRepositoryAdapter(queryGateway, buildResolver())
+    const adapter = new MssqlQueryingSysUsertableAdapter(queryGateway, buildResolver())
     const columns = await adapter.getColumnsById(10)
 
     // comportamiento actual: la propiedad huérfana no se adjunta a ninguna columna ni lanza
@@ -119,7 +119,7 @@ describe('MssqlSysUsertableRepositoryAdapter.getColumnsById', () => {
       recordsets: [[buildColumnRow({ column_id: 1, name: 'id' })]],
     })
 
-    const adapter = new MssqlSysUsertableRepositoryAdapter(queryGateway, buildResolver())
+    const adapter = new MssqlQueryingSysUsertableAdapter(queryGateway, buildResolver())
     const columns = await adapter.getColumnsById(10)
 
     const [column] = columns
@@ -127,7 +127,7 @@ describe('MssqlSysUsertableRepositoryAdapter.getColumnsById', () => {
   })
 })
 
-describe('MssqlSysUsertableRepositoryAdapter.getIndexesById', () => {
+describe('MssqlQueryingSysUsertableAdapter.getIndexesById', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     query.mockResolvedValue({ rows: [] })
@@ -162,7 +162,7 @@ describe('MssqlSysUsertableRepositoryAdapter.getIndexesById', () => {
       ],
     })
 
-    const adapter = new MssqlSysUsertableRepositoryAdapter(queryGateway, buildResolver())
+    const adapter = new MssqlQueryingSysUsertableAdapter(queryGateway, buildResolver())
     const indexes = await adapter.getIndexesById(10)
 
     expect(indexes).toHaveLength(1)
@@ -177,7 +177,7 @@ describe('MssqlSysUsertableRepositoryAdapter.getIndexesById', () => {
 
   it('debería propagar crudo un error Zod ocurrido después de ejecutar la query', async () => {
     query.mockResolvedValue({ rows: [buildIndexRow({ is_primary_key: 'inválido' })] })
-    const adapter = new MssqlSysUsertableRepositoryAdapter(queryGateway, buildResolver())
+    const adapter = new MssqlQueryingSysUsertableAdapter(queryGateway, buildResolver())
 
     const operation = adapter.getIndexesById(10)
 
@@ -185,14 +185,14 @@ describe('MssqlSysUsertableRepositoryAdapter.getIndexesById', () => {
   })
 })
 
-describe('MssqlSysUsertableRepositoryAdapter.getForeignKeysById', () => {
+describe('MssqlQueryingSysUsertableAdapter.getForeignKeysById', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     query.mockResolvedValue({ rows: [] })
   })
 
   it('debería parametrizar el id como @id y enlazarlo como parámetro declarativo', async () => {
-    const adapter = new MssqlSysUsertableRepositoryAdapter(queryGateway, buildResolver())
+    const adapter = new MssqlQueryingSysUsertableAdapter(queryGateway, buildResolver())
     await adapter.getForeignKeysById(10)
 
     const [command] = query.mock.calls[0]
@@ -203,7 +203,7 @@ describe('MssqlSysUsertableRepositoryAdapter.getForeignKeysById', () => {
   })
 })
 
-describe('MssqlSysUsertableRepositoryAdapter resolución y store', () => {
+describe('MssqlQueryingSysUsertableAdapter resolución y store', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     query.mockResolvedValue({ rows: [] })
@@ -213,7 +213,7 @@ describe('MssqlSysUsertableRepositoryAdapter resolución y store', () => {
     query.mockResolvedValue({ recordsets: [[], []] })
 
     const resolver = buildResolver()
-    const adapter = new MssqlSysUsertableRepositoryAdapter(queryGateway, resolver)
+    const adapter = new MssqlQueryingSysUsertableAdapter(queryGateway, resolver)
 
     await adapter.getColumnsById(10)
 
@@ -226,7 +226,7 @@ describe('MssqlSysUsertableRepositoryAdapter resolución y store', () => {
     const failure = new Error('sin sesión')
     const resolver: ForResolvingCurrentStoreContext = { resolve: vi.fn(async () => Promise.reject(failure)) }
 
-    const adapter = new MssqlSysUsertableRepositoryAdapter(queryGateway, resolver)
+    const adapter = new MssqlQueryingSysUsertableAdapter(queryGateway, resolver)
 
     await expect(adapter.getColumnsById(10)).rejects.toBe(failure)
     expect(query).not.toHaveBeenCalled()
@@ -236,7 +236,7 @@ describe('MssqlSysUsertableRepositoryAdapter resolución y store', () => {
     const failure = new Error('conexión rechazada')
     query.mockRejectedValue(failure)
 
-    const adapter = new MssqlSysUsertableRepositoryAdapter(queryGateway, buildResolver())
+    const adapter = new MssqlQueryingSysUsertableAdapter(queryGateway, buildResolver())
 
     await expect(adapter.getColumnsById(10)).rejects.toBe(failure)
   })
