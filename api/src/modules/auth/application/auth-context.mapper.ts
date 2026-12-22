@@ -4,9 +4,9 @@ import type { LoggerAuthContext, LoggerAuthFailureReason, LoggerContextUpdate } 
 /**
  * Mapea un token decodificado al contexto de logging estructurado (auth/user/session).
  *
- * Solo lo usan los use cases de auth que validan tokens sin pasar por el guard
- * (`verify-access-token`, `refresh-token`, `logout`). Para toda ruta protegida, el
- * guard `requireAuthentication` ya setea este contexto.
+ * Lo usan los use cases de auth que validan tokens sin un contexto ya establecido
+ * (`verify-access-token`, `refresh-token`, `logout`). En operaciones bajo
+ * autenticación previa, el contexto ya viene fijado aguas arriba.
  */
 export function toAuthContext(
   decoded: AccessTokenDecoded | RefreshTokenDecoded,

@@ -8,7 +8,7 @@ import sql from 'mssql'
  *
  * Cuando las credenciales del usuario fallan el login SQL (ELOGIN/ESOCKET), el error
  * técnico se clasifica como credenciales inválidas (negocio). El resto se propaga intacto
- * para que el middleware global lo trate como técnico.
+ * para que se propague como error técnico.
  */
 export const authConnectionErrorTranslator: ConnectionErrorTranslator = {
   translate(error, { origin, code }) {

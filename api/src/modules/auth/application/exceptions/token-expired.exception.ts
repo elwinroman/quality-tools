@@ -1,11 +1,11 @@
 import { BusinessError } from '@core/exceptions/business-error'
 
 /**
- * logLevel: 'debug' → no se envía a Grafana/Loki (nivel mínimo de Loki: info).
+ * logLevel: 'debug' → no se envía a los destinos de log con nivel mínimo `info`.
  * Un token expirado es flujo normal (access ~15min, refresh ~7d), no una advertencia.
  *
  * TODO: para detectar uso malicioso de tokens (clonación, robo), implementar
- * una estrategia de seguridad aparte (ej: reutilización de jti, detección de IP/User-Agent anómalo,
+ * una estrategia de seguridad aparte (ej: reutilización de jti, detección de origen anómalo,
  * o detección de tokens expirados hace demasiado tiempo). Eso NO debe resolverse con logLevel.
  */
 export class TokenExpiredException extends BusinessError {
