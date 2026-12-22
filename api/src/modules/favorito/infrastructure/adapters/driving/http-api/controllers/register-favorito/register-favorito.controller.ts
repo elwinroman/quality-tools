@@ -1,6 +1,6 @@
 import { ForManagingUsers } from '@auth/domain/ports/driven/for-managing-users.port'
 import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
-import { ForFavoritoManaging } from '@favorito/domain/ports/driving/for-favorito-managing.port'
+import { ForManagingFavoritos } from '@favorito/domain/ports/driving/for-managing-favoritos.port'
 import { FavoriteScopeContext, FavoritoInput } from '@favorito/domain/schemas/favorito'
 import { ValidTypeSysObject } from '@sysobject/domain/schemas/sysobject'
 import { NextFunction, Request, Response } from 'express'
@@ -9,9 +9,9 @@ import { RegisterFavoritoParams, RegisterFavoritoParamsSchema } from './register
 
 export class RegisterFavoritoController {
   constructor(
-    private readonly service: ForFavoritoManaging,
-    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
-    private readonly userRepository: ForManagingUsers,
+    private readonly managingFavoritos: ForManagingFavoritos,
+    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
+    private readonly managingUsers: ForManagingUsers,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -21,11 +21,11 @@ export class RegisterFavoritoController {
       const dto: RegisterFavoritoParams = RegisterFavoritoParamsSchema.parse({ schema, objectName, type, isActive, scope })
 
       // credenciales de usuario e idUser
-      const { authContext, store } = await this.currentStoreContextResolver.resolve()
+      const { authContext, store } = await this.resolvingCurrentStoreContext.resolve()
 
       // El servidor del alcance es el de la instancia del usuario (cServer / @@SERVERNAME),
       // no el alias que tipea el usuario. La base es la del store activo de la sesión.
-      const user = await this.userRepository.getById(authContext.userId)
+      const user = await this.managingUsers.getById(authContext.userId)
 
       if (!user) throw new Error('No se pudo resolver el servidor del usuario autenticado')
 
@@ -42,7 +42,7 @@ export class RegisterFavoritoController {
         isActive: dto.isActive,
       }
 
-      const result = await this.service.registerFavorito(input, context, dto.scope)
+      const result = await this.managingFavoritos.registerFavorito(input, context, dto.scope)
 
       return res.status(200).json({ correlationId: req.correlationId, message: result.message, data: result.data })
     } catch (err) {

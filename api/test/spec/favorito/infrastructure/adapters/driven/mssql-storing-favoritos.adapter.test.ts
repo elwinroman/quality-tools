@@ -1,7 +1,8 @@
 import type { CommandTransactionContext, ForCommanding } from '@core/store/ports/for-commanding.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
-import { FavoriteScopeContext, FavoritoFilterRepo, FavoritoRepoInput } from '@favorito/domain/schemas/favorito'
-import { MSSQLFavoritoRepositoryAdapter } from '@favorito/infrastructure/adapters/driven/mssql-favorito-repository.adapter'
+import { FavoriteScopeContext, FavoritoFilter, FavoritoRepoInput } from '@favorito/domain/schemas/favorito'
+import { MssqlStoringFavoritosAdapter } from '@favorito/infrastructure/adapters/driven/mssql-storing-favoritos.adapter'
+import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it, vi } from 'vitest'
 
 // El adaptador resuelve credenciales estáticas al construirse; se aísla del entorno
@@ -39,10 +40,10 @@ function buildRow(overrides: Record<string, unknown> = {}): Record<string, unkno
   }
 }
 
-function buildFilter(overrides: Partial<FavoritoFilterRepo> = {}): FavoritoFilterRepo {
+function buildFilter(overrides: Partial<FavoritoFilter> = {}): FavoritoFilter {
   return {
     idUser: 7,
-    type: "'V'",
+    type: TypeSysObjectEnum.VIEW,
     context: CONTEXT,
     ...overrides,
   }
@@ -71,12 +72,12 @@ function buildAdapter() {
       operation({ execute: query, rollback: async () => undefined }),
   )
   const commandGateway = { execute: vi.fn(), runInTransaction } as unknown as ForCommanding
-  const adapter = new MSSQLFavoritoRepositoryAdapter(queryGateway, commandGateway)
+  const adapter = new MssqlStoringFavoritosAdapter(queryGateway, commandGateway)
 
   return { adapter, query, runInTransaction }
 }
 
-describe('MSSQLFavoritoRepositoryAdapter.createOrUpdate', () => {
+describe('MssqlStoringFavoritosAdapter.createOrUpdate', () => {
   describe('atomicidad', () => {
     it('debería ejecutar el batch completo dentro de una transacción', async () => {
       const { adapter, query, runInTransaction } = buildAdapter()
@@ -163,16 +164,16 @@ describe('MSSQLFavoritoRepositoryAdapter.createOrUpdate', () => {
   })
 })
 
-describe('MSSQLFavoritoRepositoryAdapter.findMany', () => {
+describe('MssqlStoringFavoritosAdapter.findMany', () => {
   describe('parametrización del filtro de tipos', () => {
     it('debería enviar placeholders generados y ningún código crudo en el SQL', async () => {
       const { adapter, query } = buildAdapter()
       query.mockResolvedValue({ rows: [buildRow()] })
 
-      await adapter.findMany(buildFilter({ type: "'P', 'FN'" }), 10)
+      await adapter.findMany(buildFilter({ type: TypeSysObjectEnum.ALL_EXCEPT_USERTABLE }), 10)
 
       const [command] = query.mock.calls[0]
-      expect(command.statement).toContain('cType     IN (@type0, @type1)')
+      expect(command.statement).toContain('cType     IN (@type0, @type1, @type2, @type3, @type4, @type5)')
       expect(command.statement).not.toContain("'P'")
       expect(command.statement).not.toContain("'FN'")
       expect(command.statement).not.toContain("'P', 'FN'")
@@ -182,7 +183,7 @@ describe('MSSQLFavoritoRepositoryAdapter.findMany', () => {
       const { adapter, query } = buildAdapter()
       query.mockResolvedValue({ rows: [buildRow()] })
 
-      await adapter.findMany(buildFilter({ type: "'P', 'FN'" }), 10)
+      await adapter.findMany(buildFilter({ type: TypeSysObjectEnum.ALL_EXCEPT_USERTABLE }), 10)
 
       const [command] = query.mock.calls[0]
       expect(command.parameters).toEqual([
@@ -192,6 +193,10 @@ describe('MSSQLFavoritoRepositoryAdapter.findMany', () => {
         { name: 'databaseName', type: { kind: 'varchar', length: 64 }, value: 'RRHH' },
         { name: 'type0', type: { kind: 'char', length: 2 }, value: 'P' },
         { name: 'type1', type: { kind: 'char', length: 2 }, value: 'FN' },
+        { name: 'type2', type: { kind: 'char', length: 2 }, value: 'TR' },
+        { name: 'type3', type: { kind: 'char', length: 2 }, value: 'TF' },
+        { name: 'type4', type: { kind: 'char', length: 2 }, value: 'IF' },
+        { name: 'type5', type: { kind: 'char', length: 2 }, value: 'V' },
       ])
     })
   })
@@ -222,24 +227,12 @@ describe('MSSQLFavoritoRepositoryAdapter.findMany', () => {
     })
   })
 
-  describe('lista de tipos vacía', () => {
-    it('debería devolver un resultado vacío sin ejecutar la consulta', async () => {
-      const { adapter, query } = buildAdapter()
-
-      const result = await adapter.findMany(buildFilter({ type: '' }), 10)
-
-      // `IN ()` es SQL inválido: en vez de fallar, la lista vacía no matchea ninguna fila.
-      expect(result).toEqual({ data: [], meta: { total: 0, limit: 10 } })
-      expect(query).not.toHaveBeenCalled()
-    })
-  })
-
   describe('forma de la respuesta', () => {
     it('debería mapear las filas y conservar la meta', async () => {
       const { adapter, query } = buildAdapter()
       query.mockResolvedValue({ rows: [buildRow({ idFavorito: 10, nTotal: 3 })] })
 
-      const result = await adapter.findMany(buildFilter({ type: "'V'" }), 10)
+      const result = await adapter.findMany(buildFilter(), 10)
 
       expect(result).toEqual({
         data: [

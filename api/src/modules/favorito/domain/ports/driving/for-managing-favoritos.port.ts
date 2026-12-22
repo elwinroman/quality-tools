@@ -9,10 +9,11 @@ import {
 import { Meta } from '@shared/domain/schemas/meta'
 
 /**
- * Puerto HTTP para gestionar objetos favoritos desde la API.
- * Define las operaciones expuestas vía HTTP relacionadas con la funcionalidad de favoritos sobre objetos SQL.
+ * Puerto driving para gestionar objetos favoritos.
+ * Expone las operaciones de registro y consulta de favoritos sobre objetos SQL,
+ * independiente del mecanismo de entrada que lo consuma.
  */
-export interface ForFavoritoManaging {
+export interface ForManagingFavoritos {
   /**
    * Fija el estado de un objeto como favorito del usuario.
    *
@@ -22,7 +23,7 @@ export interface ForFavoritoManaging {
    * @param favoritoInput - Datos necesarios para fijar el estado del favorito
    *                        (usuario, esquema, nombre del objeto, tipo y estado deseado).
    * @param context - Contexto `(servidor, base)` con el que se resuelve el alcance concreto.
-   * @param scopeKind - Alcance pedido por el cliente (global, servidor o base).
+   * @param scopeKind - Alcance pedido por quien invoca (global, servidor o base).
    * @returns Una promesa que resuelve con un objeto que indica:
    *          - `data`: el favorito persistido, o `null` si no había nada que escribir
    *          - `message`: mensaje contextual según el estado resultante

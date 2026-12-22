@@ -3,9 +3,10 @@ import type { ForCommanding } from '@core/store/ports/for-commanding.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import type { DatabaseParameter } from '@core/store/schemas/query'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
-import { ForFavoritoRepository } from '@favorito/domain/ports/driven/for-favorito-repository.port'
-import { Favorito, FavoritoFilterRepo, FavoritoRepoInput, FavoritoRepoResponse } from '@favorito/domain/schemas/favorito'
+import { ForStoringFavoritos } from '@favorito/domain/ports/driven/for-storing-favoritos.port'
+import { Favorito, FavoritoFilter, FavoritoRepoInput, FavoritoRepoResponse } from '@favorito/domain/schemas/favorito'
 import { Meta } from '@shared/domain/schemas/meta'
+import { resolveTypeSysObjectValues } from '@sysobject/domain/schemas/sysobject'
 
 import {
   FavoritoEntityRow,
@@ -18,7 +19,7 @@ import {
   FavoritoRowSchema,
 } from './favorito.mapper'
 
-export class MSSQLFavoritoRepositoryAdapter implements ForFavoritoRepository {
+export class MssqlStoringFavoritosAdapter implements ForStoringFavoritos {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 
   constructor(
@@ -124,19 +125,10 @@ export class MSSQLFavoritoRepositoryAdapter implements ForFavoritoRepository {
     })
   }
 
-  async findMany(filter: FavoritoFilterRepo, limit: number): Promise<{ data: FavoritoRepoResponse[]; meta: Meta }> {
-    // `filter.type` llega como la lista `IN` ya formateada por la capa de aplicación
-    // (p. ej. `'V'` o `'P', 'FN'`). Se desarma en sus valores para enlazarlos como
-    // parámetros: el texto de la sentencia no debe transportar datos.
-    const typeValues = filter.type
-      .split(',')
-      .map(value => value.trim().replace(/^'(.*)'$/, '$1'))
-      .filter(value => value.length > 0)
-
-    // `IN ()` es SQL inválido: sin tipos no hay nada que la consulta pueda devolver.
-    if (typeValues.length === 0) {
-      return { data: [], meta: { total: 0, limit } }
-    }
+  async findMany(filter: FavoritoFilter, limit: number): Promise<{ data: FavoritoRepoResponse[]; meta: Meta }> {
+    // El tipo de dominio se resuelve a sus tipos SQL y se enlazan como parámetros:
+    // el texto de la sentencia no debe transportar datos.
+    const typeValues = resolveTypeSysObjectValues(filter.type)
 
     const parameters: DatabaseParameter[] = [
       { name: 'idUser', type: { kind: 'integer' }, value: filter.idUser },

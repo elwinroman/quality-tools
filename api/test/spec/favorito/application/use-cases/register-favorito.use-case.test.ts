@@ -1,6 +1,6 @@
 import { Logger } from '@core/observability/domain/logger'
 import { RegisterFavoritoUseCase } from '@favorito/application/use-cases/register-favorito.use-case'
-import { ForFavoritoRepository } from '@favorito/domain/ports/driven/for-favorito-repository.port'
+import { ForStoringFavoritos } from '@favorito/domain/ports/driven/for-storing-favoritos.port'
 import {
   FavoriteScope,
   FavoriteScopeContext,
@@ -35,7 +35,7 @@ function createFakeLogger() {
   return { logger, calls }
 }
 
-function createFakeRepository(overrides: Partial<ForFavoritoRepository> = {}): ForFavoritoRepository {
+function createFakeStoringFavoritos(overrides: Partial<ForStoringFavoritos> = {}): ForStoringFavoritos {
   return {
     createOrUpdate: async () => null,
     findMany: async () => ({ data: [], meta: { limit: 0, total: 0 } }),
@@ -75,14 +75,14 @@ describe('RegisterFavoritoUseCase', () => {
   describe('marcar como favorito', () => {
     it('debería persistir con fecha e isActive y devolver el mensaje de alta', async () => {
       const persisted: FavoritoRepoInput[] = []
-      const repository = createFakeRepository({
+      const storingFavoritos = createFakeStoringFavoritos({
         createOrUpdate: async input => {
           persisted.push(input)
           return { data: REPOSITORY_RESPONSE }
         },
       })
       const { logger, calls } = createFakeLogger()
-      const useCase = new RegisterFavoritoUseCase(repository, logger)
+      const useCase = new RegisterFavoritoUseCase(storingFavoritos, logger)
 
       const result = await useCase.execute(FAVORITO_INPUT, CONTEXT, 'database')
 
@@ -101,13 +101,13 @@ describe('RegisterFavoritoUseCase', () => {
   describe('resolución de alcance', () => {
     it('debería persistir ambos nombres en null cuando el alcance es global', async () => {
       const persisted: FavoritoRepoInput[] = []
-      const repository = createFakeRepository({
+      const storingFavoritos = createFakeStoringFavoritos({
         createOrUpdate: async input => {
           persisted.push(input)
           return { data: { ...REPOSITORY_RESPONSE, scope: GLOBAL_SCOPE } }
         },
       })
-      const useCase = new RegisterFavoritoUseCase(repository, createFakeLogger().logger)
+      const useCase = new RegisterFavoritoUseCase(storingFavoritos, createFakeLogger().logger)
 
       await useCase.execute(FAVORITO_INPUT, CONTEXT, 'global')
 
@@ -116,13 +116,13 @@ describe('RegisterFavoritoUseCase', () => {
 
     it('debería conservar solo el servidor cuando el alcance es por servidor', async () => {
       const persisted: FavoritoRepoInput[] = []
-      const repository = createFakeRepository({
+      const storingFavoritos = createFakeStoringFavoritos({
         createOrUpdate: async input => {
           persisted.push(input)
           return { data: { ...REPOSITORY_RESPONSE, scope: SERVER_SCOPE } }
         },
       })
-      const useCase = new RegisterFavoritoUseCase(repository, createFakeLogger().logger)
+      const useCase = new RegisterFavoritoUseCase(storingFavoritos, createFakeLogger().logger)
 
       await useCase.execute(FAVORITO_INPUT, CONTEXT, 'server')
 
@@ -131,13 +131,13 @@ describe('RegisterFavoritoUseCase', () => {
 
     it('debería conservar servidor y base cuando el alcance es por base', async () => {
       const persisted: FavoritoRepoInput[] = []
-      const repository = createFakeRepository({
+      const storingFavoritos = createFakeStoringFavoritos({
         createOrUpdate: async input => {
           persisted.push(input)
           return { data: REPOSITORY_RESPONSE }
         },
       })
-      const useCase = new RegisterFavoritoUseCase(repository, createFakeLogger().logger)
+      const useCase = new RegisterFavoritoUseCase(storingFavoritos, createFakeLogger().logger)
 
       await useCase.execute(FAVORITO_INPUT, CONTEXT, 'database')
 
@@ -152,14 +152,14 @@ describe('RegisterFavoritoUseCase', () => {
         ...REPOSITORY_RESPONSE,
         isActive: false,
       }
-      const repository = createFakeRepository({
+      const storingFavoritos = createFakeStoringFavoritos({
         createOrUpdate: async input => {
           persisted.push(input)
           return { data: desmarcado }
         },
       })
       const { logger, calls } = createFakeLogger()
-      const useCase = new RegisterFavoritoUseCase(repository, logger)
+      const useCase = new RegisterFavoritoUseCase(storingFavoritos, logger)
 
       const result = await useCase.execute(
         {
@@ -182,11 +182,11 @@ describe('RegisterFavoritoUseCase', () => {
 
   describe('desmarcar un favorito que no existe', () => {
     it('debería resolver sin escribir nada y sin loguear como alta', async () => {
-      const repository = createFakeRepository({
+      const storingFavoritos = createFakeStoringFavoritos({
         createOrUpdate: async () => null,
       })
       const { logger, calls } = createFakeLogger()
-      const useCase = new RegisterFavoritoUseCase(repository, logger)
+      const useCase = new RegisterFavoritoUseCase(storingFavoritos, logger)
 
       const result = await useCase.execute(
         {
@@ -208,10 +208,10 @@ describe('RegisterFavoritoUseCase', () => {
 
   describe('fallo de persistencia', () => {
     it('debería lanzar cuando no se pudo marcar el favorito', async () => {
-      const repository = createFakeRepository({
+      const storingFavoritos = createFakeStoringFavoritos({
         createOrUpdate: async () => null,
       })
-      const useCase = new RegisterFavoritoUseCase(repository, createFakeLogger().logger)
+      const useCase = new RegisterFavoritoUseCase(storingFavoritos, createFakeLogger().logger)
 
       await expect(useCase.execute(FAVORITO_INPUT, CONTEXT, 'database')).rejects.toThrow('Error al insertar o updatear un favorito')
     })
