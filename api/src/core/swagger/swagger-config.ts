@@ -15,7 +15,6 @@ import '@auth/infrastructure/adapters/driving/http-api/auth.swagger'
 import '@busqueda-reciente/infrastructure/adapters/driving/http-api/busqueda-reciente.swagger'
 import '@favorito/infrastructure/adapters/driving/http-api/favorito.swagger'
 import '@sysobject/infrastructure/adapters/driving/http/sysobject.swagger'
-import '@/modules/health/infrastructure/adapters/driving/http/health.swagger'
 
 export function generateOpenAPIDocument() {
   const generator = new OpenApiGeneratorV3(registry.definitions)
