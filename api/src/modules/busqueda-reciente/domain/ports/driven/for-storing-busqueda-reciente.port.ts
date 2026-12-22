@@ -1,23 +1,22 @@
 import {
   BusquedaReciente,
-  BusquedaRecienteFilterRepo,
+  BusquedaRecienteContext,
+  BusquedaRecienteFilter,
   BusquedaRecienteInput,
   BusquedaRecienteRepoResponse,
-  Context,
 } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { Meta } from '@shared/domain/schemas/meta'
 
 /**
- * Puerto (interfaz) para el repositorio de búsquedas recientes.
- * Define las operaciones de persistencia que deben implementarse.
+ * Puerto para el almacén de búsquedas recientes.
+ * Guarda, lee y elimina las búsquedas recientes de un usuario en una base de datos.
  */
-export interface ForBusquedaRecienteRepository {
+export interface ForStoringBusquedaReciente {
   /**
    * Crea o actualiza una búsqueda reciente.
    * @param busquedaRecienteInput - Datos de entrada de la búsqueda reciente.
-   * @returns `true` si la operación fue exitosa, `false` si no lo fue.
    */
-  createOrUpdate(busquedaRecienteInput: BusquedaRecienteInput): Promise<boolean>
+  createOrUpdate(busquedaRecienteInput: BusquedaRecienteInput): Promise<void>
 
   /**
    * Elimina una búsqueda reciente por su ID (hash MD5).
@@ -33,14 +32,14 @@ export interface ForBusquedaRecienteRepository {
    * @param limit - Número máximo de resultados a retornar.
    * @returns Un objeto con el array de búsquedas recientes y metainformación de paginación.
    */
-  findMany(filter: BusquedaRecienteFilterRepo, limit: number): Promise<{ data: BusquedaRecienteRepoResponse[]; meta: Meta }>
+  findMany(filter: BusquedaRecienteFilter, limit: number): Promise<{ data: BusquedaRecienteRepoResponse[]; meta: Meta }>
 
   /**
    * Recupera una búsqueda reciente por su ID (hash MD5).
    *
    * @param id - Hash ID de la búsqueda reciente a recuperar.
-   * @param context - Contexto con userId y database para resolver la cache key.
+   * @param context - Contexto que identifica al usuario y la base de datos.
    * @returns Un objeto `BusquedaReciente` si se encuentra, o `null` si no existe.
    */
-  getById(id: string, context: Context): Promise<BusquedaReciente | null>
+  getById(id: string, context: BusquedaRecienteContext): Promise<BusquedaReciente | null>
 }

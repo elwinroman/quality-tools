@@ -1,5 +1,5 @@
 import { RegisterBusquedaRecienteUseCase } from '@busqueda-reciente/application/use-cases/register-busqueda-reciente.use-case'
-import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/driven/for-busqueda-reciente-repository.port'
+import { ForStoringBusquedaReciente } from '@busqueda-reciente/domain/ports/driven/for-storing-busqueda-reciente.port'
 import { BusquedaRecienteInput } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { Logger } from '@core/observability/domain/logger'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
@@ -26,9 +26,9 @@ function createFakeLogger() {
   return { logger, infoCalls }
 }
 
-function createFakeRepository(overrides: Partial<ForBusquedaRecienteRepository> = {}): ForBusquedaRecienteRepository {
+function createFakeStoringBusquedaReciente(overrides: Partial<ForStoringBusquedaReciente> = {}): ForStoringBusquedaReciente {
   return {
-    createOrUpdate: async () => false,
+    createOrUpdate: async () => undefined,
     deleteById: async () => false,
     findMany: async () => ({ data: [], meta: { limit: 0, total: 0 } }),
     getById: async () => null,
@@ -50,14 +50,13 @@ describe('RegisterBusquedaRecienteUseCase', () => {
   describe('registro correcto', () => {
     it('debería delegar el input al repositorio y registrar el evento', async () => {
       const received: BusquedaRecienteInput[] = []
-      const repository = createFakeRepository({
+      const storingBusquedaReciente = createFakeStoringBusquedaReciente({
         createOrUpdate: async input => {
           received.push(input)
-          return true
         },
       })
       const { logger, infoCalls } = createFakeLogger()
-      const useCase = new RegisterBusquedaRecienteUseCase(repository, logger)
+      const useCase = new RegisterBusquedaRecienteUseCase(storingBusquedaReciente, logger)
 
       await expect(useCase.execute(BUSQUEDA_INPUT)).resolves.toBeUndefined()
 
@@ -77,15 +76,6 @@ describe('RegisterBusquedaRecienteUseCase', () => {
           },
         },
       ])
-    })
-  })
-
-  describe('fallo de persistencia', () => {
-    it('debería lanzar Error cuando el repositorio devuelve false', async () => {
-      const repository = createFakeRepository({ createOrUpdate: async () => false })
-      const useCase = new RegisterBusquedaRecienteUseCase(repository, createFakeLogger().logger)
-
-      await expect(useCase.execute(BUSQUEDA_INPUT)).rejects.toThrow('Error al insertar o updatear una búsqueda reciente')
     })
   })
 })

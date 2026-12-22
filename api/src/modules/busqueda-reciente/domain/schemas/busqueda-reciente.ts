@@ -43,13 +43,6 @@ export type BusquedaRecienteFilter = Pick<BusquedaReciente, 'idUser' | 'database
 }
 
 /**
- * Filtro de búsqueda para el repositorio en la recuperación de Búsquedas Recientes.
- */
-export type BusquedaRecienteFilterRepo = Pick<BusquedaReciente, 'idUser' | 'database'> & {
-  type: TypeSysObject
-}
-
-/**
  * Datos de respuesta del repositorio para obtener todas las búsquedas recientes.
  */
 export type BusquedaRecienteRepoResponse = Pick<BusquedaReciente, 'id' | 'schema' | 'objectName' | 'dateSearch'>
@@ -66,4 +59,4 @@ export type BusquedaRecienteResponse = BusquedaRecienteRepoResponse & {
  * Contexto de ejecución para operaciones relacionadas con búsquedas recientes.
  * Contiene información mínima necesaria para identificar al usuario y la base de datos donde se ejecuta la operación.
  */
-export type Context = Pick<BusquedaReciente, 'idUser' | 'database'>
+export type BusquedaRecienteContext = Pick<BusquedaReciente, 'idUser' | 'database'>

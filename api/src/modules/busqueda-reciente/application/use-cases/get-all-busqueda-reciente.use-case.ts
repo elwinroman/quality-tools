@@ -1,5 +1,5 @@
-import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/driven/for-busqueda-reciente-repository.port'
-import { ForSysObjectRepository } from '@busqueda-reciente/domain/ports/driven/for-sysobject-repository.port'
+import { ForResolvingObjectIds } from '@busqueda-reciente/domain/ports/driven/for-resolving-object-ids.port'
+import { ForStoringBusquedaReciente } from '@busqueda-reciente/domain/ports/driven/for-storing-busqueda-reciente.port'
 import { BusquedaRecienteFilter, BusquedaRecienteResponse } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
 import { Logger } from '@core/observability/domain/logger'
@@ -7,13 +7,13 @@ import { Meta } from '@shared/domain/schemas/meta'
 
 export class GetAllBusquedasRecientesUseCase {
   constructor(
-    private readonly repository: ForBusquedaRecienteRepository,
-    private readonly sysobjectRepository: ForSysObjectRepository,
+    private readonly storingBusquedaReciente: ForStoringBusquedaReciente,
+    private readonly resolvingObjectIds: ForResolvingObjectIds,
     private readonly logger: Logger,
   ) {}
 
   async execute(filter: BusquedaRecienteFilter, limit: number): Promise<{ data: BusquedaRecienteResponse[]; meta: Meta }> {
-    const { data, meta } = await this.repository.findMany(filter, limit)
+    const { data, meta } = await this.storingBusquedaReciente.findMany(filter, limit)
 
     if (data.length === 0) {
       this.logger.info('[busqueda-reciente] Búsquedas recientes obtenidas', {
@@ -32,7 +32,7 @@ export class GetAllBusquedasRecientesUseCase {
 
     // extrae el schema y el nombre del objeto para la recuperacion de IDs e inyectar los IDs de los objetos en el response
     const objects = data.map(row => ({ schema: row.schema, name: row.objectName }))
-    const objectIds = await this.sysobjectRepository.findIDsByNameAndSchema(objects)
+    const objectIds = await this.resolvingObjectIds.findIDsByNameAndSchema(objects)
 
     // el contrato del puerto promete un id por objeto, pero un adaptador roto debe fallar de forma visible en lugar de asignar undefined
     if (objectIds.length !== objects.length) {

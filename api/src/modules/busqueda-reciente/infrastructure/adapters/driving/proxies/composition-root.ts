@@ -1,7 +1,7 @@
 import { BusquedaRecienteRegistrationService } from '@busqueda-reciente/application/busqueda-reciente-registration.service'
 import { RegisterBusquedaRecienteUseCase } from '@busqueda-reciente/application/use-cases'
-import { CacheBusquedaRecienteRepositoryAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/cache-busqueda-reciente-repository.adapter'
-import { cacheRepository } from '@core/cache'
+import { CacheBusquedaRecienteAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/cache-busqueda-reciente.adapter'
+import { cacheRepository as keyValueStore } from '@core/cache'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 
 import { RegisterBusquedaRecienteProxy } from './register-busqueda-reciente-proxy.adapter'
@@ -11,10 +11,10 @@ import { RegisterBusquedaRecienteProxy } from './register-busqueda-reciente-prox
  *************************************/
 const compositionRoot = () => {
   // DRIVEN
-  const repository = new CacheBusquedaRecienteRepositoryAdapter(cacheRepository)
+  const storingBusquedaReciente = new CacheBusquedaRecienteAdapter(keyValueStore)
 
   // USE CASES
-  const registerBusquedaRecienteUseCase = new RegisterBusquedaRecienteUseCase(repository, logger)
+  const registerBusquedaRecienteUseCase = new RegisterBusquedaRecienteUseCase(storingBusquedaReciente, logger)
 
   // SERVICE ORCHESTRATOR
   const service = new BusquedaRecienteRegistrationService(registerBusquedaRecienteUseCase)

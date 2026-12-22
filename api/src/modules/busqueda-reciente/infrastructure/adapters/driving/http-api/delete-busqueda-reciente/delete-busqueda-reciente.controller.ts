@@ -1,13 +1,13 @@
 import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
-import { ForBusquedaRecienteManaging } from '@busqueda-reciente/domain/ports/driving/for-busqueda-reciente-managing.port'
+import { ForManagingBusquedaReciente } from '@busqueda-reciente/domain/ports/driving/for-managing-busqueda-reciente.port'
 import { NextFunction, Request, Response } from 'express'
 
 import { DeleteBusquedaRecienteHttpDto, DeleteBusquedaRecienteParamsSchema } from './delete-busqueda-reciente.http-dto'
 
 export class DeleteBusquedaRecienteController {
   constructor(
-    private readonly service: ForBusquedaRecienteManaging,
-    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
+    private readonly managingBusquedaReciente: ForManagingBusquedaReciente,
+    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -22,14 +22,14 @@ export class DeleteBusquedaRecienteController {
           credentials: { database },
         },
         authContext,
-      } = await this.currentStoreContextResolver.resolve()
+      } = await this.resolvingCurrentStoreContext.resolve()
 
       const context = {
         idUser: authContext.userId,
         database,
       }
 
-      const result = await this.service.deleteBusquedaReciente(dto.id, context)
+      const result = await this.managingBusquedaReciente.deleteBusquedaReciente(dto.id, context)
 
       return res.status(200).json({ correlationId: req.correlationId, data: { msg: result } })
     } catch (err) {

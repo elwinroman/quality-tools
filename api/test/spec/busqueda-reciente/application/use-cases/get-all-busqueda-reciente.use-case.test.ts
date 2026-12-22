@@ -1,6 +1,6 @@
 import { GetAllBusquedasRecientesUseCase } from '@busqueda-reciente/application/use-cases/get-all-busqueda-reciente.use-case'
-import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/driven/for-busqueda-reciente-repository.port'
-import { ForSysObjectRepository, SysObject } from '@busqueda-reciente/domain/ports/driven/for-sysobject-repository.port'
+import { ForResolvingObjectIds, ObjectIdentifier } from '@busqueda-reciente/domain/ports/driven/for-resolving-object-ids.port'
+import { ForStoringBusquedaReciente } from '@busqueda-reciente/domain/ports/driven/for-storing-busqueda-reciente.port'
 import { BusquedaRecienteFilter, BusquedaRecienteRepoResponse } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
 import { Logger } from '@core/observability/domain/logger'
@@ -29,9 +29,9 @@ function createFakeLogger() {
   return { logger, infoCalls }
 }
 
-function createFakeBusquedaRepository(overrides: Partial<ForBusquedaRecienteRepository> = {}): ForBusquedaRecienteRepository {
+function createFakeStoringBusquedaReciente(overrides: Partial<ForStoringBusquedaReciente> = {}): ForStoringBusquedaReciente {
   return {
-    createOrUpdate: async () => false,
+    createOrUpdate: async () => undefined,
     deleteById: async () => false,
     findMany: async () => ({ data: [], meta: { limit: 0, total: 0 } }),
     getById: async () => null,
@@ -39,7 +39,7 @@ function createFakeBusquedaRepository(overrides: Partial<ForBusquedaRecienteRepo
   }
 }
 
-function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepository> = {}): ForSysObjectRepository {
+function createFakeResolvingObjectIds(overrides: Partial<ForResolvingObjectIds> = {}): ForResolvingObjectIds {
   return {
     findIDsByNameAndSchema: async () => [],
     ...overrides,
@@ -69,14 +69,14 @@ describe('GetAllBusquedasRecientesUseCase', () => {
     it('debería devolver un array vacío y no consultar los IDs de objeto', async () => {
       const meta: Meta = { total: 0, limit: LIMIT }
       let sysObjectCalled = false
-      const repository = createFakeBusquedaRepository({ findMany: async () => ({ data: [], meta }) })
-      const sysObjectRepository = createFakeSysObjectRepository({
+      const storingBusquedaReciente = createFakeStoringBusquedaReciente({ findMany: async () => ({ data: [], meta }) })
+      const resolvingObjectIds = createFakeResolvingObjectIds({
         findIDsByNameAndSchema: async () => {
           sysObjectCalled = true
           return []
         },
       })
-      const useCase = new GetAllBusquedasRecientesUseCase(repository, sysObjectRepository, createFakeLogger().logger)
+      const useCase = new GetAllBusquedasRecientesUseCase(storingBusquedaReciente, resolvingObjectIds, createFakeLogger().logger)
 
       const result = await useCase.execute(FILTER, LIMIT)
 
@@ -91,20 +91,20 @@ describe('GetAllBusquedasRecientesUseCase', () => {
       const meta: Meta = { total: rows.length, limit: LIMIT }
       const objectIds = [1001, 1002]
       const findManyCalls: Array<{ filter: BusquedaRecienteFilter; limit: number }> = []
-      const requestedObjects: SysObject[][] = []
-      const repository = createFakeBusquedaRepository({
+      const requestedObjects: ObjectIdentifier[][] = []
+      const storingBusquedaReciente = createFakeStoringBusquedaReciente({
         findMany: async (filter, limit) => {
           findManyCalls.push({ filter, limit })
           return { data: rows, meta }
         },
       })
-      const sysObjectRepository = createFakeSysObjectRepository({
+      const resolvingObjectIds = createFakeResolvingObjectIds({
         findIDsByNameAndSchema: async objects => {
           requestedObjects.push(objects)
           return objectIds
         },
       })
-      const useCase = new GetAllBusquedasRecientesUseCase(repository, sysObjectRepository, createFakeLogger().logger)
+      const useCase = new GetAllBusquedasRecientesUseCase(storingBusquedaReciente, resolvingObjectIds, createFakeLogger().logger)
 
       const result = await useCase.execute(FILTER, LIMIT)
 
@@ -119,12 +119,12 @@ describe('GetAllBusquedasRecientesUseCase', () => {
     it('debería dejar pasar el objectId NULL porque la guarda solo compara longitudes', async () => {
       const rows = [buildRow({ id: 'hash-1' }), buildRow({ id: 'hash-2', objectName: 'fn_total' })]
       const meta: Meta = { total: rows.length, limit: LIMIT }
-      const repository = createFakeBusquedaRepository({ findMany: async () => ({ data: rows, meta }) })
+      const storingBusquedaReciente = createFakeStoringBusquedaReciente({ findMany: async () => ({ data: rows, meta }) })
       // OBJECT_ID(...) devuelve NULL cuando el objeto ya no existe; el puerto ya lo tipa como number | null.
-      const sysObjectRepository = createFakeSysObjectRepository({
+      const resolvingObjectIds = createFakeResolvingObjectIds({
         findIDsByNameAndSchema: async () => [1001, null],
       })
-      const useCase = new GetAllBusquedasRecientesUseCase(repository, sysObjectRepository, createFakeLogger().logger)
+      const useCase = new GetAllBusquedasRecientesUseCase(storingBusquedaReciente, resolvingObjectIds, createFakeLogger().logger)
 
       const result = await useCase.execute(FILTER, LIMIT)
 
@@ -137,11 +137,11 @@ describe('GetAllBusquedasRecientesUseCase', () => {
     it('debería lanzar un error cuando la cantidad de IDs no coincide con la de objetos', async () => {
       const rows = [buildRow({ id: 'hash-1' }), buildRow({ id: 'hash-2', objectName: 'fn_total' })]
       const meta: Meta = { total: rows.length, limit: LIMIT }
-      const repository = createFakeBusquedaRepository({ findMany: async () => ({ data: rows, meta }) })
-      const sysObjectRepository = createFakeSysObjectRepository({
+      const storingBusquedaReciente = createFakeStoringBusquedaReciente({ findMany: async () => ({ data: rows, meta }) })
+      const resolvingObjectIds = createFakeResolvingObjectIds({
         findIDsByNameAndSchema: async () => [1001],
       })
-      const useCase = new GetAllBusquedasRecientesUseCase(repository, sysObjectRepository, createFakeLogger().logger)
+      const useCase = new GetAllBusquedasRecientesUseCase(storingBusquedaReciente, resolvingObjectIds, createFakeLogger().logger)
 
       const execution = useCase.execute(FILTER, LIMIT)
 

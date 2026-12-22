@@ -1,4 +1,4 @@
-import { ForSysObjectRepository, SysObject } from '@busqueda-reciente/domain/ports/driven/for-sysobject-repository.port'
+import { ForResolvingObjectIds, ObjectIdentifier } from '@busqueda-reciente/domain/ports/driven/for-resolving-object-ids.port'
 import { ForResolvingSysObjectIds } from '@sysobject/domain/ports/driving/for-resolving-sysobject-ids.port'
 
 /**
@@ -6,10 +6,10 @@ import { ForResolvingSysObjectIds } from '@sysobject/domain/ports/driving/for-re
  * de IDs publicada por sysobject, sin acoplarse a su adaptador concreto. La
  * composición inyecta el proxy publicado por sysobject.
  */
-export class SysobjectIdResolverAdapter implements ForSysObjectRepository {
-  constructor(private readonly resolver: ForResolvingSysObjectIds) {}
+export class SysobjectIdResolverAdapter implements ForResolvingObjectIds {
+  constructor(private readonly resolvingSysObjectIds: ForResolvingSysObjectIds) {}
 
-  findIDsByNameAndSchema(objects: SysObject[]): Promise<(number | null)[]> {
-    return this.resolver.findIDsByNameAndSchema(objects)
+  findIDsByNameAndSchema(objects: ObjectIdentifier[]): Promise<(number | null)[]> {
+    return this.resolvingSysObjectIds.findIDsByNameAndSchema(objects)
   }
 }

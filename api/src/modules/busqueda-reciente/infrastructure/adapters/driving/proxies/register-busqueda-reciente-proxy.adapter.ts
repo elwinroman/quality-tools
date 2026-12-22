@@ -1,10 +1,10 @@
-import { ForBusquedaRecienteRegistration } from '@busqueda-reciente/domain/ports/driving/for-busqueda-reciente-registration.port'
+import { ForRegisteringBusquedaReciente } from '@busqueda-reciente/domain/ports/driving/for-registering-busqueda-reciente.port'
 import { BusquedaRecienteInput } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 
 export class RegisterBusquedaRecienteProxy {
-  constructor(private readonly service: ForBusquedaRecienteRegistration) {}
+  constructor(private readonly registeringBusquedaReciente: ForRegisteringBusquedaReciente) {}
 
   async run(dto: BusquedaRecienteInput) {
-    return this.service.registerBusquedaReciente(dto)
+    return this.registeringBusquedaReciente.registerBusquedaReciente(dto)
   }
 }
