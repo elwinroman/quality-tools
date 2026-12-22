@@ -70,6 +70,7 @@ Hay dos ejes, y se elige según el tipo de cambio:
   - `favorito`
   - `observability`
   - `shared`
+  - `sql-diagnostics`
   - `sysobject`
 
   Si el módulo del api y la carpeta del frontend se llaman distinto, se usa el nombre de la funcionalidad tal como la nombra el equipo. Por ejemplo: `favorito` en el api contra `favoritos` en el frontend — se usa `favoritos`.
