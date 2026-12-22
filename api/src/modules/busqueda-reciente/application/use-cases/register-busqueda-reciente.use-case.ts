@@ -1,17 +1,15 @@
-import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/driven/for-busqueda-reciente-repository.port'
+import { ForStoringBusquedaReciente } from '@busqueda-reciente/domain/ports/driven/for-storing-busqueda-reciente.port'
 import { BusquedaRecienteInput } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { Logger } from '@core/observability/domain/logger'
 
 export class RegisterBusquedaRecienteUseCase {
   constructor(
-    private readonly busquedaRecienteRepository: ForBusquedaRecienteRepository,
+    private readonly storingBusquedaReciente: ForStoringBusquedaReciente,
     private readonly logger: Logger,
   ) {}
 
   async execute(busquedaRecienteInput: BusquedaRecienteInput): Promise<void> {
-    const registeredBusquedaReciente = await this.busquedaRecienteRepository.createOrUpdate(busquedaRecienteInput)
-
-    if (!registeredBusquedaReciente) throw new Error('Error al insertar o updatear una búsqueda reciente')
+    await this.storingBusquedaReciente.createOrUpdate(busquedaRecienteInput)
 
     this.logger.info('[busqueda-reciente] Búsqueda reciente registrada', {
       actionDetails: {

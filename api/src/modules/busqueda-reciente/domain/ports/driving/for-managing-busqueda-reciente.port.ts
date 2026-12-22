@@ -1,11 +1,16 @@
-import { BusquedaRecienteFilterRepo, BusquedaRecienteResponse, Context } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
+import {
+  BusquedaRecienteContext,
+  BusquedaRecienteFilter,
+  BusquedaRecienteResponse,
+} from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { Meta } from '@shared/domain/schemas/meta'
 
 /**
- * Puerto HTTP para gestionar búsquedas recientes desde la API.
- * Define operaciones expuestas vía HTTP relacionadas a búsquedas recientes.
+ * Puerto driving para gestionar búsquedas recientes.
+ * Expone las operaciones de consulta y eliminación de búsquedas recientes,
+ * independiente del mecanismo de entrada que lo consuma.
  */
-export interface ForBusquedaRecienteManaging {
+export interface ForManagingBusquedaReciente {
   /**
    * Recupera una lista de búsquedas recientes filtradas según los criterios proporcionados.
    *
@@ -14,7 +19,7 @@ export interface ForBusquedaRecienteManaging {
    * @returns Una promesa que resuelve a un objeto con la lista de búsquedas recientes (`data`)
    *          y metainformación como el total de registros (`meta`).
    */
-  getAllBusquedaReciente(filter: BusquedaRecienteFilterRepo, limit: number): Promise<{ data: BusquedaRecienteResponse[]; meta: Meta }>
+  getAllBusquedaReciente(filter: BusquedaRecienteFilter, limit: number): Promise<{ data: BusquedaRecienteResponse[]; meta: Meta }>
 
   /**
    * Elimina una búsqueda reciente por su ID.
@@ -23,5 +28,5 @@ export interface ForBusquedaRecienteManaging {
    * @param context - Contexto de ejecución que incluye el ID del usuario y la base de datos.
    * @returns Una promesa que resuelve a un string con un mensaje de confirmación o estado.
    */
-  deleteBusquedaReciente(id: string, context: Context): Promise<string>
+  deleteBusquedaReciente(id: string, context: BusquedaRecienteContext): Promise<string>
 }

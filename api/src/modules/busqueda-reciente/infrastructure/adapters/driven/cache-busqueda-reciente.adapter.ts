@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto'
 
-import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/driven/for-busqueda-reciente-repository.port'
+import { ForStoringBusquedaReciente } from '@busqueda-reciente/domain/ports/driven/for-storing-busqueda-reciente.port'
 import {
   BusquedaReciente,
-  BusquedaRecienteFilterRepo,
+  BusquedaRecienteContext,
+  BusquedaRecienteFilter,
   BusquedaRecienteInput,
   BusquedaRecienteRepoResponse,
-  Context,
 } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { KeyValueStore } from '@core/cache/key-value-store.port'
 import type { Meta } from '@shared/domain/schemas/meta'
@@ -28,10 +28,10 @@ interface CacheEntry {
 const CACHE_PREFIX = 'busqueda-reciente'
 const MAX_ENTRIES_PER_KEY = 30
 
-export class CacheBusquedaRecienteRepositoryAdapter implements ForBusquedaRecienteRepository {
-  constructor(private readonly cacheRepository: KeyValueStore) {}
+export class CacheBusquedaRecienteAdapter implements ForStoringBusquedaReciente {
+  constructor(private readonly keyValueStore: KeyValueStore) {}
 
-  async createOrUpdate(input: BusquedaRecienteInput): Promise<boolean> {
+  async createOrUpdate(input: BusquedaRecienteInput): Promise<void> {
     const key = this.buildKey(input.idUser, input.database)
     const id = this.generateId(input.idUser, input.database, input.schema, input.objectName)
     const entries = await this.readEntries(key)
@@ -57,12 +57,10 @@ export class CacheBusquedaRecienteRepositoryAdapter implements ForBusquedaRecien
 
     entries.sort((a, b) => new Date(b.dateSearch).getTime() - new Date(a.dateSearch).getTime())
     await this.writeEntries(key, entries.slice(0, MAX_ENTRIES_PER_KEY))
-
-    return true
   }
 
   async deleteById(id: string): Promise<boolean> {
-    const keys = await this.cacheRepository.keys(`${CACHE_PREFIX}:*`)
+    const keys = await this.keyValueStore.keys(`${CACHE_PREFIX}:*`)
 
     for (const key of keys) {
       const entries = await this.readEntries(key)
@@ -78,7 +76,7 @@ export class CacheBusquedaRecienteRepositoryAdapter implements ForBusquedaRecien
     return false
   }
 
-  async findMany(filter: BusquedaRecienteFilterRepo, limit: number): Promise<{ data: BusquedaRecienteRepoResponse[]; meta: Meta }> {
+  async findMany(filter: BusquedaRecienteFilter, limit: number): Promise<{ data: BusquedaRecienteRepoResponse[]; meta: Meta }> {
     const key = this.buildKey(filter.idUser, filter.database)
     const entries = await this.readEntries(key)
 
@@ -101,7 +99,7 @@ export class CacheBusquedaRecienteRepositoryAdapter implements ForBusquedaRecien
     return { data, meta: { total, limit } }
   }
 
-  async getById(id: string, context: Context): Promise<BusquedaReciente | null> {
+  async getById(id: string, context: BusquedaRecienteContext): Promise<BusquedaReciente | null> {
     const key = this.buildKey(context.idUser, context.database)
     const entries = await this.readEntries(key)
     const entry = entries.find(e => e.id === id)
@@ -130,16 +128,16 @@ export class CacheBusquedaRecienteRepositoryAdapter implements ForBusquedaRecien
   }
 
   private async readEntries(key: string): Promise<CacheEntry[]> {
-    const raw = await this.cacheRepository.get(key)
+    const raw = await this.keyValueStore.get(key)
     if (!raw) return []
     return JSON.parse(raw) as CacheEntry[]
   }
 
   private async writeEntries(key: string, entries: CacheEntry[]): Promise<void> {
     if (entries.length === 0) {
-      await this.cacheRepository.delete(key)
+      await this.keyValueStore.delete(key)
       return
     }
-    await this.cacheRepository.set(key, JSON.stringify(entries), BUSQUEDA_RECIENTE_CACHE_TTL)
+    await this.keyValueStore.set(key, JSON.stringify(entries), BUSQUEDA_RECIENTE_CACHE_TTL)
   }
 }

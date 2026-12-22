@@ -1,23 +1,23 @@
 import { BusquedaRecienteNotFoundException } from '@busqueda-reciente/domain/exceptions/busqueda-reciente-not-found.exception'
-import { ForBusquedaRecienteRepository } from '@busqueda-reciente/domain/ports/driven/for-busqueda-reciente-repository.port'
-import { Context } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
+import { ForStoringBusquedaReciente } from '@busqueda-reciente/domain/ports/driven/for-storing-busqueda-reciente.port'
+import { BusquedaRecienteContext } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { Logger } from '@core/observability/domain/logger'
 
 export class DeleteBusquedaRecienteUseCase {
   constructor(
-    private readonly repository: ForBusquedaRecienteRepository,
+    private readonly storingBusquedaReciente: ForStoringBusquedaReciente,
     private readonly logger: Logger,
   ) {}
 
-  async execute(id: string, context: Context): Promise<string> {
-    const busquedaReciente = await this.repository.getById(id, context)
+  async execute(id: string, context: BusquedaRecienteContext): Promise<string> {
+    const busquedaReciente = await this.storingBusquedaReciente.getById(id, context)
 
     if (!busquedaReciente || !busquedaReciente.isActive) throw new BusquedaRecienteNotFoundException(id)
 
     if (busquedaReciente.idUser !== context.idUser || busquedaReciente.database.toLowerCase() !== context.database.toLowerCase())
       throw new BusquedaRecienteNotFoundException(id)
 
-    const deleteAction = await this.repository.deleteById(id)
+    const deleteAction = await this.storingBusquedaReciente.deleteById(id)
     if (!deleteAction) throw new Error(`Ha ocurrido un error inesperado en la eliminación de la búsqueda reciente con id '${id}'`)
 
     this.logger.info('[busqueda-reciente] Búsqueda reciente eliminada', {

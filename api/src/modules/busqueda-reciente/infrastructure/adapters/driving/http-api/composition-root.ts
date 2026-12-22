@@ -2,9 +2,9 @@ import { CacheStoringSessionCredentialsAdapter } from '@auth/infrastructure/adap
 import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
 import { BusquedaRecienteService } from '@busqueda-reciente/application/busqueda-reciente.service'
 import { DeleteBusquedaRecienteUseCase, GetAllBusquedasRecientesUseCase } from '@busqueda-reciente/application/use-cases'
-import { CacheBusquedaRecienteRepositoryAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/cache-busqueda-reciente-repository.adapter'
+import { CacheBusquedaRecienteAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/cache-busqueda-reciente.adapter'
 import { SysobjectIdResolverAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/sysobject-id-resolver.adapter'
-import { cacheRepository } from '@core/cache'
+import { cacheRepository as keyValueStore } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import { sysobjectIdResolver } from '@sysobject/infrastructure/adapters/driving/proxies/composition-root'
@@ -19,21 +19,21 @@ import { GetAllBusquedaRecienteController } from './get-all-busqueda-reciente/ge
  *************************************/
 const compositionRoot = () => {
   // DRIVEN
-  const brRepository = new CacheBusquedaRecienteRepositoryAdapter(cacheRepository)
-  const sessionCredentialStore = new CacheStoringSessionCredentialsAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
-  const currentStoreContextResolver = new ResolvingCurrentStoreContextAdapter(sessionCredentialStore)
-  const sysobjectRepository = new SysobjectIdResolverAdapter(sysobjectIdResolver)
+  const storingBusquedaReciente = new CacheBusquedaRecienteAdapter(keyValueStore)
+  const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(keyValueStore, credentialCipher, JWT_REFRESH_TOKEN_TTL)
+  const resolvingCurrentStoreContext = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
+  const resolvingObjectIds = new SysobjectIdResolverAdapter(sysobjectIdResolver)
 
   // USE CASES
-  const deleteBusquedaRecienteUC = new DeleteBusquedaRecienteUseCase(brRepository, logger)
-  const getAllBusquedaRecienteUC = new GetAllBusquedasRecientesUseCase(brRepository, sysobjectRepository, logger)
+  const deleteBusquedaRecienteUC = new DeleteBusquedaRecienteUseCase(storingBusquedaReciente, logger)
+  const getAllBusquedaRecienteUC = new GetAllBusquedasRecientesUseCase(storingBusquedaReciente, resolvingObjectIds, logger)
 
   // SERVICE ORCHESTRATOR
   const service = new BusquedaRecienteService(getAllBusquedaRecienteUC, deleteBusquedaRecienteUC)
 
   // CONTROLLERS
-  const getAllBusquedaRecienteController = new GetAllBusquedaRecienteController(service, currentStoreContextResolver)
-  const deleteBusquedaRecienteController = new DeleteBusquedaRecienteController(service, currentStoreContextResolver)
+  const getAllBusquedaRecienteController = new GetAllBusquedaRecienteController(service, resolvingCurrentStoreContext)
+  const deleteBusquedaRecienteController = new DeleteBusquedaRecienteController(service, resolvingCurrentStoreContext)
 
   return { getAllBusquedaRecienteController, deleteBusquedaRecienteController }
 }

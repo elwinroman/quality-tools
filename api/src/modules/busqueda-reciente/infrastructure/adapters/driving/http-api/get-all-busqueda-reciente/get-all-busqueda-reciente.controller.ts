@@ -1,5 +1,5 @@
 import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
-import { ForBusquedaRecienteManaging } from '@busqueda-reciente/domain/ports/driving/for-busqueda-reciente-managing.port'
+import { ForManagingBusquedaReciente } from '@busqueda-reciente/domain/ports/driving/for-managing-busqueda-reciente.port'
 import { BusquedaRecienteFilter } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { TypeSysObject } from '@sysobject/domain/schemas/sysobject'
 import { NextFunction, Request, Response } from 'express'
@@ -8,8 +8,8 @@ import { GetAllBusquedaRecienteQuery, GetAllBusquedaRecienteQuerySchema } from '
 
 export class GetAllBusquedaRecienteController {
   constructor(
-    private readonly service: ForBusquedaRecienteManaging,
-    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
+    private readonly managingBusquedaReciente: ForManagingBusquedaReciente,
+    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -24,7 +24,7 @@ export class GetAllBusquedaRecienteController {
           credentials: { database },
         },
         authContext,
-      } = await this.currentStoreContextResolver.resolve()
+      } = await this.resolvingCurrentStoreContext.resolve()
 
       const filter: BusquedaRecienteFilter = {
         type: dto.type as TypeSysObject,
@@ -32,7 +32,7 @@ export class GetAllBusquedaRecienteController {
         database,
       }
 
-      const { data, meta } = await this.service.getAllBusquedaReciente(filter, dto.limit)
+      const { data, meta } = await this.managingBusquedaReciente.getAllBusquedaReciente(filter, dto.limit)
 
       return res.status(200).json({ correlationId: req.correlationId, meta, data })
     } catch (err) {
