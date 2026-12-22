@@ -1,8 +1,8 @@
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
 import { Logger } from '@core/observability/domain/logger'
 import { GetAllFavoritosUseCase } from '@favorito/application/use-cases/get-all-favorito.use-case'
-import { ForFavoritoRepository } from '@favorito/domain/ports/driven/for-favorito-repository.port'
-import { ForSysObjectRepository, SysObject } from '@favorito/domain/ports/driven/for-sysobject-repository.port'
+import { ForResolvingObjectIds, ObjectIdentifier } from '@favorito/domain/ports/driven/for-resolving-object-ids.port'
+import { ForStoringFavoritos } from '@favorito/domain/ports/driven/for-storing-favoritos.port'
 import { FavoriteScopeContext, FavoritoFilter, FavoritoRepoResponse } from '@favorito/domain/schemas/favorito'
 import { Meta } from '@shared/domain/schemas/meta'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
@@ -29,7 +29,7 @@ function createFakeLogger() {
   return { logger, infoCalls }
 }
 
-function createFakeRepository(overrides: Partial<ForFavoritoRepository> = {}): ForFavoritoRepository {
+function createFakeStoringFavoritos(overrides: Partial<ForStoringFavoritos> = {}): ForStoringFavoritos {
   return {
     createOrUpdate: async () => null,
     findMany: async () => ({ data: [], meta: { limit: 0, total: 0 } }),
@@ -38,7 +38,7 @@ function createFakeRepository(overrides: Partial<ForFavoritoRepository> = {}): F
   }
 }
 
-function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepository> = {}): ForSysObjectRepository {
+function createFakeResolvingObjectIds(overrides: Partial<ForResolvingObjectIds> = {}): ForResolvingObjectIds {
   return {
     findIDsByNameAndSchema: async () => [],
     ...overrides,
@@ -76,14 +76,14 @@ describe('GetAllFavoritosUseCase', () => {
     it('debería devolver un array vacío y no consultar los IDs de objeto', async () => {
       const meta: Meta = { total: 0, limit: LIMIT }
       let sysObjectCalled = false
-      const repository = createFakeRepository({ findMany: async () => ({ data: [], meta }) })
-      const sysObjectRepository = createFakeSysObjectRepository({
+      const storingFavoritos = createFakeStoringFavoritos({ findMany: async () => ({ data: [], meta }) })
+      const resolvingObjectIds = createFakeResolvingObjectIds({
         findIDsByNameAndSchema: async () => {
           sysObjectCalled = true
           return []
         },
       })
-      const useCase = new GetAllFavoritosUseCase(repository, sysObjectRepository, createFakeLogger().logger)
+      const useCase = new GetAllFavoritosUseCase(storingFavoritos, resolvingObjectIds, createFakeLogger().logger)
 
       const result = await useCase.execute(FILTER, LIMIT)
 
@@ -93,29 +93,29 @@ describe('GetAllFavoritosUseCase', () => {
   })
 
   describe('con resultados', () => {
-    it('debería reenviar el filtro formateado, completar cada fila con su objectId y conservar la meta', async () => {
+    it('debería reenviar el filtro, completar cada fila con su objectId y conservar la meta', async () => {
       const rows = [buildRow({ id: 10 }), buildRow({ id: 20, objectName: 'fn_total' })]
       const meta: Meta = { total: rows.length, limit: LIMIT }
       const objectIds = [1001, 1002]
-      const requestedObjects: SysObject[][] = []
+      const requestedObjects: ObjectIdentifier[][] = []
       const findManyCalls: Array<{ filter: unknown; limit: number }> = []
-      const repository = createFakeRepository({
+      const storingFavoritos = createFakeStoringFavoritos({
         findMany: async (filter, limit) => {
           findManyCalls.push({ filter, limit })
           return { data: rows, meta }
         },
       })
-      const sysObjectRepository = createFakeSysObjectRepository({
+      const resolvingObjectIds = createFakeResolvingObjectIds({
         findIDsByNameAndSchema: async objects => {
           requestedObjects.push(objects)
           return objectIds
         },
       })
-      const useCase = new GetAllFavoritosUseCase(repository, sysObjectRepository, createFakeLogger().logger)
+      const useCase = new GetAllFavoritosUseCase(storingFavoritos, resolvingObjectIds, createFakeLogger().logger)
 
       const result = await useCase.execute(FILTER, LIMIT)
 
-      expect(findManyCalls).toEqual([{ filter: { ...FILTER, type: `'${TypeSysObjectEnum.VIEW}'` }, limit: LIMIT }])
+      expect(findManyCalls).toEqual([{ filter: FILTER, limit: LIMIT }])
       expect(requestedObjects).toEqual([rows.map(row => ({ schema: row.schema, name: row.objectName }))])
       expect(result.data).toEqual(rows.map((row, index) => ({ ...row, objectId: objectIds[index] })))
       expect(result.meta).toEqual(meta)
@@ -126,12 +126,12 @@ describe('GetAllFavoritosUseCase', () => {
     it('debería dejar pasar el objectId NULL porque la guarda solo compara longitudes', async () => {
       const rows = [buildRow({ id: 10 }), buildRow({ id: 20, objectName: 'fn_total' })]
       const meta: Meta = { total: rows.length, limit: LIMIT }
-      const repository = createFakeRepository({ findMany: async () => ({ data: rows, meta }) })
+      const storingFavoritos = createFakeStoringFavoritos({ findMany: async () => ({ data: rows, meta }) })
       // OBJECT_ID(...) devuelve NULL cuando el objeto ya no existe; el puerto ya lo tipa como number | null.
-      const sysObjectRepository = createFakeSysObjectRepository({
+      const resolvingObjectIds = createFakeResolvingObjectIds({
         findIDsByNameAndSchema: async () => [1001, null],
       })
-      const useCase = new GetAllFavoritosUseCase(repository, sysObjectRepository, createFakeLogger().logger)
+      const useCase = new GetAllFavoritosUseCase(storingFavoritos, resolvingObjectIds, createFakeLogger().logger)
 
       const result = await useCase.execute(FILTER, LIMIT)
 
@@ -144,11 +144,11 @@ describe('GetAllFavoritosUseCase', () => {
     it('debería lanzar un error cuando la cantidad de IDs no coincide con la de objetos', async () => {
       const rows = [buildRow({ id: 10 }), buildRow({ id: 20, objectName: 'fn_total' })]
       const meta: Meta = { total: rows.length, limit: LIMIT }
-      const repository = createFakeRepository({ findMany: async () => ({ data: rows, meta }) })
-      const sysObjectRepository = createFakeSysObjectRepository({
+      const storingFavoritos = createFakeStoringFavoritos({ findMany: async () => ({ data: rows, meta }) })
+      const resolvingObjectIds = createFakeResolvingObjectIds({
         findIDsByNameAndSchema: async () => [1001],
       })
-      const useCase = new GetAllFavoritosUseCase(repository, sysObjectRepository, createFakeLogger().logger)
+      const useCase = new GetAllFavoritosUseCase(storingFavoritos, resolvingObjectIds, createFakeLogger().logger)
 
       const execution = useCase.execute(FILTER, LIMIT)
 

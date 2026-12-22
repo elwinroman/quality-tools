@@ -1,5 +1,5 @@
 import { Logger } from '@core/observability/domain/logger'
-import { ForFavoritoRepository } from '@favorito/domain/ports/driven/for-favorito-repository.port'
+import { ForStoringFavoritos } from '@favorito/domain/ports/driven/for-storing-favoritos.port'
 import {
   FavoriteScopeContext,
   FavoriteScopeKind,
@@ -10,7 +10,7 @@ import {
 
 export class RegisterFavoritoUseCase {
   constructor(
-    private readonly repository: ForFavoritoRepository,
+    private readonly storingFavoritos: ForStoringFavoritos,
     private readonly logger: Logger,
   ) {}
 
@@ -22,7 +22,7 @@ export class RegisterFavoritoUseCase {
     const objectRef = `${favoritoInput.schema}.${favoritoInput.objectName}`
     const scope = resolveFavoriteScope(scopeKind, context)
 
-    const newFavorito = await this.repository.createOrUpdate({
+    const newFavorito = await this.storingFavoritos.createOrUpdate({
       ...favoritoInput,
       scope,
       date: new Date(), // fecha actual

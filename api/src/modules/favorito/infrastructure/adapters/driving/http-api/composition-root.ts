@@ -1,14 +1,14 @@
 import { CacheStoringSessionCredentialsAdapter } from '@auth/infrastructure/adapters/driven/cache-storing-session-credentials.adapter'
 import { MssqlManagingUsersAdapter } from '@auth/infrastructure/adapters/driven/mssql-managing-users.adapter'
 import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
-import { cacheRepository } from '@core/cache'
+import { cacheRepository as keyValueStore } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
 import { FavoritoService } from '@favorito/application/favorito.service'
 import { GetAllFavoritosUseCase } from '@favorito/application/use-cases/get-all-favorito.use-case'
 import { RegisterFavoritoUseCase } from '@favorito/application/use-cases/register-favorito.use-case'
-import { MSSQLFavoritoRepositoryAdapter } from '@favorito/infrastructure/adapters/driven/mssql-favorito-repository.adapter'
+import { MssqlStoringFavoritosAdapter } from '@favorito/infrastructure/adapters/driven/mssql-storing-favoritos.adapter'
 import { SysobjectIdResolverAdapter } from '@favorito/infrastructure/adapters/driven/sysobject-id-resolver.adapter'
 import { sysobjectIdResolver } from '@sysobject/infrastructure/adapters/driving/proxies/composition-root'
 
@@ -22,23 +22,23 @@ import { RegisterFavoritoController } from './controllers/register-favorito/regi
  *************************************/
 const compositionRoot = () => {
   // DRIVEN
-  const repository = new MSSQLFavoritoRepositoryAdapter(mssqlQueryGateway, mssqlCommandGateway) // repositorio de favorito
-  const sessionCredentialStore = new CacheStoringSessionCredentialsAdapter(cacheRepository, credentialCipher, JWT_REFRESH_TOKEN_TTL)
-  const currentStoreContextResolver = new ResolvingCurrentStoreContextAdapter(sessionCredentialStore)
-  const sysobjectRepository = new SysobjectIdResolverAdapter(sysobjectIdResolver)
+  const storingFavoritos = new MssqlStoringFavoritosAdapter(mssqlQueryGateway, mssqlCommandGateway)
+  const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(keyValueStore, credentialCipher, JWT_REFRESH_TOKEN_TTL)
+  const resolvingCurrentStoreContext = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
+  const resolvingObjectIds = new SysobjectIdResolverAdapter(sysobjectIdResolver)
   // El alcance necesita el server de instancia del usuario (cServer), resuelto desde dbo.Usuario.
-  const userRepository = new MssqlManagingUsersAdapter(mssqlQueryGateway, mssqlCommandGateway)
+  const managingUsers = new MssqlManagingUsersAdapter(mssqlQueryGateway, mssqlCommandGateway)
 
   // USE CASES
-  const registerFavoritoUC = new RegisterFavoritoUseCase(repository, logger)
-  const getAllFavoritosUC = new GetAllFavoritosUseCase(repository, sysobjectRepository, logger)
+  const registerFavoritoUC = new RegisterFavoritoUseCase(storingFavoritos, logger)
+  const getAllFavoritosUC = new GetAllFavoritosUseCase(storingFavoritos, resolvingObjectIds, logger)
 
   // SERVICE ORCHESTRATOR
   const service = new FavoritoService(registerFavoritoUC, getAllFavoritosUC)
 
   // CONTROLLERS
-  const registerFavoritoController = new RegisterFavoritoController(service, currentStoreContextResolver, userRepository)
-  const getAllFavoritosController = new GetAllFavoritosController(service, currentStoreContextResolver, userRepository)
+  const registerFavoritoController = new RegisterFavoritoController(service, resolvingCurrentStoreContext, managingUsers)
+  const getAllFavoritosController = new GetAllFavoritosController(service, resolvingCurrentStoreContext, managingUsers)
 
   return { registerFavoritoController, getAllFavoritosController }
 }

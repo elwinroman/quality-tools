@@ -15,7 +15,7 @@ export interface FavoriteScope {
   databaseName: string | null
 }
 
-/** Tipos de alcance que el cliente puede pedir al registrar un favorito. */
+/** Tipos de alcance que se pueden pedir al registrar un favorito. */
 export const FAVORITE_SCOPE_KIND = {
   global: 'global',
   server: 'server',
@@ -27,7 +27,7 @@ export type FavoriteScopeKind = (typeof FAVORITE_SCOPE_KIND)[keyof typeof FAVORI
 /** Id reservado del alcance global (ambos nombres en `null`) en `dbo.FavoriteScope`. */
 export const GLOBAL_FAVORITE_SCOPE_ID = 0
 
-/** Contexto `(servidor, base)` desde el que se opera; lo resuelve el servidor, no el cliente. */
+/** Contexto `(serverName, databaseName)` desde el que se opera; lo resuelve la aplicación a partir de la sesión autenticada. */
 export interface FavoriteScopeContext {
   serverName: string
   databaseName: string
@@ -78,8 +78,8 @@ export interface Favorito {
 
 /**
  * Datos requeridos para registrar un nuevo favorito.
- * Excluye el identificador interno `id`, `date` y el `scope` concreto: el cliente manda un
- * `FavoriteScopeKind` y el caso de uso resuelve el alcance.
+ * Excluye el identificador interno `id`, `date` y el `scope` concreto: el alcance se pide
+ * como `FavoriteScopeKind` y el caso de uso lo resuelve.
  */
 export type FavoritoInput = Omit<Favorito, 'id' | 'date' | 'scope'>
 
@@ -92,15 +92,6 @@ export type FavoritoFilter = Pick<Favorito, 'idUser'> & {
   /** Tipo de objeto a filtrar */
   type: TypeSysObject
 
-  /** Contexto `(servidor, base)` desde el cual se consultan los favoritos */
-  context: FavoriteScopeContext
-}
-
-/**
- * Filtro de recuperación utilizado a nivel de repositorio,
- * incluyendo usuario, tipo de objeto y el contexto de alcance.
- */
-export type FavoritoFilterRepo = Pick<Favorito, 'idUser' | 'type'> & {
   /** Contexto `(servidor, base)` desde el cual se consultan los favoritos */
   context: FavoriteScopeContext
 }

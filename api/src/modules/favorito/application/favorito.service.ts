@@ -1,4 +1,4 @@
-import { ForFavoritoManaging } from '@favorito/domain/ports/driving/for-favorito-managing.port'
+import { ForManagingFavoritos } from '@favorito/domain/ports/driving/for-managing-favoritos.port'
 import {
   FavoriteScopeContext,
   FavoriteScopeKind,
@@ -17,7 +17,7 @@ import { RegisterFavoritoUseCase } from './use-cases/register-favorito.use-case'
  * los casos de uso. No contiene lógica de negocio; si una operación necesita
  * coordinar varios casos de uso (o una transacción), vive aquí.
  */
-export class FavoritoService implements ForFavoritoManaging {
+export class FavoritoService implements ForManagingFavoritos {
   constructor(
     private readonly registerFavoritoUC: RegisterFavoritoUseCase,
     private readonly getAllFavoritosUC: GetAllFavoritosUseCase,
