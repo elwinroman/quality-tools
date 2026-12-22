@@ -1,6 +1,6 @@
 import { Logger } from '@core/observability/domain/logger'
 import { GetSysObjectDependentsUseCase } from '@sysobject/application/use-cases/get-sysobject-dependents.use-case'
-import { ForSysObjectRepository } from '@sysobject/domain/ports/driven/for-sysobject-repository.port'
+import { ForQueryingSysObjectRelations } from '@sysobject/domain/ports/driven/for-querying-sysobject-relations.port'
 import { SysObjectDependent, SysObjectRelationsResult, SysObjectRelationsWarning } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it } from 'vitest'
 
@@ -28,11 +28,8 @@ function createFakeLogger() {
   return { logger, infoCalls, warnCalls }
 }
 
-function createFakeSysObjectRepository(overrides: Partial<ForSysObjectRepository> = {}): ForSysObjectRepository {
+function createFakeQueryingSysObjectRelations(overrides: Partial<ForQueryingSysObjectRelations> = {}): ForQueryingSysObjectRelations {
   return {
-    getBySchemaAndName: async () => null,
-    getRolesById: async () => [],
-    findByNameAndType: async () => [],
     findDependentsBySchemaAndName: async () => ({ data: [] }),
     findDependenciesBySchemaAndName: async () => ({ data: [] }),
     ...overrides,
@@ -53,14 +50,14 @@ describe('GetSysObjectDependentsUseCase', () => {
     it('debería devolver el resultado del repositorio y registrar solo el info con el conteo', async () => {
       const requested: Array<{ name: string; schema: string }> = []
       const result: SysObjectRelationsResult<SysObjectDependent> = { data: [DEPENDENT] }
-      const repository = createFakeSysObjectRepository({
+      const queryingSysObjectRelations = createFakeQueryingSysObjectRelations({
         findDependentsBySchemaAndName: async (name, schema) => {
           requested.push({ name, schema })
           return result
         },
       })
       const { logger, infoCalls, warnCalls } = createFakeLogger()
-      const useCase = new GetSysObjectDependentsUseCase(repository, logger)
+      const useCase = new GetSysObjectDependentsUseCase(queryingSysObjectRelations, logger)
 
       await expect(useCase.execute(DEPENDENT.name, 'dbo')).resolves.toEqual(result)
 
@@ -72,9 +69,9 @@ describe('GetSysObjectDependentsUseCase', () => {
 
     it('debería devolver una colección vacía cuando no hay referencias', async () => {
       const result: SysObjectRelationsResult<SysObjectDependent> = { data: [] }
-      const repository = createFakeSysObjectRepository({ findDependentsBySchemaAndName: async () => result })
+      const queryingSysObjectRelations = createFakeQueryingSysObjectRelations({ findDependentsBySchemaAndName: async () => result })
       const { logger, infoCalls, warnCalls } = createFakeLogger()
-      const useCase = new GetSysObjectDependentsUseCase(repository, logger)
+      const useCase = new GetSysObjectDependentsUseCase(queryingSysObjectRelations, logger)
 
       await expect(useCase.execute(DEPENDENT.name, 'dbo')).resolves.toEqual(result)
 
@@ -86,9 +83,9 @@ describe('GetSysObjectDependentsUseCase', () => {
   describe('resultado con fallback', () => {
     it('debería registrar el warning y propagar la meta del repositorio', async () => {
       const result: SysObjectRelationsResult<SysObjectDependent> = { data: [DEPENDENT], meta: { warning: WARNING } }
-      const repository = createFakeSysObjectRepository({ findDependentsBySchemaAndName: async () => result })
+      const queryingSysObjectRelations = createFakeQueryingSysObjectRelations({ findDependentsBySchemaAndName: async () => result })
       const { logger, infoCalls, warnCalls } = createFakeLogger()
-      const useCase = new GetSysObjectDependentsUseCase(repository, logger)
+      const useCase = new GetSysObjectDependentsUseCase(queryingSysObjectRelations, logger)
 
       await expect(useCase.execute(DEPENDENT.name, 'dbo')).resolves.toEqual(result)
 

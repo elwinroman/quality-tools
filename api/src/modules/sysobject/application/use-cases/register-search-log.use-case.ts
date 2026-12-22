@@ -1,15 +1,16 @@
 import { Logger } from '@core/observability/domain/logger'
-import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/driven/for-log-repository.port'
-import { RegisterSearchLogErrorException } from '@sysobject/infrastructure/exceptions/register-search-log-error.exception'
+import { RegisterSearchLogErrorException } from '@sysobject/application/exceptions/register-search-log-error.exception'
+import { ForRecordingSearchLog } from '@sysobject/domain/ports/driven/for-recording-search-log.port'
+import { SearchLog } from '@sysobject/domain/schemas/search-log'
 
 export class RegisterSearchLogUseCase {
   constructor(
-    private readonly logRepository: ForLogRepository,
+    private readonly recordingSearchLog: ForRecordingSearchLog,
     private readonly logger: Logger,
   ) {}
 
   async execute(searchLog: SearchLog): Promise<void> {
-    const log = await this.logRepository.createSearchLog(searchLog)
+    const log = await this.recordingSearchLog.createSearchLog(searchLog)
 
     if (!log) throw new RegisterSearchLogErrorException(searchLog.search, searchLog.schema)
 

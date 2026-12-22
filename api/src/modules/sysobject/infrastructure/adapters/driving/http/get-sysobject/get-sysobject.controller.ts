@@ -1,5 +1,5 @@
 import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
-import { SysObjectService } from '@sysobject/application/sysobject.service'
+import { ForRetrievingSysObject } from '@sysobject/domain/ports/driving/for-retrieving-sysobject.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { NextFunction, Request, Response } from 'express'
 
@@ -7,8 +7,8 @@ import { GetSysObjectHttpDto, GetSysObjectQuerySchema } from './get-sysobject.ht
 
 export class GetSysObjectController {
   constructor(
-    private readonly sysObjectService: SysObjectService,
-    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
+    private readonly retrievingSysObject: ForRetrievingSysObject,
+    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -17,13 +17,13 @@ export class GetSysObjectController {
     try {
       const dto: GetSysObjectHttpDto = GetSysObjectQuerySchema.parse({ name, schema })
 
-      const { store, authContext } = await this.currentStoreContextResolver.resolve()
+      const { store, authContext } = await this.resolvingCurrentStoreContext.resolve()
       const log: LogObjectContext = {
         databaseName: store.credentials.database,
         idUser: authContext.userId,
       }
 
-      const result = await this.sysObjectService.getSysObjectBySchemaAndName(dto.schema, dto.name, log)
+      const result = await this.retrievingSysObject.getSysObjectBySchemaAndName(dto.schema, dto.name, log)
 
       return res.status(200).json({ correlationId: req.correlationId, data: result })
     } catch (err) {

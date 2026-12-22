@@ -1,7 +1,7 @@
 import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
-import { MssqlSysObjectRepositoryAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-sysobject-repository.adapter'
+import { MssqlQueryingSysObjectRelationsAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-sysobject-relations.adapter'
 import sql from 'mssql'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -16,7 +16,7 @@ const resolver: ForResolvingCurrentStoreContext = {
 const query = vi.fn()
 const queryGateway: ForQuerying = { query, queryStoredProcedure: vi.fn() }
 
-describe('MssqlSysObjectRepositoryAdapter.findDependenciesBySchemaAndName', () => {
+describe('MssqlQueryingSysObjectRelationsAdapter.findDependenciesBySchemaAndName', () => {
   beforeEach(() => {
     query.mockReset()
   })
@@ -27,7 +27,7 @@ describe('MssqlSysObjectRepositoryAdapter.findDependenciesBySchemaAndName', () =
     query.mockResolvedValueOnce({
       rows: [{ object_id: 7, schema_name: 'dbo', object_name: 'Dependencia', type_desc: 'SQL_STORED_PROCEDURE ' }],
     })
-    const adapter = new MssqlSysObjectRepositoryAdapter(queryGateway, resolver)
+    const adapter = new MssqlQueryingSysObjectRelationsAdapter(queryGateway, resolver)
 
     const result = await adapter.findDependenciesBySchemaAndName('Origen', 'dbo')
 
@@ -55,7 +55,7 @@ describe('MssqlSysObjectRepositoryAdapter.findDependenciesBySchemaAndName', () =
       { number: 50000 },
     )
     query.mockRejectedValue(unrelatedError)
-    const adapter = new MssqlSysObjectRepositoryAdapter(queryGateway, resolver)
+    const adapter = new MssqlQueryingSysObjectRelationsAdapter(queryGateway, resolver)
 
     const operation = adapter.findDependenciesBySchemaAndName('Origen', 'dbo')
 

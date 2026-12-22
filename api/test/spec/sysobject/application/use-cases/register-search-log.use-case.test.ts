@@ -1,9 +1,10 @@
 import { Logger } from '@core/observability/domain/logger'
 import { TIPO_ACCION } from '@sysobject/application/constants/action-type.constant'
+import { RegisterSearchLogErrorException } from '@sysobject/application/exceptions/register-search-log-error.exception'
 import { RegisterSearchLogUseCase } from '@sysobject/application/use-cases/register-search-log.use-case'
-import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/driven/for-log-repository.port'
+import { ForRecordingSearchLog } from '@sysobject/domain/ports/driven/for-recording-search-log.port'
+import { SearchLog } from '@sysobject/domain/schemas/search-log'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
-import { RegisterSearchLogErrorException } from '@sysobject/infrastructure/exceptions/register-search-log-error.exception'
 import { describe, expect, it } from 'vitest'
 
 interface LogEntry {
@@ -30,7 +31,7 @@ function createFakeLogger() {
 function createFakeLogRepository(result: boolean) {
   const created: SearchLog[] = []
 
-  const repository: ForLogRepository = {
+  const repository: ForRecordingSearchLog = {
     createSearchLog: async searchLog => {
       created.push(searchLog)
       return result

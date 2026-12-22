@@ -1,8 +1,9 @@
 import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
 import type { ForCommanding } from '@core/store/ports/for-commanding.port'
-import { ForLogRepository, SearchLog } from '@sysobject/domain/ports/driven/for-log-repository.port'
+import { ForRecordingSearchLog } from '@sysobject/domain/ports/driven/for-recording-search-log.port'
+import { SearchLog } from '@sysobject/domain/schemas/search-log'
 
-export class MssqlLogRepositoryAdapter implements ForLogRepository {
+export class MssqlRecordingSearchLogAdapter implements ForRecordingSearchLog {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 
   constructor(private readonly commandGateway: ForCommanding) {}

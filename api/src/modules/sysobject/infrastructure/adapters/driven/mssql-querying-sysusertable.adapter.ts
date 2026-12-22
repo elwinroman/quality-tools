@@ -1,7 +1,7 @@
 import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
-import { ForSysUsertableRepository } from '@sysobject/domain/ports/driven/for-sysusertable-repository.port'
+import { ForQueryingSysUsertable } from '@sysobject/domain/ports/driven/for-querying-sysusertable.port'
 import { Column, ExtendedProperty, ForeignKey, Index, UsertableSysObject } from '@sysobject/domain/schemas/usertable'
 
 import {
@@ -19,14 +19,14 @@ import {
   UsertableSysObjectRowSchema,
 } from './sysusertable.mapper'
 
-export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableRepository {
+export class MssqlQueryingSysUsertableAdapter implements ForQueryingSysUsertable {
   constructor(
     private readonly queryGateway: ForQuerying,
-    private readonly currentStoreContextResolver: ForResolvingCurrentStoreContext,
+    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
   ) {}
 
   async getBySchemaAndName(schema: string, name: string): Promise<UsertableSysObject | null> {
-    const { store } = await this.currentStoreContextResolver.resolve()
+    const { store } = await this.resolvingCurrentStoreContext.resolve()
 
     const stmt = `
         SELECT  
@@ -62,7 +62,7 @@ export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableReposi
   }
 
   async getColumnsById(id: number): Promise<Column[]> {
-    const { store } = await this.currentStoreContextResolver.resolve()
+    const { store } = await this.resolvingCurrentStoreContext.resolve()
 
     const stmt = `
         --======================================================================
@@ -114,7 +114,7 @@ export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableReposi
   }
 
   async getForeignKeysById(id: number): Promise<ForeignKey[]> {
-    const { store } = await this.currentStoreContextResolver.resolve()
+    const { store } = await this.resolvingCurrentStoreContext.resolve()
 
     const stmt = `
         SELECT 
@@ -140,7 +140,7 @@ export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableReposi
   }
 
   async getIndexesById(id: number): Promise<Index[]> {
-    const { store } = await this.currentStoreContextResolver.resolve()
+    const { store } = await this.resolvingCurrentStoreContext.resolve()
 
     const stmt = `
         SELECT
@@ -185,7 +185,7 @@ export class MssqlSysUsertableRepositoryAdapter implements ForSysUsertableReposi
   }
 
   async getUsertableExtendedPropertieById(id: number): Promise<ExtendedProperty[]> {
-    const { store } = await this.currentStoreContextResolver.resolve()
+    const { store } = await this.resolvingCurrentStoreContext.resolve()
 
     const stmt = `
         SELECT 

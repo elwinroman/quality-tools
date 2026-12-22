@@ -1,6 +1,6 @@
 import { GetSysObjectQuerySchema } from '@sysobject/infrastructure/adapters/driving/http/get-sysobject/get-sysobject.http-dto'
 import { GetSysObjectDependenciesQuerySchema } from '@sysobject/infrastructure/adapters/driving/http/get-sysobject-dependencies/get-sysobject-dependencies.http-dto'
-import { GetSysObjectReferencesQuerySchema } from '@sysobject/infrastructure/adapters/driving/http/get-sysobject-references/get-sysobject-references.http-dto'
+import { GetSysObjectDependentsQuerySchema } from '@sysobject/infrastructure/adapters/driving/http/get-sysobject-dependents/get-sysobject-dependents.http-dto'
 import { GetSysUsertableQuerySchema } from '@sysobject/infrastructure/adapters/driving/http/get-sysusertable/get-sysusertable.http-dto'
 import { describe, expect, it } from 'vitest'
 
@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 const querySchemas = [
   { label: 'GetSysObjectQuerySchema', schema: GetSysObjectQuerySchema },
   { label: 'GetSysObjectDependenciesQuerySchema', schema: GetSysObjectDependenciesQuerySchema },
-  { label: 'GetSysObjectReferencesQuerySchema', schema: GetSysObjectReferencesQuerySchema },
+  { label: 'GetSysObjectDependentsQuerySchema', schema: GetSysObjectDependentsQuerySchema },
   { label: 'GetSysUsertableQuerySchema', schema: GetSysUsertableQuerySchema },
 ]
 

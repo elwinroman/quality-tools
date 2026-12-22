@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { GetProdSysObjectParamsSchema } from './get-prod-sysobject/get-prod-sysobject.http-dto'
 import { GetSysObjectQuerySchema } from './get-sysobject/get-sysobject.http-dto'
 import { GetSysObjectDependenciesQuerySchema } from './get-sysobject-dependencies/get-sysobject-dependencies.http-dto'
-import { GetSysObjectReferencesQuerySchema } from './get-sysobject-references/get-sysobject-references.http-dto'
+import { GetSysObjectDependentsQuerySchema } from './get-sysobject-dependents/get-sysobject-dependents.http-dto'
 import { GetSysUsertableQuerySchema } from './get-sysusertable/get-sysusertable.http-dto'
 import { SearchSuggestionQuerySchema } from './search-suggestions/search-suggestion.http-dto'
 
@@ -86,7 +86,7 @@ registry.registerPath({
   description: 'Obtiene los objetos que referencian al objeto SQL indicado por esquema y nombre. Requiere autenticación.',
   security: [{ BearerAuth: [] }],
   request: {
-    query: GetSysObjectReferencesQuerySchema,
+    query: GetSysObjectDependentsQuerySchema,
   },
   responses: {
     200: {

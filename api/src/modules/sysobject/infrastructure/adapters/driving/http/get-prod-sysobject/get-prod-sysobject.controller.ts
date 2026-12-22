@@ -1,7 +1,7 @@
 import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
 import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
 import { extractBearerToken } from '@core/utils'
-import { SysObjectService } from '@sysobject/application/sysobject.service'
+import { ForRetrievingSysObject } from '@sysobject/domain/ports/driving/for-retrieving-sysobject.port'
 import { LogProdObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { NextFunction, Request, Response } from 'express'
 
@@ -9,7 +9,7 @@ import { GetProdSysObjectHttpDto, GetProdSysObjectParamsSchema } from './get-pro
 
 export class GetProdSysObjectController {
   constructor(
-    private readonly sysObjectService: SysObjectService,
+    private readonly retrievingSysObject: ForRetrievingSysObject,
     private readonly verifyAccessToken: ForVerifyingAccessToken,
   ) {}
 
@@ -33,7 +33,7 @@ export class GetProdSysObjectController {
         idUser,
       }
 
-      const result = await this.sysObjectService.getProdSysObject(dto.name, dto.schema, dto.actionType, log)
+      const result = await this.retrievingSysObject.getProdSysObject(dto.name, dto.schema, dto.actionType, log)
 
       return res.status(200).json({ correlationId: req.correlationId, data: result })
     } catch (err) {

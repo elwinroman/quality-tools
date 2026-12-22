@@ -31,9 +31,6 @@ export interface SysObject {
 
   /** Definición del objeto en formato SQL (código fuente). */
   definition: string
-
-  /** Indica si el objeto está marcado como parte del sistema de alineamiento. */
-  // isAligmentObject: boolean
 }
 
 /**

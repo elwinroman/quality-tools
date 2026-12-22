@@ -2,7 +2,7 @@ import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-r
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import type { DatabaseParameter } from '@core/store/schemas/query'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
-import { MssqlSysObjectIdRepositoryAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-sysobject-id-repository.adapter'
+import { MssqlResolvingSysObjectIdsAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-resolving-sysobject-ids.adapter'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const credentials = { host: 'host', database: 'database', user: 'user', password: 'password' }
@@ -17,7 +17,7 @@ const currentStoreContextResolver: ForResolvingCurrentStoreContext = {
 const query = vi.fn()
 const queryGateway: ForQuerying = { query, queryStoredProcedure: vi.fn() }
 
-describe('MssqlSysObjectIdRepositoryAdapter.findIDsByNameAndSchema', () => {
+describe('MssqlResolvingSysObjectIdsAdapter.findIDsByNameAndSchema', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     query.mockResolvedValue({ rows: [] })
@@ -26,7 +26,7 @@ describe('MssqlSysObjectIdRepositoryAdapter.findIDsByNameAndSchema', () => {
   it('debería enviar un nombre con apóstrofe como parámetro enlazado en vez de interpolarlo en el SQL', async () => {
     query.mockResolvedValue({ rows: [{ object_id: 7 }] })
 
-    const adapter = new MssqlSysObjectIdRepositoryAdapter(queryGateway, currentStoreContextResolver)
+    const adapter = new MssqlResolvingSysObjectIdsAdapter(queryGateway, currentStoreContextResolver)
     const result = await adapter.findIDsByNameAndSchema([{ schema: "Ven'tas", name: "O'Brien" }])
 
     expect(result).toEqual([7])
@@ -46,7 +46,7 @@ describe('MssqlSysObjectIdRepositoryAdapter.findIDsByNameAndSchema', () => {
   it('debería conservar el orden de entrada en los parámetros y en el ORDER BY', async () => {
     query.mockResolvedValue({ rows: [{ object_id: 10 }, { object_id: null }] })
 
-    const adapter = new MssqlSysObjectIdRepositoryAdapter(queryGateway, currentStoreContextResolver)
+    const adapter = new MssqlResolvingSysObjectIdsAdapter(queryGateway, currentStoreContextResolver)
     const result = await adapter.findIDsByNameAndSchema([
       { schema: 'dbo', name: 'primera' },
       { schema: 'dbo', name: 'segunda' },
@@ -66,7 +66,7 @@ describe('MssqlSysObjectIdRepositoryAdapter.findIDsByNameAndSchema', () => {
   })
 
   it('debería devolver un arreglo vacío sin consultar cuando no hay objetos', async () => {
-    const adapter = new MssqlSysObjectIdRepositoryAdapter(queryGateway, currentStoreContextResolver)
+    const adapter = new MssqlResolvingSysObjectIdsAdapter(queryGateway, currentStoreContextResolver)
 
     const result = await adapter.findIDsByNameAndSchema([])
 
@@ -75,7 +75,7 @@ describe('MssqlSysObjectIdRepositoryAdapter.findIDsByNameAndSchema', () => {
   })
 
   it('debería consultar con el store resuelto del contexto', async () => {
-    const adapter = new MssqlSysObjectIdRepositoryAdapter(queryGateway, currentStoreContextResolver)
+    const adapter = new MssqlResolvingSysObjectIdsAdapter(queryGateway, currentStoreContextResolver)
 
     await adapter.findIDsByNameAndSchema([{ schema: 'dbo', name: 'objeto' }])
 
@@ -87,7 +87,7 @@ describe('MssqlSysObjectIdRepositoryAdapter.findIDsByNameAndSchema', () => {
     const failure = new Error('conexión rechazada')
     query.mockRejectedValue(failure)
 
-    const adapter = new MssqlSysObjectIdRepositoryAdapter(queryGateway, currentStoreContextResolver)
+    const adapter = new MssqlResolvingSysObjectIdsAdapter(queryGateway, currentStoreContextResolver)
 
     await expect(adapter.findIDsByNameAndSchema([{ schema: 'dbo', name: 'objeto' }])).rejects.toBe(failure)
   })

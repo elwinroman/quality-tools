@@ -2,15 +2,14 @@ import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import { SysObject } from '@sysobject/domain/schemas/sysobject'
 
 /**
- * Puerto del repositorio de SysObject de tipo driven (secondary) que define las operaciones de acceso a datos del dominio.
- *
- * Este repositorio recupera la información desde la base de datos de pre-producción utilizando Procedimientos Almacenados.
+ * Puerto driven para consultar objetos del sistema desde el entorno de producción.
  */
-export interface ForProdSysObjectRepository {
+export interface ForQueryingProdSysObject {
   /**
-   * Obtiene un objeto del sistema (`SysObject`) por su identificador único. No incluye el objeto de tipo USER_TABLE
+   * Obtiene un objeto del sistema (`SysObject`) por su nombre y esquema. No incluye el objeto de tipo USER_TABLE.
    *
-   * @param id - Identificador del objeto.
+   * @param name - Nombre del objeto.
+   * @param schema - Nombre del esquema.
    * @returns Una promesa que resuelve con el objeto si existe, o `null` si no se encuentra.
    */
   getByNameAndSchema(name: string, schema: string): Promise<SysObject | null>
