@@ -68,7 +68,6 @@ Hay dos ejes, y se elige según el tipo de cambio:
   - `busqueda-reciente`
   - `cli-crypto`
   - `favorito`
-  - `health`
   - `observability`
   - `shared`
   - `sysobject`

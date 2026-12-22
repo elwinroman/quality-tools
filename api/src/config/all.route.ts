@@ -6,13 +6,14 @@ import { sysObjectRouter } from '@sysobject/infrastructure/adapters/driving/http
 import { Router } from 'express'
 
 import { favoritoRouter } from '@/modules/favorito/infrastructure/adapters/driving/http-api/favorito.router'
-import { healthRouter } from '@/modules/health/infrastructure/adapters/driving/http/health.router'
 import { performanceRouter } from '@/modules/performance/infrastructure/adapters/driving/http/performance.router'
+
+import { healthRoute } from './health.route'
 
 export function createAllRouter(): Router {
   const router = Router()
 
-  router.use('/status', healthRouter())
+  router.use('/status', healthRoute())
   router.use('/api/v1/auth', authRouter(requireAuthentication))
   router.use('/api/v1/sysobject', sysObjectRouter(requireAuthentication))
   router.use('/api/v1/busqueda-reciente', busquedaRecienteRouter(requireAuthentication))
