@@ -20,7 +20,7 @@ export class SwitchDatabaseUseCase {
     const preparedUpdate = await this.storingSessionCredentials.prepareSelectedDatabaseUpdate(userId, sessionId)
     const newCredentials: StoreUserSchema = { ...currentCredentials, database: newDatabase }
 
-    // valida conexión a la nueva BD (propaga el error crudo de MSSQL si falla; lo clasifica el middleware global)
+    // valida la conexión a la nueva BD (si falla, propaga el error crudo; la capa de entrada lo clasifica)
     const details = await this.queryingStore.getDetails(newCredentials)
     const permissionStore = await this.queryingStore.getPermission(newCredentials)
 

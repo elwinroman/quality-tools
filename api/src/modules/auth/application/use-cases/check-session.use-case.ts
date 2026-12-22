@@ -17,7 +17,7 @@ export class CheckSessionUseCase {
       databaseConnection: 'connected',
       viewdefinitionPermission: permissionStore.viewdefinitionPermission,
       checkedAt: new Date(),
-      // la base de datos activa la posee la sesión en el servidor; se expone para que el cliente no mantenga su propia copia
+      // la base de datos activa pertenece a la sesión; se expone para que el consumidor no mantenga su propia copia
       database: credentials.database,
     }
 

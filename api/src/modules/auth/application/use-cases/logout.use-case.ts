@@ -19,9 +19,9 @@ export class LogoutUseCase {
     // Logout valida los tokens directamente; fija el contexto para que el log de cierre no salga anónimo.
     this.loggerContext.set(toAuthContext(decodedAccessToken, 'authenticated'))
 
-    // todo: ¿verificar que los tokens estén en la blacklist?
+    // todo: ¿verificar que los tokens estén revocados?
 
-    // si no han expirado los tokens, colocarlo en la blacklist para invalidarlos y no poderse reutilizars
+    // si no han expirado los tokens, revocarlos para invalidarlos y que no puedan reutilizarse
     await this.revokingTokens.revoke(
       { type: decodedAccessToken.type, jti: decodedAccessToken.jti, userId: decodedAccessToken.user_id },
       decodedAccessToken.expirationCountdown,

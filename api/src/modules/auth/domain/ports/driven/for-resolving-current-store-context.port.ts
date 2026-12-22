@@ -1,7 +1,7 @@
 import { StoreCredentials } from '@shared/domain/store'
 
 /**
- * Provee la identidad de una petición autenticada y credenciales de store
+ * Provee la identidad de una operación autenticada y credenciales de store
  * utilizables. Las credenciales son copias en texto plano acotadas al llamador
  * y no deben mutarse hacia estado de sesión compartido ni retenerse más allá
  * de la operación.
@@ -17,7 +17,7 @@ export interface StoreAuthContext {
 }
 
 /**
- * Es responsable de resolver la identidad de la petición actual y su store
+ * Es responsable de resolver la identidad de la operación actual y su store
  * ligado a la sesión.
  *
  * La resolución requiere un contexto autenticado con un identificador de

@@ -35,7 +35,7 @@ export class LoginUseCase {
     // denegar acceso a la aplicación a un usuario desactivado
     if (repoUser.isActive === false) throw new PermissionDenyException()
 
-    // genera el token y las credenciales las guarda en cache (el tiempo se actualiza con la última sesión)
+    // genera los tokens y guarda las credenciales de sesión (el tiempo se actualiza con la última sesión)
     const sessionId = randomBytes(16).toString('base64url')
     const accessToken = this.creatingTokens.createAccessToken(repoUser.id, repoUser.user, sessionId)
     const refreshToken = this.creatingTokens.createRefreshToken(repoUser.id, repoUser.user, sessionId)

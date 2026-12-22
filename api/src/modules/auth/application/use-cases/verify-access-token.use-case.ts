@@ -19,7 +19,7 @@ export class VerifyAccessTokenUseCase implements ForVerifyingAccessToken {
   async verifyAccessToken(token: string): Promise<AccessTokenDecoded> {
     const decoded = this.verifyingTokens.verifyAccessToken(token)
 
-    // comprobar que el access token no esté en la blacklist
+    // comprobar que el access token no esté revocado
     const isRevoked = await this.revokingTokens.isRevoked(decoded.jti)
     if (isRevoked) {
       this.loggerContext.set(toAuthContext(decoded, 'failed', 'revoked_token'))
@@ -27,20 +27,20 @@ export class VerifyAccessTokenUseCase implements ForVerifyingAccessToken {
       throw new ForbiddenException()
     }
 
-    // intenta recuperar las credenciales del usuario desde la caché.
-    // si no existen, es probable que la caché haya sido limpiada (e.g., reinicio de infraestructura, eliminación accidental, etc.).
+    // intenta recuperar las credenciales de sesión del usuario.
+    // si no existen, es probable que el almacén de sesiones se haya limpiado (p. ej. reinicio de infraestructura, eliminación accidental, etc.).
     const cacheCredentials = await this.storingSessionCredentials.find(decoded.user_id, decoded.session_id)
 
     if (!cacheCredentials) {
       this.loggerContext.set(toAuthContext(decoded, 'failed', 'cache_credentials_not_found'))
 
-      // invalida el access token para proteger el sistema de envío de errores ya que no se encuentra la credencial asociada en la caché
+      // invalida el access token para proteger el sistema de envío de errores ya que no se encuentra la credencial asociada
       await this.revokingTokens.revoke({ type: decoded.type, jti: decoded.jti, userId: decoded.user_id }, decoded.expirationCountdown)
 
       throw new CacheCredentialNotFoundException(decoded.user_id)
     }
 
-    // Este use-case emite logs antes de volver al middleware; por eso fija aquí el contexto autenticado.
+    // Este use-case emite logs antes de devolver el control; por eso fija aquí el contexto autenticado.
     this.loggerContext.set(toAuthContext(decoded, 'authenticated'))
 
     this.logger.info('[auth] Token de acceso verificado', {

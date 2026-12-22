@@ -19,7 +19,7 @@ export class RefreshTokenUseCase {
   async execute(refreshToken: string): Promise<{ accessToken: string }> {
     const decoded = this.verifyingTokens.verifyRefreshToken(refreshToken)
 
-    // comprobar que el refresh token no esté en la blacklist
+    // comprobar que el refresh token no esté revocado
     const isRevoked = await this.revokingTokens.isRevoked(decoded.jti)
     if (isRevoked) {
       this.loggerContext.set(toAuthContext(decoded, 'failed', 'revoked_token'))
@@ -27,13 +27,13 @@ export class RefreshTokenUseCase {
       throw new ForbiddenException()
     }
 
-    // intenta recuperar las credenciales del usuario desde la caché.
-    // si no existen, es probable que la caché haya sido limpiada (e.g., reinicio de infraestructura, eliminación accidental, etc.).
+    // intenta recuperar las credenciales de sesión del usuario.
+    // si no existen, es probable que el almacén de sesiones se haya limpiado (p. ej. reinicio de infraestructura, eliminación accidental, etc.).
     const cacheCredentials = await this.storingSessionCredentials.find(decoded.user_id, decoded.session_id)
     if (!cacheCredentials) {
       this.loggerContext.set(toAuthContext(decoded, 'failed', 'cache_credentials_not_found'))
 
-      // invalida el refresh token para proteger el sistema de envío de errores ya que no se encuentra la credencial asociada en la caché
+      // invalida el refresh token para proteger el sistema de envío de errores ya que no se encuentra la credencial asociada
       await this.revokingTokens.revoke({ type: decoded.type, jti: decoded.jti, userId: decoded.user_id }, decoded.expirationCountdown)
 
       throw new CacheCredentialNotFoundException(decoded.user_id)
@@ -41,7 +41,7 @@ export class RefreshTokenUseCase {
 
     const accessToken = this.creatingTokens.createAccessToken(decoded.user_id, decoded.username, decoded.session_id)
 
-    // Refresh no pasa por requireAuthentication; el propio use-case fija la identidad al validar el refresh token.
+    // Este flujo no trae un contexto autenticado previo; el propio use-case fija la identidad al validar el refresh token.
     this.loggerContext.set(toAuthContext(decoded, 'authenticated'))
 
     this.logger.info('[auth] Token de acceso renovado', {
