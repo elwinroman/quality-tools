@@ -1,11 +1,11 @@
 import { User } from '@auth/domain/schemas/user'
 import { MssqlManagingUsersAdapter } from '@auth/infrastructure/adapters/driven/mssql-managing-users.adapter'
-import type { CommandTransactionContext, ForCommanding } from '@core/store/ports/for-commanding.port'
-import type { ForQuerying } from '@core/store/ports/for-querying.port'
+import type { CommandTransactionContext, ForCommanding } from '@platform/store/ports/for-commanding.port'
+import type { ForQuerying } from '@platform/store/ports/for-querying.port'
 import type { StoreCredentials } from '@shared/domain/store'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@core/store', () => ({
+vi.mock('@platform/store', () => ({
   DatabaseName: { APP: 'APP' },
   getStaticDatabaseCredentials: () => ({
     credentials: { host: 'host', database: 'database', user: 'user', password: 'password' },

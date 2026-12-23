@@ -1,7 +1,7 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
 import { BusquedaRecienteNotFoundException } from '@busqueda-reciente/domain/exceptions/busqueda-reciente-not-found.exception'
-import { registry } from '@core/swagger/openapi-registry'
-import { DeleteResponseSchema, errorResponses, registerException, SuccessListResponseSchema } from '@core/swagger/schemas'
+import { registry } from '@platform/swagger/openapi-registry'
+import { DeleteResponseSchema, errorResponses, registerException, SuccessListResponseSchema } from '@platform/swagger/schemas'
 import { z } from 'zod'
 
 import { DeleteBusquedaRecienteParamsSchema } from './delete-busqueda-reciente/delete-busqueda-reciente.http-dto'

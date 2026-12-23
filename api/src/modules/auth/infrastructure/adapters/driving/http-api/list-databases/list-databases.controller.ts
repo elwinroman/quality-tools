@@ -2,7 +2,7 @@ import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-r
 import { ForManagingDatabases } from '@auth/domain/ports/driving/for-managing-databases.port'
 import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
 import { setAuthContext } from '@auth/infrastructure/auth-context'
-import { extractBearerToken } from '@core/utils/extract-bearer-token.util'
+import { extractBearerToken } from '@platform/utils/extract-bearer-token.util'
 import { NextFunction, Request, Response } from 'express'
 
 import type { ListDatabasesHttpDto } from './list-databases.http-dto'

@@ -1,7 +1,7 @@
 import { CacheStoringSessionCredentialsAdapter } from '@auth/infrastructure/adapters/driven/cache-storing-session-credentials.adapter'
-import { KeyValueStore } from '@core/cache/key-value-store.port'
-import type { CredentialCipher } from '@core/crypto'
-import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
+import { KeyValueStore } from '@platform/cache/key-value-store.port'
+import type { CredentialCipher } from '@platform/crypto'
+import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

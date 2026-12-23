@@ -1,6 +1,6 @@
-import type { ForQuerying } from '@core/store/ports/for-querying.port'
-import { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
-import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
+import type { ForQuerying } from '@platform/store/ports/for-querying.port'
+import { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
+import { decodeRow, decodeRows } from '@platform/utils/decode-recordset.util'
 import { ForQueryingSysUsertable } from '@sysobject/domain/ports/driven/for-querying-sysusertable.port'
 import { Column, ExtendedProperty, ForeignKey, Index, UsertableSysObject } from '@sysobject/domain/schemas/usertable'
 

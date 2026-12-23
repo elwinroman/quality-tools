@@ -1,8 +1,8 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
 import { NotProvidedTokenException, TokenExpiredException, UserAlreadyAuthenticatedException } from '@auth/application/exceptions'
 import { InvalidCredentialsException, PermissionDenyException } from '@auth/domain/exceptions'
-import { registry } from '@core/swagger/openapi-registry'
-import { errorResponses, registerException, SuccessListResponseSchema, SuccessResponseSchema } from '@core/swagger/schemas'
+import { registry } from '@platform/swagger/openapi-registry'
+import { errorResponses, registerException, SuccessListResponseSchema, SuccessResponseSchema } from '@platform/swagger/schemas'
 import { z } from 'zod'
 
 import { CheckSessionDataSchema } from './check-session/check-session.response'

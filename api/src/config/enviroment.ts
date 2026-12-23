@@ -1,4 +1,4 @@
-import { CacheType } from '@core/cache/cache-type'
+import { CacheType } from '@platform/cache/cache-type'
 import dotenv from 'dotenv'
 import path from 'path'
 import { z } from 'zod'

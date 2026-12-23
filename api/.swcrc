@@ -11,7 +11,7 @@
     "baseUrl": "./",
     "paths": {
       "@/*": ["src/*"],
-      "@core/*": ["src/core/*"],
+      "@platform/*": ["src/platform/*"],
       "@shared/*": ["src/modules/shared/*"],
       "@auth/*": ["src/modules/auth/*"],
       "@finlog/*": ["src/modules/fin-log/*"],

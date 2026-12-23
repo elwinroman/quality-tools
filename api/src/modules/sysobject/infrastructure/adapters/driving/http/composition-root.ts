@@ -1,6 +1,6 @@
 import { resolvingCurrentStore, verifyAccessToken } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
-import { logger } from '@core/observability/infrastructure/logging/logger-instance'
-import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
+import { logger } from '@platform/observability/infrastructure/logging/logger-instance'
+import { mssqlCommandGateway, mssqlQueryGateway } from '@platform/store/composition-root'
 import { SysObjectService } from '@sysobject/application/sysobject.service'
 import { SysObjectRelationsService } from '@sysobject/application/sysobject-relations.service'
 import { GetProdSysObjectUseCase } from '@sysobject/application/use-cases/get-prod-sysobject.use-case'

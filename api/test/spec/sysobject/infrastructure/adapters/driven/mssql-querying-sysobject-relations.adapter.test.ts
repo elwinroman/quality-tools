@@ -1,5 +1,5 @@
-import type { ForQuerying } from '@core/store/ports/for-querying.port'
-import { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
+import type { ForQuerying } from '@platform/store/ports/for-querying.port'
+import { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { MssqlQueryingSysObjectRelationsAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-sysobject-relations.adapter'
 import sql from 'mssql'

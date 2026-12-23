@@ -1,10 +1,10 @@
-import { handleErrorMiddleware } from '@core/middlewares/handle-error.middleware'
-import { sentryScopeError } from '@core/sentry/sentryScopeError'
+import { handleErrorMiddleware } from '@platform/middlewares/handle-error.middleware'
+import { sentryScopeError } from '@platform/sentry/sentryScopeError'
 import { Request, Response } from 'express'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@core/sentry/sentryScopeError', () => ({ sentryScopeError: vi.fn() }))
-vi.mock('@core/observability/infrastructure/logging/logger-instance', () => ({
+vi.mock('@platform/sentry/sentryScopeError', () => ({ sentryScopeError: vi.fn() }))
+vi.mock('@platform/observability/infrastructure/logging/logger-instance', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 

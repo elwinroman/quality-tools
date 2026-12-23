@@ -2,8 +2,8 @@ import { SelectedDatabaseConflictException } from '@auth/application/exceptions/
 import { SwitchDatabaseUseCase } from '@auth/application/use-cases/switch-database.use-case'
 import { ForQueryingStore } from '@auth/domain/ports/driven/for-querying-store.port'
 import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
-import { BusinessError } from '@core/exceptions/business-error'
-import { Logger } from '@core/observability/domain/logger'
+import { BusinessError } from '@platform/exceptions/business-error'
+import { Logger } from '@platform/observability/domain/logger'
 import { StoreUserSchema } from '@shared/domain/store'
 import { describe, expect, it, vi } from 'vitest'
 

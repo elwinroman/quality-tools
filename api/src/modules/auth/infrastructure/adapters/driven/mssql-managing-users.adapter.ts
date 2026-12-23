@@ -1,9 +1,9 @@
 import { ForManagingUsers } from '@auth/domain/ports/driven'
 import { PersistedUser, PrimitiveUser } from '@auth/domain/schemas/user'
-import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
-import type { ForCommanding } from '@core/store/ports/for-commanding.port'
-import type { ForQuerying } from '@core/store/ports/for-querying.port'
-import { decodeRow } from '@core/utils/decode-recordset.util'
+import { DatabaseName, getStaticDatabaseCredentials } from '@platform/store'
+import type { ForCommanding } from '@platform/store/ports/for-commanding.port'
+import type { ForQuerying } from '@platform/store/ports/for-querying.port'
+import { decodeRow } from '@platform/utils/decode-recordset.util'
 
 import { userRowMapper, UserRowSchema } from './user.mapper'
 

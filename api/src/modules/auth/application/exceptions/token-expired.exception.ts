@@ -1,4 +1,4 @@
-import { BusinessError } from '@core/exceptions/business-error'
+import { BusinessError } from '@platform/exceptions/business-error'
 
 /**
  * logLevel: 'debug' → no se envía a los destinos de log con nivel mínimo `info`.

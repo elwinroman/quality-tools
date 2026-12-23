@@ -1,4 +1,4 @@
-import { BusinessError } from '@core/exceptions/business-error'
+import { BusinessError } from '@platform/exceptions/business-error'
 
 export class SysObjectNotFoundException extends BusinessError {
   readonly type = 'SysObjectNotFoundException'

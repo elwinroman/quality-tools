@@ -1,4 +1,4 @@
-import { formatZodErrors } from '@core/utils/format-zod-errors.util'
+import { formatZodErrors } from '@platform/utils/format-zod-errors.util'
 import { describe, expect, it } from 'vitest'
 import { ZodIssue } from 'zod'
 

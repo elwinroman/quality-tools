@@ -1,5 +1,5 @@
 import { ForManagingBusquedaReciente } from '@busqueda-reciente/domain/ports/driving/for-managing-busqueda-reciente.port'
-import { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
+import { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
 import { NextFunction, Request, Response } from 'express'
 
 import { DeleteBusquedaRecienteHttpDto, DeleteBusquedaRecienteParamsSchema } from './delete-busqueda-reciente.http-dto'

@@ -1,7 +1,7 @@
-import { DatabaseRequestErrorException } from '@core/exceptions/store/database-request-error.exception'
-import { DatabaseTransactionErrorException } from '@core/exceptions/store/database-transaction-error.exception'
-import { MssqlCommandGateway } from '@core/store/mssql/mssql-command-gateway.adapter'
-import type { MSSQLConnection } from '@core/store/mssql/mssql-connection'
+import { DatabaseRequestErrorException } from '@platform/exceptions/store/database-request-error.exception'
+import { DatabaseTransactionErrorException } from '@platform/exceptions/store/database-transaction-error.exception'
+import { MssqlCommandGateway } from '@platform/store/mssql/mssql-command-gateway.adapter'
+import type { MSSQLConnection } from '@platform/store/mssql/mssql-connection'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import type { StoreCredentials, StoreUserSchema } from '@shared/domain/store'
 import sql from 'mssql'
@@ -18,7 +18,7 @@ const { transactionControl } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('@core/observability/infrastructure/logging/logger-instance', () => ({
+vi.mock('@platform/observability/infrastructure/logging/logger-instance', () => ({
   logger: { error: vi.fn() },
 }))
 

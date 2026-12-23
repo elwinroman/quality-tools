@@ -1,6 +1,6 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
-import { registry } from '@core/swagger/openapi-registry'
-import { DeleteResponseSchema, errorResponses, SuccessListResponseSchema, SuccessMessageResponseSchema } from '@core/swagger/schemas'
+import { registry } from '@platform/swagger/openapi-registry'
+import { DeleteResponseSchema, errorResponses, SuccessListResponseSchema, SuccessMessageResponseSchema } from '@platform/swagger/schemas'
 import { z } from 'zod'
 
 import { GetAllFavoritosQuerySchema } from './controllers/get-all-favoritos/get-all-favoritos-query.http-dto'

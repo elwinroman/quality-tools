@@ -1,7 +1,7 @@
-import '@core/sentry/instruments'
+import '@platform/sentry/instruments'
 
-import { handleErrorMiddleware, loggerContextMiddleware, routeNotFoundMiddleware } from '@core/middlewares'
-import { swaggerRouter } from '@core/swagger/swagger.route'
+import { handleErrorMiddleware, loggerContextMiddleware, routeNotFoundMiddleware } from '@platform/middlewares'
+import { swaggerRouter } from '@platform/swagger/swagger.route'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express, { Express, json, Router } from 'express'

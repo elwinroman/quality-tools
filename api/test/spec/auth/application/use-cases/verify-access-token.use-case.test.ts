@@ -2,10 +2,10 @@ import { VerifyAccessTokenUseCase } from '@auth/application/use-cases/verify-acc
 import { ForRevokingTokens } from '@auth/domain/ports/driven/for-revoking-tokens.port'
 import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
 import { AccessTokenDecoded, ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-tokens.port'
-import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
-import { ForbiddenException } from '@core/exceptions/http/forbidden.exception'
-import { Logger } from '@core/observability/domain/logger'
-import { LoggerContext, LoggerContextUpdate } from '@core/observability/domain/logger-context'
+import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
+import { ForbiddenException } from '@platform/exceptions/http/forbidden.exception'
+import { Logger } from '@platform/observability/domain/logger'
+import { LoggerContext, LoggerContextUpdate } from '@platform/observability/domain/logger-context'
 import { describe, expect, it, vi } from 'vitest'
 
 // Guarda invertida: la factory de `vi.mock` solo se ejecuta si algún módulo del grafo
@@ -18,7 +18,7 @@ vi.mock('@/config/enviroment', () => {
 
 /**
  * Fakes en memoria: la sección de credenciales se prueba inyectando puertos
- * semánticos, sin cargar `@core/cache`, `@core/store` ni la configuración de entorno.
+ * semánticos, sin cargar `@platform/cache`, `@platform/store` ni la configuración de entorno.
  */
 const DECODED: AccessTokenDecoded = {
   user_id: 42,

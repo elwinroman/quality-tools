@@ -1,7 +1,7 @@
 import { ForQueryingStore } from '@auth/domain/ports/driven'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
-import type { ForQuerying } from '@core/store/ports/for-querying.port'
-import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
+import type { ForQuerying } from '@platform/store/ports/for-querying.port'
+import { decodeRow, decodeRows } from '@platform/utils/decode-recordset.util'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { StoreCredentials, StoreUserSchema } from '@shared/domain/store'
 

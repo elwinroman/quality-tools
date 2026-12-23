@@ -1,10 +1,10 @@
 import { TokenExpiredException } from '@auth/application/exceptions'
 import type { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
 import { setAuthContext } from '@auth/infrastructure/auth-context'
-import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
-import { ForbiddenException, UnauthorizedException } from '@core/exceptions/http'
-import type { LoggerContext } from '@core/observability/domain/logger-context'
-import { extractBearerToken } from '@core/utils'
+import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
+import { ForbiddenException, UnauthorizedException } from '@platform/exceptions/http'
+import type { LoggerContext } from '@platform/observability/domain/logger-context'
+import { extractBearerToken } from '@platform/utils'
 import { NextFunction, Request, RequestHandler, Response } from 'express'
 
 /**

@@ -1,4 +1,4 @@
-import { ValkeyKeyValueStore } from '@core/cache/valkey-key-value-store.adapter'
+import { ValkeyKeyValueStore } from '@platform/cache/valkey-key-value-store.adapter'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // El cliente real de iovalkey importa `@/config/enviroment` (que puede llamar a process.exit(1))
@@ -16,7 +16,7 @@ const { client } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('@core/cache/valkey-client', () => ({ valkeyClient: client }))
+vi.mock('@platform/cache/valkey-client', () => ({ valkeyClient: client }))
 
 describe('ValkeyKeyValueStore', () => {
   const repository = new ValkeyKeyValueStore()

@@ -1,11 +1,11 @@
-import { LoggerRequestContext, requestLogContextStorage } from '@core/observability/infrastructure/context/request-log-context.storage'
+import { LoggerRequestContext, requestLogContextStorage } from '@platform/observability/infrastructure/context/request-log-context.storage'
 import {
   SENTRY_DATABASE_OPERATION_CONTEXT,
   SENTRY_STATEMENT_MAX_LENGTH,
   SENTRY_STATEMENT_TRUNCATION_MARKER,
   sentryScopeError,
-} from '@core/sentry/sentryScopeError'
-import { annotateDatabaseError } from '@core/store/schemas/database-error'
+} from '@platform/sentry/sentryScopeError'
+import { annotateDatabaseError } from '@platform/store/schemas/database-error'
 import sql from 'mssql'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

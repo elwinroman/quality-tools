@@ -1,4 +1,4 @@
-import { Logger } from '@core/observability/domain/logger'
+import { Logger } from '@platform/observability/domain/logger'
 import { TIPO_ACCION } from '@sysobject/application/constants/action-type.constant'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
 import { ForQueryingSysObject } from '@sysobject/domain/ports/driven/for-querying-sysobject.port'

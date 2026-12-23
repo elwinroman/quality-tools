@@ -1,5 +1,5 @@
-import { DatabaseConnectionErrorException } from '@core/exceptions/store/database-connection-error.exception'
-import { MSSQLConnectionPool } from '@core/store/mssql/mssql-connection-pool'
+import { DatabaseConnectionErrorException } from '@platform/exceptions/store/database-connection-error.exception'
+import { MSSQLConnectionPool } from '@platform/store/mssql/mssql-connection-pool'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import type { StoreUserSchema } from '@shared/domain/store'
 import sql from 'mssql'

@@ -1,6 +1,6 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
-import { registry } from '@core/swagger/openapi-registry'
-import { errorResponses, registerException, SuccessResponseSchema } from '@core/swagger/schemas'
+import { registry } from '@platform/swagger/openapi-registry'
+import { errorResponses, registerException, SuccessResponseSchema } from '@platform/swagger/schemas'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
 import { z } from 'zod'

@@ -1,5 +1,5 @@
 import { ForRevokingTokens, RevocableToken } from '@auth/domain/ports/driven/for-revoking-tokens.port'
-import { KeyValueStore } from '@core/cache/key-value-store.port'
+import { KeyValueStore } from '@platform/cache/key-value-store.port'
 
 export class CacheRevokingTokensAdapter implements ForRevokingTokens {
   constructor(private readonly keyValueStore: KeyValueStore) {}

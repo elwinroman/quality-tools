@@ -1,6 +1,6 @@
-import type { ForQuerying } from '@core/store/ports/for-querying.port'
-import type { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
-import type { SqlCommand } from '@core/store/schemas/query'
+import type { ForQuerying } from '@platform/store/ports/for-querying.port'
+import type { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
+import type { SqlCommand } from '@platform/store/schemas/query'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import {
   QueryStoreActualStateList,

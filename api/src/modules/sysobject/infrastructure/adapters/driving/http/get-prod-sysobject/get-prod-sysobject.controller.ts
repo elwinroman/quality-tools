@@ -1,6 +1,6 @@
 import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
-import { DatabaseName, getStaticDatabaseCredentials } from '@core/store'
-import { extractBearerToken } from '@core/utils'
+import { DatabaseName, getStaticDatabaseCredentials } from '@platform/store'
+import { extractBearerToken } from '@platform/utils'
 import { ForRetrievingSysObject } from '@sysobject/domain/ports/driving/for-retrieving-sysobject.port'
 import { LogProdObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { NextFunction, Request, Response } from 'express'
