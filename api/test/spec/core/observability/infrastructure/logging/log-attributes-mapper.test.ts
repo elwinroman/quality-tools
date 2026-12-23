@@ -1,9 +1,9 @@
-import { buildLogContext, flattenLogAttributes } from '@core/observability/infrastructure/logging/log-attributes.mapper'
+import { buildLogContext, flattenLogAttributes } from '@platform/observability/infrastructure/logging/log-attributes.mapper'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { getRequestLogContext } = vi.hoisted(() => ({ getRequestLogContext: vi.fn() }))
 
-vi.mock('@core/observability/infrastructure/context/request-log-context.storage', () => ({ getRequestLogContext }))
+vi.mock('@platform/observability/infrastructure/context/request-log-context.storage', () => ({ getRequestLogContext }))
 
 describe('flattenLogAttributes', () => {
   it('debería aplastar objetos anidados y omitir los valores undefined', () => {

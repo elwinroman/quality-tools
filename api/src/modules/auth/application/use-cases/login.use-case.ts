@@ -4,7 +4,7 @@ import { PermissionDenyException } from '@auth/domain/exceptions'
 import { ForCreatingTokens, ForManagingUsers, ForQueryingStore, ForStoringSessionCredentials } from '@auth/domain/ports/driven'
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
 import { User } from '@auth/domain/schemas/user'
-import { Logger } from '@core/observability/domain/logger'
+import { Logger } from '@platform/observability/domain/logger'
 import { StoreUserSchema } from '@shared/domain/store'
 
 export class LoginUseCase {

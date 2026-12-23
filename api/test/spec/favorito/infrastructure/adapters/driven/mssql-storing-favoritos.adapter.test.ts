@@ -1,13 +1,13 @@
-import type { CommandTransactionContext, ForCommanding } from '@core/store/ports/for-commanding.port'
-import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { FavoriteScopeContext, FavoritoFilter, FavoritoRepoInput } from '@favorito/domain/schemas/favorito'
 import { MssqlStoringFavoritosAdapter } from '@favorito/infrastructure/adapters/driven/mssql-storing-favoritos.adapter'
+import type { CommandTransactionContext, ForCommanding } from '@platform/store/ports/for-commanding.port'
+import type { ForQuerying } from '@platform/store/ports/for-querying.port'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it, vi } from 'vitest'
 
 // El adaptador resuelve credenciales estáticas al construirse; se aísla del entorno
 // de ejecución para no depender de la desencriptación del `.env`.
-vi.mock('@core/store', () => ({
+vi.mock('@platform/store', () => ({
   DatabaseName: { APP: 'APP' },
   getStaticDatabaseCredentials: () => ({
     credentials: { host: 'host', database: 'database', user: 'user', password: 'password' },

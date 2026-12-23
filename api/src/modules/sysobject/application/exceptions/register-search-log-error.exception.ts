@@ -1,4 +1,4 @@
-import { TechnicalError } from '@core/exceptions/technical-error'
+import { TechnicalError } from '@platform/exceptions/technical-error'
 
 export class RegisterSearchLogErrorException extends TechnicalError {
   readonly type = 'RegisterSearchLogErrorException'

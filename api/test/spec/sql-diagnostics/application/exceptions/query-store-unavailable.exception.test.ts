@@ -1,4 +1,4 @@
-import { toHttpStatus } from '@core/middlewares/error-to-http.mapper'
+import { toHttpStatus } from '@platform/middlewares/error-to-http.mapper'
 import { QueryStoreUnavailableException } from '@sql-diagnostics/application/exceptions/query-store-unavailable.exception'
 import { QueryStoreActualStateList } from '@sql-diagnostics/domain/schemas/query-store-options'
 import { describe, expect, it } from 'vitest'

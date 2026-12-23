@@ -1,6 +1,6 @@
 import { ForRevokingTokens, ForVerifyingTokens, NewTokens } from '@auth/domain/ports/driven'
-import { Logger } from '@core/observability/domain/logger'
-import { LoggerContext } from '@core/observability/domain/logger-context'
+import { Logger } from '@platform/observability/domain/logger'
+import { LoggerContext } from '@platform/observability/domain/logger-context'
 
 import { toAuthContext } from '../auth-context.mapper'
 

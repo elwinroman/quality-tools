@@ -17,11 +17,11 @@ import {
   MssqlQueryingStoreAdapter,
 } from '@auth/infrastructure/adapters/driven'
 import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
-import { cacheRepository as keyValueStore } from '@core/cache'
-import { credentialCipher } from '@core/crypto'
-import { loggerContext } from '@core/observability/infrastructure/context/logger-context.adapter'
-import { logger } from '@core/observability/infrastructure/logging/logger-instance'
-import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
+import { cacheRepository as keyValueStore } from '@platform/cache'
+import { credentialCipher } from '@platform/crypto'
+import { loggerContext } from '@platform/observability/infrastructure/context/logger-context.adapter'
+import { logger } from '@platform/observability/infrastructure/logging/logger-instance'
+import { mssqlCommandGateway, mssqlQueryGateway } from '@platform/store/composition-root'
 
 import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'
 

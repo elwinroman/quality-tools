@@ -1,4 +1,4 @@
-import { strictIntegerSchema } from '@core/utils/strict-integer'
+import { strictIntegerSchema } from '@platform/utils/strict-integer'
 import { describe, expect, it } from 'vitest'
 
 describe('strictIntegerSchema', () => {

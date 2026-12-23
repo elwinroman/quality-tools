@@ -8,7 +8,7 @@ import {
   BusquedaRecienteInput,
   BusquedaRecienteRepoResponse,
 } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
-import { KeyValueStore } from '@core/cache/key-value-store.port'
+import { KeyValueStore } from '@platform/cache/key-value-store.port'
 import type { Meta } from '@shared/domain/schemas/meta'
 import { resolveTypeSysObjectValues } from '@sysobject/domain/schemas/sysobject'
 

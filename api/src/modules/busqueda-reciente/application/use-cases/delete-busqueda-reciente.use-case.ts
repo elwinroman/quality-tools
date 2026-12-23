@@ -1,7 +1,7 @@
 import { BusquedaRecienteNotFoundException } from '@busqueda-reciente/domain/exceptions/busqueda-reciente-not-found.exception'
 import { ForStoringBusquedaReciente } from '@busqueda-reciente/domain/ports/driven/for-storing-busqueda-reciente.port'
 import { BusquedaRecienteContext } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
-import { Logger } from '@core/observability/domain/logger'
+import { Logger } from '@platform/observability/domain/logger'
 
 export class DeleteBusquedaRecienteUseCase {
   constructor(

@@ -1,5 +1,5 @@
 import { resolvingCurrentStore } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
-import { mssqlQueryGateway } from '@core/store/composition-root'
+import { mssqlQueryGateway } from '@platform/store/composition-root'
 import { GetQueryStoreOptionsUseCase } from '@sql-diagnostics/application/use-cases/get-query-store-options.use-case'
 import { MssqlQueryingQueryStoreAdapter } from '@sql-diagnostics/infrastructure/adapters/driven/mssql-querying-query-store.adapter'
 

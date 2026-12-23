@@ -1,5 +1,5 @@
-import type { ForQuerying } from '@core/store/ports/for-querying.port'
-import { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
+import type { ForQuerying } from '@platform/store/ports/for-querying.port'
+import { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { MssqlQueryingSysUsertableAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-sysusertable.adapter'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

@@ -1,5 +1,5 @@
 import { resolvingCurrentStore } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
-import { mssqlQueryGateway } from '@core/store/composition-root'
+import { mssqlQueryGateway } from '@platform/store/composition-root'
 import { MssqlResolvingSysObjectIdsAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-resolving-sysobject-ids.adapter'
 
 /*************************************

@@ -1,4 +1,4 @@
-import { Logger } from '@core/observability/domain/logger'
+import { Logger } from '@platform/observability/domain/logger'
 import { ForQueryingSysObject } from '@sysobject/domain/ports/driven/for-querying-sysobject.port'
 import { ForSearchingSysObject } from '@sysobject/domain/ports/driving/for-searching-sysobject.port'
 import { resolveTypeSysObjectValues, SysObjectSummary, TypeSysObject } from '@sysobject/domain/schemas/sysobject'

@@ -1,7 +1,7 @@
 import { RegisterBusquedaRecienteUseCase } from '@busqueda-reciente/application/use-cases/register-busqueda-reciente.use-case'
 import { ForStoringBusquedaReciente } from '@busqueda-reciente/domain/ports/driven/for-storing-busqueda-reciente.port'
 import { BusquedaRecienteInput } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
-import { Logger } from '@core/observability/domain/logger'
+import { Logger } from '@platform/observability/domain/logger'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it } from 'vitest'
 

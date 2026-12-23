@@ -1,4 +1,4 @@
-import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
+import { decodeRow, decodeRows } from '@platform/utils/decode-recordset.util'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 

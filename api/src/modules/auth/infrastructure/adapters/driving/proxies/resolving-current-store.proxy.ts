@@ -1,5 +1,5 @@
 import type { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
-import { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
+import { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
 import { CurrentStore } from '@shared/domain/current-store'
 
 /**

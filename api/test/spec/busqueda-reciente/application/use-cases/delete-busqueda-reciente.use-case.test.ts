@@ -2,7 +2,7 @@ import { DeleteBusquedaRecienteUseCase } from '@busqueda-reciente/application/us
 import { BusquedaRecienteNotFoundException } from '@busqueda-reciente/domain/exceptions/busqueda-reciente-not-found.exception'
 import { ForStoringBusquedaReciente } from '@busqueda-reciente/domain/ports/driven/for-storing-busqueda-reciente.port'
 import { BusquedaReciente, BusquedaRecienteContext } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
-import { Logger } from '@core/observability/domain/logger'
+import { Logger } from '@platform/observability/domain/logger'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it } from 'vitest'
 

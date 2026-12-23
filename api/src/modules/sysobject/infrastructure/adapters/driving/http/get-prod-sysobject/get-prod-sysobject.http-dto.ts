@@ -1,4 +1,4 @@
-import { strictIntegerSchema } from '@core/utils/strict-integer'
+import { strictIntegerSchema } from '@platform/utils/strict-integer'
 import { TIPO_ACCION } from '@sysobject/application/constants/action-type.constant'
 import { z } from 'zod'
 const allowedActionTypes = Object.values(TIPO_ACCION)

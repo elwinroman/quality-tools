@@ -1,4 +1,4 @@
-import { convertLocalToUTC } from '@core/utils/convert-local-to-utc.util'
+import { convertLocalToUTC } from '@platform/utils/convert-local-to-utc.util'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import { SysObject, SysObjectRelationSummary, SysObjectSummary } from '@sysobject/domain/schemas/sysobject'
 import { z } from 'zod'

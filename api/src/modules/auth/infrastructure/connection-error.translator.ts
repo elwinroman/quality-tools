@@ -1,5 +1,5 @@
 import { InvalidCredentialsException } from '@auth/domain/exceptions/invalid-credentials.exception'
-import type { ConnectionErrorTranslator } from '@core/store/connection-error-translator'
+import type { ConnectionErrorTranslator } from '@platform/store/connection-error-translator'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import sql from 'mssql'
 

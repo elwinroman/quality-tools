@@ -1,5 +1,5 @@
-import { cryptocode } from '@core/crypto'
-import { DecryptionException } from '@core/exceptions'
+import { cryptocode } from '@platform/crypto'
+import { DecryptionException } from '@platform/exceptions'
 import { describe, expect, it } from 'vitest'
 
 describe('CryptoCode', () => {

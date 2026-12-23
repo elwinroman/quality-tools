@@ -1,4 +1,4 @@
-import { convertLocalToUTC } from '@core/utils/convert-local-to-utc.util'
+import { convertLocalToUTC } from '@platform/utils/convert-local-to-utc.util'
 import { afterEach, describe, expect, it } from 'vitest'
 
 /**

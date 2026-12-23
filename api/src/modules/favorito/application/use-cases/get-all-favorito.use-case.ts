@@ -1,8 +1,8 @@
-import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
-import { Logger } from '@core/observability/domain/logger'
 import { ForResolvingObjectIds } from '@favorito/domain/ports/driven/for-resolving-object-ids.port'
 import { ForStoringFavoritos } from '@favorito/domain/ports/driven/for-storing-favoritos.port'
 import { FavoritoFilter, FavoritoResponse } from '@favorito/domain/schemas/favorito'
+import { SysobjectIdsInconsistencyException } from '@platform/exceptions/store/sysobject-ids-inconsistency.exception'
+import { Logger } from '@platform/observability/domain/logger'
 import { Meta } from '@shared/domain/schemas/meta'
 
 export class GetAllFavoritosUseCase {

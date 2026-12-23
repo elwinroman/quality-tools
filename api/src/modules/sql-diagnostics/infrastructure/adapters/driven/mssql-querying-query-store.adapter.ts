@@ -1,5 +1,5 @@
-import type { ForQuerying } from '@core/store/ports/for-querying.port'
-import type { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
+import type { ForQuerying } from '@platform/store/ports/for-querying.port'
+import type { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
 import type { ForQueryingQueryStore } from '@sql-diagnostics/domain/ports/driven/for-querying-query-store.port'
 import type { QueryStoreOptionsContext } from '@sql-diagnostics/domain/schemas/query-store-options'
 

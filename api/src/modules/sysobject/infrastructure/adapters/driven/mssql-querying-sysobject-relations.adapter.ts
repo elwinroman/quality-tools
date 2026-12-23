@@ -1,7 +1,7 @@
-import type { ForQuerying } from '@core/store/ports/for-querying.port'
-import { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
-import type { DatabaseParameter, QueryResult } from '@core/store/schemas/query'
-import { decodeRows } from '@core/utils/decode-recordset.util'
+import type { ForQuerying } from '@platform/store/ports/for-querying.port'
+import { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
+import type { DatabaseParameter, QueryResult } from '@platform/store/schemas/query'
+import { decodeRows } from '@platform/utils/decode-recordset.util'
 import { ForQueryingSysObjectRelations } from '@sysobject/domain/ports/driven/for-querying-sysobject-relations.port'
 import {
   SysObjectDependency,

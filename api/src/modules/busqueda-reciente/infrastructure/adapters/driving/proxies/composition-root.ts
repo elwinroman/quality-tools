@@ -1,8 +1,8 @@
 import { BusquedaRecienteRegistrationService } from '@busqueda-reciente/application/busqueda-reciente-registration.service'
 import { RegisterBusquedaRecienteUseCase } from '@busqueda-reciente/application/use-cases'
 import { CacheBusquedaRecienteAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/cache-busqueda-reciente.adapter'
-import { cacheRepository as keyValueStore } from '@core/cache'
-import { logger } from '@core/observability/infrastructure/logging/logger-instance'
+import { cacheRepository as keyValueStore } from '@platform/cache'
+import { logger } from '@platform/observability/infrastructure/logging/logger-instance'
 
 import { RegisterBusquedaRecienteProxy } from './register-busqueda-reciente-proxy.adapter'
 

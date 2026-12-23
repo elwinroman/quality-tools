@@ -1,4 +1,4 @@
-import { BusinessError } from '@core/exceptions/business-error'
+import { BusinessError } from '@platform/exceptions/business-error'
 import { type QueryStoreActualState, QueryStoreActualStateList } from '@sql-diagnostics/domain/schemas/query-store-options'
 
 /**

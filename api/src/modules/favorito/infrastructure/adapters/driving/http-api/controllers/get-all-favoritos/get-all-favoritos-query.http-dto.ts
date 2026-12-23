@@ -1,4 +1,4 @@
-import { strictIntegerSchema } from '@core/utils/strict-integer'
+import { strictIntegerSchema } from '@platform/utils/strict-integer'
 import { TypeSysObject, TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { z } from 'zod'
 

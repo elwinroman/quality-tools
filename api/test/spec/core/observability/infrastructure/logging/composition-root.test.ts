@@ -10,13 +10,13 @@ const { OpenTelemetryLogger, PinoLogger, otelShutdown } = vi.hoisted(() => {
   }
 })
 
-vi.mock('@core/observability/infrastructure/logging/opentelemetry/opentelemetry-logger', () => ({ OpenTelemetryLogger }))
-vi.mock('@core/observability/infrastructure/logging/pino/pino-logger', () => ({ PinoLogger }))
+vi.mock('@platform/observability/infrastructure/logging/opentelemetry/opentelemetry-logger', () => ({ OpenTelemetryLogger }))
+vi.mock('@platform/observability/infrastructure/logging/pino/pino-logger', () => ({ PinoLogger }))
 
 async function loadComposition(config: { CONSOLE_LOGS_ENABLED: boolean; OTEL_LOGS_ENABLED: boolean }) {
   vi.doMock('@/config/enviroment', () => config)
 
-  return await import('@core/observability/infrastructure/logging/composition-root')
+  return await import('@platform/observability/infrastructure/logging/composition-root')
 }
 
 describe('createLoggerComposition', () => {
