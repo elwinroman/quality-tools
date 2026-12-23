@@ -1,4 +1,4 @@
-import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
+import { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { MssqlQueryingSysObjectRelationsAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-sysobject-relations.adapter'
@@ -6,10 +6,10 @@ import sql from 'mssql'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const credentials = { host: 'host', database: 'database', user: 'user', password: 'password' }
-const resolver: ForResolvingCurrentStoreContext = {
+const resolver: ForResolvingCurrentStore = {
   resolve: vi.fn(async () => ({
-    authContext: { userId: 1, sessionId: 'session' },
     store: { credentials, origin: CredentialOrigin.User },
+    userId: 1,
   })),
 }
 

@@ -1,13 +1,22 @@
 import { VerifyAccessTokenUseCase } from '@auth/application/use-cases'
-import { CacheRevokingTokensAdapter, CacheStoringSessionCredentialsAdapter, JwtTokensAdapter } from '@auth/infrastructure/adapters/driven'
+import {
+  CacheRevokingTokensAdapter,
+  CacheStoringSessionCredentialsAdapter,
+  JwtTokensAdapter,
+  MssqlManagingUsersAdapter,
+} from '@auth/infrastructure/adapters/driven'
+import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
 import { cacheRepository as keyValueStore } from '@core/cache'
 import { credentialCipher } from '@core/crypto'
 import { loggerContext } from '@core/observability/infrastructure/context/logger-context.adapter'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
+import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
 
 import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'
 
 import { createRequireAuthentication } from './require-authentication'
+import { ResolvingCurrentStoreProxy } from './resolving-current-store.proxy'
+import { ResolvingUserServerProxy } from './resolving-user-server.proxy'
 
 /**********************************
  * Inyección de dependencias PROXY
@@ -17,17 +26,25 @@ const compositionMock = () => {
   const tokens = new JwtTokensAdapter()
   const revokingTokens = new CacheRevokingTokensAdapter(keyValueStore)
   const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(keyValueStore, credentialCipher, JWT_REFRESH_TOKEN_TTL)
+  const resolvingCurrentStoreContext = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
+  const managingUsers = new MssqlManagingUsersAdapter(mssqlQueryGateway, mssqlCommandGateway)
 
   // USE CASE: implementa el puerto ForVerifyingAccessToken directamente (sin service ni proxy intermedios)
   const verifyAccessToken = new VerifyAccessTokenUseCase(tokens, revokingTokens, logger, loggerContext, storingSessionCredentials)
 
+  // PROXY driving: traducen la sesión de auth a la superficie pública para los demás módulos
+  const resolvingCurrentStore = new ResolvingCurrentStoreProxy(resolvingCurrentStoreContext)
+  const resolvingUserServer = new ResolvingUserServerProxy(managingUsers)
+
   return {
     verifyAccessToken,
+    resolvingCurrentStore,
+    resolvingUserServer,
   }
 }
 
-// Puerto ForVerifyingAccessToken, expuesto como superficie pública para los demás módulos.
-export const { verifyAccessToken } = compositionMock()
+// Capacidades de auth expuestas como superficie pública para los demás módulos.
+export const { verifyAccessToken, resolvingCurrentStore, resolvingUserServer } = compositionMock()
 
 // Guard de autenticación, expuesto como superficie pública para los demás módulos.
 export const requireAuthentication = createRequireAuthentication(verifyAccessToken, loggerContext)

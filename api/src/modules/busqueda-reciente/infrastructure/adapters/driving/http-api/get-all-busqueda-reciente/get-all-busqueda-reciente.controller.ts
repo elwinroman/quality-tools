@@ -1,4 +1,4 @@
-import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
+import { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import { ForManagingBusquedaReciente } from '@busqueda-reciente/domain/ports/driving/for-managing-busqueda-reciente.port'
 import { BusquedaRecienteFilter } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { TypeSysObject } from '@sysobject/domain/schemas/sysobject'
@@ -9,7 +9,7 @@ import { GetAllBusquedaRecienteQuery, GetAllBusquedaRecienteQuerySchema } from '
 export class GetAllBusquedaRecienteController {
   constructor(
     private readonly managingBusquedaReciente: ForManagingBusquedaReciente,
-    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
+    private readonly resolvingCurrentStore: ForResolvingCurrentStore,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -23,12 +23,12 @@ export class GetAllBusquedaRecienteController {
         store: {
           credentials: { database },
         },
-        authContext,
-      } = await this.resolvingCurrentStoreContext.resolve()
+        userId,
+      } = await this.resolvingCurrentStore.resolve()
 
       const filter: BusquedaRecienteFilter = {
         type: dto.type as TypeSysObject,
-        idUser: authContext.userId,
+        idUser: userId,
         database,
       }
 

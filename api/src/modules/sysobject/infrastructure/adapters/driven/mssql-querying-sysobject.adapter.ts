@@ -1,4 +1,4 @@
-import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
+import { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import type { DatabaseParameter } from '@core/store/schemas/query'
 import { decodeRow, decodeRows } from '@core/utils/decode-recordset.util'
@@ -20,11 +20,11 @@ import {
 export class MssqlQueryingSysObjectAdapter implements ForQueryingSysObject {
   constructor(
     private readonly queryGateway: ForQuerying,
-    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
+    private readonly resolvingCurrentStore: ForResolvingCurrentStore,
   ) {}
 
   async getBySchemaAndName(schema: string, name: string): Promise<SysObject | null> {
-    const { store } = await this.resolvingCurrentStoreContext.resolve()
+    const { store } = await this.resolvingCurrentStore.resolve()
 
     const stmt = `
         SELECT
@@ -62,7 +62,7 @@ export class MssqlQueryingSysObjectAdapter implements ForQueryingSysObject {
   }
 
   async getRolesById(id: number): Promise<PermissionRol[]> {
-    const { store } = await this.resolvingCurrentStoreContext.resolve()
+    const { store } = await this.resolvingCurrentStore.resolve()
 
     const stmt = `
         SELECT 
@@ -84,7 +84,7 @@ export class MssqlQueryingSysObjectAdapter implements ForQueryingSysObject {
   }
 
   async findByNameAndType(name: string, types: ValidTypeSysObject[]): Promise<SysObjectSummary[]> {
-    const { store } = await this.resolvingCurrentStoreContext.resolve()
+    const { store } = await this.resolvingCurrentStore.resolve()
 
     const parameters: DatabaseParameter[] = []
     const typeParams = types.map((type, index) => {

@@ -1,4 +1,4 @@
-import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
+import { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import { ForManagingBusquedaReciente } from '@busqueda-reciente/domain/ports/driving/for-managing-busqueda-reciente.port'
 import { NextFunction, Request, Response } from 'express'
 
@@ -7,7 +7,7 @@ import { DeleteBusquedaRecienteHttpDto, DeleteBusquedaRecienteParamsSchema } fro
 export class DeleteBusquedaRecienteController {
   constructor(
     private readonly managingBusquedaReciente: ForManagingBusquedaReciente,
-    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
+    private readonly resolvingCurrentStore: ForResolvingCurrentStore,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -21,11 +21,11 @@ export class DeleteBusquedaRecienteController {
         store: {
           credentials: { database },
         },
-        authContext,
-      } = await this.resolvingCurrentStoreContext.resolve()
+        userId,
+      } = await this.resolvingCurrentStore.resolve()
 
       const context = {
-        idUser: authContext.userId,
+        idUser: userId,
         database,
       }
 

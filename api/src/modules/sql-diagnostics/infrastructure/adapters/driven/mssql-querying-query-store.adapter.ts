@@ -1,4 +1,4 @@
-import type { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
+import type { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import type { ForQueryingQueryStore } from '@sql-diagnostics/domain/ports/driven/for-querying-query-store.port'
 import type { QueryStoreOptionsContext } from '@sql-diagnostics/domain/schemas/query-store-options'
@@ -46,11 +46,11 @@ export const QUERY_STORE_OPTIONS_QUERY = `
 export class MssqlQueryingQueryStoreAdapter implements ForQueryingQueryStore {
   constructor(
     private readonly queryGateway: ForQuerying,
-    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
+    private readonly resolvingCurrentStore: ForResolvingCurrentStore,
   ) {}
 
   async findOptionsContext(): Promise<QueryStoreOptionsContext> {
-    const { store } = await this.resolvingCurrentStoreContext.resolve()
+    const { store } = await this.resolvingCurrentStore.resolve()
 
     const result = await this.queryGateway.query<unknown>({
       store,

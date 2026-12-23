@@ -1,8 +1,4 @@
-import { CacheStoringSessionCredentialsAdapter } from '@auth/infrastructure/adapters/driven/cache-storing-session-credentials.adapter'
-import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
-import { verifyAccessToken } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
-import { cacheRepository as keyValueStore } from '@core/cache'
-import { credentialCipher } from '@core/crypto'
+import { resolvingCurrentStore, verifyAccessToken } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
 import { logger } from '@core/observability/infrastructure/logging/logger-instance'
 import { mssqlCommandGateway, mssqlQueryGateway } from '@core/store/composition-root'
 import { SysObjectService } from '@sysobject/application/sysobject.service'
@@ -21,8 +17,6 @@ import { MssqlQueryingSysUsertableAdapter } from '@sysobject/infrastructure/adap
 import { MssqlRecordingSearchLogAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-recording-search-log.adapter'
 import { RegisterBusquedaRecienteProxyAdapter } from '@sysobject/infrastructure/adapters/driven/register-busqueda-reciente-proxy.adapter'
 
-import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'
-
 import { GetProdSysObjectController } from './get-prod-sysobject/get-prod-sysobject.controller'
 import { GetSysObjectController } from './get-sysobject/get-sysobject.controller'
 import { GetSysObjectDependenciesController } from './get-sysobject-dependencies/get-sysobject-dependencies.controller'
@@ -34,11 +28,9 @@ import { SearchSuggestionsController } from './search-suggestions/search-suggest
  *************************************/
 const compositionMock = () => {
   // DRIVEN
-  const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(keyValueStore, credentialCipher, JWT_REFRESH_TOKEN_TTL)
-  const resolvingCurrentStoreContext = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
-  const queryingSysObject = new MssqlQueryingSysObjectAdapter(mssqlQueryGateway, resolvingCurrentStoreContext)
-  const queryingSysObjectRelations = new MssqlQueryingSysObjectRelationsAdapter(mssqlQueryGateway, resolvingCurrentStoreContext)
-  const queryingSysUsertable = new MssqlQueryingSysUsertableAdapter(mssqlQueryGateway, resolvingCurrentStoreContext)
+  const queryingSysObject = new MssqlQueryingSysObjectAdapter(mssqlQueryGateway, resolvingCurrentStore)
+  const queryingSysObjectRelations = new MssqlQueryingSysObjectRelationsAdapter(mssqlQueryGateway, resolvingCurrentStore)
+  const queryingSysUsertable = new MssqlQueryingSysUsertableAdapter(mssqlQueryGateway, resolvingCurrentStore)
   const queryingProdSysObject = new MssqlQueryingProdSysObjectAdapter(mssqlQueryGateway)
   const recordingSearchLog = new MssqlRecordingSearchLogAdapter(mssqlCommandGateway)
   // proxy
@@ -66,8 +58,8 @@ const compositionMock = () => {
 
   // CONTROLLERS
   const searchSuggestionsController = new SearchSuggestionsController(searchSuggestionsUseCase)
-  const getSysObjectController = new GetSysObjectController(sysObjectService, resolvingCurrentStoreContext)
-  const getSysUsertableController = new GetSysUsertableController(sysObjectService, resolvingCurrentStoreContext)
+  const getSysObjectController = new GetSysObjectController(sysObjectService, resolvingCurrentStore)
+  const getSysUsertableController = new GetSysUsertableController(sysObjectService, resolvingCurrentStore)
   const getProdSysObjectController = new GetProdSysObjectController(sysObjectService, verifyAccessToken)
   const getSysObjectDependentsController = new GetSysObjectDependentsController(sysObjectRelationsService)
   const getSysObjectDependenciesController = new GetSysObjectDependenciesController(sysObjectRelationsService)

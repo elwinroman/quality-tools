@@ -1,4 +1,4 @@
-import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
+import { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import type { DatabaseParameter, QueryResult } from '@core/store/schemas/query'
 import { decodeRows } from '@core/utils/decode-recordset.util'
@@ -16,7 +16,7 @@ import { sysObjectRelationRowMapper, SysObjectRelationRowSchema } from './sysobj
 export class MssqlQueryingSysObjectRelationsAdapter implements ForQueryingSysObjectRelations {
   constructor(
     private readonly queryGateway: ForQuerying,
-    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
+    private readonly resolvingCurrentStore: ForResolvingCurrentStore,
   ) {}
 
   private isIncompleteDependencyMetadataError(err: unknown): boolean {
@@ -40,7 +40,7 @@ export class MssqlQueryingSysObjectRelationsAdapter implements ForQueryingSysObj
   }
 
   async findDependentsBySchemaAndName(name: string, schema: string): Promise<SysObjectRelationsResult<SysObjectDependent>> {
-    const { store } = await this.resolvingCurrentStoreContext.resolve()
+    const { store } = await this.resolvingCurrentStore.resolve()
 
     const fullName = `${schema}.${name}`
     const stmt = `
@@ -110,7 +110,7 @@ export class MssqlQueryingSysObjectRelationsAdapter implements ForQueryingSysObj
   }
 
   async findDependenciesBySchemaAndName(name: string, schema: string): Promise<SysObjectRelationsResult<SysObjectDependency>> {
-    const { store } = await this.resolvingCurrentStoreContext.resolve()
+    const { store } = await this.resolvingCurrentStore.resolve()
 
     const fullName = `${schema}.${name}`
     const stmt = `
