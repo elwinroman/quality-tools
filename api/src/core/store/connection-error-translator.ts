@@ -12,18 +12,17 @@ export interface ConnectionErrorContext {
 /**
  * Estrategia que decide cómo clasificar un error de conexión MSSQL.
  *
- * La plataforma (core) aporta el default técnico (identidad: el error crudo se
- * propaga sin clasificar). El consumidor registra su interpretación de negocio
- * (p. ej. credenciales de usuario → credenciales inválidas).
+ * Devuelve el error de negocio traducido, o `null` cuando el caso no le
+ * corresponde y debe tratarse como error técnico.
  */
 export interface ConnectionErrorTranslator {
-  translate(error: unknown, context: ConnectionErrorContext): unknown
+  translate(error: unknown, context: ConnectionErrorContext): unknown | null
 }
 
-/** Default de la plataforma: el error crudo se propaga intacto. */
+/** Default de la plataforma: ningún caso de negocio reconocido. */
 const identityTranslator: ConnectionErrorTranslator = {
-  translate(error) {
-    return error
+  translate() {
+    return null
   },
 }
 
@@ -34,7 +33,7 @@ export function registerConnectionErrorTranslator(translator: ConnectionErrorTra
   activeTranslator = translator
 }
 
-/** Clasifica un error de conexión usando el traductor activo. */
-export function translateConnectionError(error: unknown, context: ConnectionErrorContext): unknown {
+/** Consulta el traductor activo; `null` significa "no es un error de negocio". */
+export function translateConnectionError(error: unknown, context: ConnectionErrorContext): unknown | null {
   return activeTranslator.translate(error, context)
 }

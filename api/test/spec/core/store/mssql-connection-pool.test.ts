@@ -1,3 +1,4 @@
+import { DatabaseConnectionErrorException } from '@core/exceptions/store/database-connection-error.exception'
 import { MSSQLConnectionPool } from '@core/store/mssql/mssql-connection-pool'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import type { StoreUserSchema } from '@shared/domain/store'
@@ -74,36 +75,19 @@ describe('MSSQLConnectionPool.connect', () => {
     connectionPoolControl.nextError = undefined
   })
 
-  it('relanza el ConnectionError crudo de un usuario externo con ELOGIN (la clasificación la aporta el traductor registrado)', async () => {
-    const originalError = new sql.ConnectionError('Login failed for user', 'ELOGIN')
-    connectionPoolControl.nextError = originalError
+  it.each([
+    ['usuario externo con ELOGIN', CredentialOrigin.User, externalLoginCredentials, 'ELOGIN'],
+    ['usuario externo con ESOCKET', CredentialOrigin.User, externalSocketCredentials, 'ESOCKET'],
+    ['credenciales internas con ELOGIN', CredentialOrigin.Application, internalLoginCredentials, 'ELOGIN'],
+  ])(
+    'clasifica un ConnectionError (%s) como DatabaseConnectionErrorException cuando no hay traductor de negocio registrado',
+    async (_label, origin, credentials, code) => {
+      connectionPoolControl.nextError = new sql.ConnectionError(`Fallo de conexión ${code}`, code)
 
-    const connection = new MSSQLConnectionPool()
-    const error = await captureSettled(connection.connect({ credentials: externalLoginCredentials, origin: CredentialOrigin.User }))
+      const connection = new MSSQLConnectionPool()
+      const error = await captureSettled(connection.connect({ credentials, origin }))
 
-    expect(error).toBe(originalError)
-    expect(error).toBeInstanceOf(sql.ConnectionError)
-  })
-
-  it('relanza el ConnectionError crudo de un usuario externo con ESOCKET', async () => {
-    const originalError = new sql.ConnectionError('Failed to connect to server', 'ESOCKET')
-    connectionPoolControl.nextError = originalError
-
-    const connection = new MSSQLConnectionPool()
-    const error = await captureSettled(connection.connect({ credentials: externalSocketCredentials, origin: CredentialOrigin.User }))
-
-    expect(error).toBe(originalError)
-    expect(error).toBeInstanceOf(sql.ConnectionError)
-  })
-
-  it('relanza el ConnectionError original cuando las credenciales internas de la aplicación fallan con ELOGIN', async () => {
-    const originalError = new sql.ConnectionError('Login failed for application user', 'ELOGIN')
-    connectionPoolControl.nextError = originalError
-
-    const connection = new MSSQLConnectionPool()
-    const error = await captureSettled(connection.connect({ credentials: internalLoginCredentials, origin: CredentialOrigin.Application }))
-
-    expect(error).toBe(originalError)
-    expect(error).toBeInstanceOf(sql.ConnectionError)
-  })
+      expect(error).toBeInstanceOf(DatabaseConnectionErrorException)
+    },
+  )
 })

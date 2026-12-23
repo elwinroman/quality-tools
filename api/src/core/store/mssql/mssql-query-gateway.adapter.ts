@@ -1,6 +1,7 @@
 import type { ForQuerying } from '../ports/for-querying.port'
 import { annotateDatabaseError } from '../schemas/database-error'
 import type { ProcedureCommand, QueryResult, SqlCommand } from '../schemas/query'
+import { translateMssqlError } from './map-mssql-error.mapper'
 import { bindParameters } from './map-mssql-parameter.mapper'
 import type { MSSQLConnection } from './mssql-connection'
 
@@ -22,8 +23,9 @@ export class MssqlQueryGateway implements ForQuerying {
       const result = await request.query<T>(command.statement)
       return { rows: result.recordset, recordsets: result.recordsets, rowsAffected: result.rowsAffected }
     } catch (err) {
-      annotateDatabaseError(err, 'query', command.statement)
-      throw err
+      const error = translateMssqlError(err)
+      annotateDatabaseError(error, 'query', command.statement)
+      throw error
     }
   }
 
@@ -36,8 +38,9 @@ export class MssqlQueryGateway implements ForQuerying {
       const result = await request.execute<T>(command.procedure)
       return { rows: result.recordset, recordsets: result.recordsets, rowsAffected: result.rowsAffected }
     } catch (err) {
-      annotateDatabaseError(err, 'query', command.procedure)
-      throw err
+      const error = translateMssqlError(err)
+      annotateDatabaseError(error, 'query', command.procedure)
+      throw error
     }
   }
 }

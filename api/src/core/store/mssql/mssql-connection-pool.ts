@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import type { StoreCredentials, StoreUserSchema } from '@shared/domain/store'
 import sql, { ConnectionPool } from 'mssql'
 
-import { translateConnectionError } from '../connection-error-translator'
+import { translateMssqlError } from './map-mssql-error.mapper'
 import type { MSSQLConnection } from './mssql-connection'
 
 /** Mapa de conexiones activas, claveada por un hash de las credenciales. */
@@ -88,7 +88,7 @@ export class MSSQLConnectionPool implements MSSQLConnection {
       return pool
     } catch (err) {
       const code = err instanceof sql.ConnectionError ? err.code : undefined
-      throw translateConnectionError(err, { origin: store.origin, code })
+      throw translateMssqlError(err, { origin: store.origin, code })
     }
   }
 }
