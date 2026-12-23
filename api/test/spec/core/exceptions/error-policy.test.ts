@@ -27,7 +27,7 @@ const next = vi.fn()
 /**
  * Política de errores por NATURALEZA (no por capa):
  * - BusinessError → SE EXPONE al cliente con su propio status/errorCode y se loguea como warning (o su logLevel).
- * - TechnicalError → SE ENMASCARA ante el cliente (SafeInternalServerErrorException, 500) y se loguea como error.
+ * - TechnicalError → SE ENMASCARA ante el cliente (cuerpo genérico de 500) y se loguea como error.
  */
 describe('Política de errores: BusinessError vs TechnicalError', () => {
   beforeEach(() => {
@@ -65,7 +65,7 @@ describe('Política de errores: BusinessError vs TechnicalError', () => {
     expect(vi.mocked(logger.error)).not.toHaveBeenCalled()
   })
 
-  it('enmascara una excepción técnica concreta a SafeInternalServerErrorException (500) sin filtrar su detail', () => {
+  it('enmascara una excepción técnica concreta con un cuerpo genérico de 500 sin filtrar su detail', () => {
     const error = new CacheConnectionErrorException('timeout')
     const { res, status, json } = crearRespuesta()
 
@@ -77,7 +77,7 @@ describe('Política de errores: BusinessError vs TechnicalError', () => {
     const body = json.mock.calls[0]?.[0] as {
       error: { type: string; status: number; errorCode: number; detail: string }
     }
-    expect(body.error.type).toBe('SafeInternalServerErrorException')
+    expect(body.error.type).toBe('InternalServerErrorException')
     expect(body.error.status).toBe(500)
     expect(body.error.errorCode).toBe(1003)
     expect(body.error.detail).toBe('No pudimos completar la operación. Por favor, contacta con el administrador.')

@@ -4,7 +4,7 @@ export class RouteNotFoundException extends BusinessError {
   readonly type = 'RouteNotFoundException'
   static readonly title = 'Ruta no encontrada'
   readonly detail: string
-  static readonly metadata = { status: 404, errorCode: 1001 }
+  static readonly metadata = { errorCode: 1001 }
 
   constructor(path?: string) {
     super(`[route] Ruta no encontrada${path ? `: ${path}` : ''}`)

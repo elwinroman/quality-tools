@@ -7,13 +7,14 @@ import { BaseError } from './base-error'
  * base de datos, caché, encriptación, servicios externos): es un incidente que
  * el cliente no puede corregir.
  *
- * Se enmascara ante el cliente como SafeInternalServerErrorException (500)
+ * Se enmascara ante el cliente con un cuerpo genérico de 500 (ver
+ * `MASKED_INTERNAL_ERROR_BODY` en el mapper del adaptador de entrada)
  * para no filtrar detalles internos, y se loguea como `error`.
  *
  * @example
  * ```typescript
  * export class DatabaseConnectionErrorException extends TechnicalError {
- *   static readonly metadata = { status: 500, errorCode: 5000 }
+ *   static readonly metadata = { errorCode: 5000 }
  *   static readonly title = 'Error de conexión a base de datos'
  *
  *   readonly type = 'DatabaseConnectionErrorException'

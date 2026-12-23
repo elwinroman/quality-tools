@@ -12,7 +12,7 @@ export class TokenExpiredException extends BusinessError {
   readonly type = 'TokenExpiredException'
   static readonly title = 'Autenticación expirada'
   readonly detail: string
-  static readonly metadata = { status: 401, errorCode: 2003, logLevel: 'debug' as const }
+  static readonly metadata = { errorCode: 2003, logLevel: 'debug' as const }
 
   constructor(tokenType: string) {
     super(`[auth] Token expirado: ${tokenType}`)

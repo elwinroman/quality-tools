@@ -4,7 +4,7 @@ export class DatabaseTransactionErrorException extends TechnicalError {
   readonly type = 'DatabaseTransactionErrorException'
   static readonly title = 'Error en transacción de base de datos'
   readonly detail: string
-  static readonly metadata = { status: 500, errorCode: 5004 }
+  static readonly metadata = { errorCode: 5004 }
 
   constructor(code: string, message: string, cause?: Error) {
     super(`[db] Error en transacción: ${code} - ${message}`, cause)

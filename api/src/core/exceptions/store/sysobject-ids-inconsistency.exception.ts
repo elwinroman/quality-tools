@@ -4,7 +4,7 @@ export class SysobjectIdsInconsistencyException extends TechnicalError {
   readonly type = 'SysobjectIdsInconsistencyException'
   static readonly title = 'Inconsistencia en los IDs de objetos'
   readonly detail: string
-  static readonly metadata = { status: 500, errorCode: 5300 }
+  static readonly metadata = { errorCode: 5300 }
 
   constructor(expected: number, received: number) {
     super(`[store] Inconsistencia en la recuperación de IDs: se esperaban ${expected} IDs y se recibieron ${received}`)

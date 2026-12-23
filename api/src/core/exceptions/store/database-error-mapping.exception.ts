@@ -4,7 +4,7 @@ export class DatabaseErrorMappingException extends TechnicalError {
   readonly type = 'DatabaseErrorMappingException'
   static readonly title = 'Error de base de datos no clasificado'
   readonly detail: string
-  static readonly metadata = { status: 500, errorCode: 5005 }
+  static readonly metadata = { errorCode: 5005 }
 
   constructor(code: string, message: string, cause?: Error) {
     super(`[db] Error de base de datos no clasificado: ${code} - ${message}`, cause)

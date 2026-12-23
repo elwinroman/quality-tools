@@ -4,7 +4,7 @@ export class CacheCredentialNotFoundException extends TechnicalError {
   readonly type = 'CacheCredentialNotFoundException'
   static readonly title = 'Credenciales no encontradas en caché'
   readonly detail: string
-  static readonly metadata = { status: 500, errorCode: 5101 }
+  static readonly metadata = { errorCode: 5101 }
 
   constructor(userId: number) {
     super(`[cache] Credenciales no encontradas para usuario: ${userId}`)

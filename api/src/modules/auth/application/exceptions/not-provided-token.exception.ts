@@ -4,7 +4,7 @@ export class NotProvidedTokenException extends BusinessError {
   readonly type = 'NotProvidedTokenException'
   static readonly title = 'Token de autenticación requerido'
   readonly detail: string
-  static readonly metadata = { status: 401, errorCode: 2004 }
+  static readonly metadata = { errorCode: 2004 }
 
   constructor(tokenType: string) {
     super(`[auth] Token no proporcionado: ${tokenType}`)
