@@ -1,5 +1,6 @@
 import type { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
-import { CurrentStore, ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
+import { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
+import { CurrentStore } from '@shared/domain/current-store'
 
 /**
  * Proxy driving hacia la resolución del store activo: traduce el contexto de

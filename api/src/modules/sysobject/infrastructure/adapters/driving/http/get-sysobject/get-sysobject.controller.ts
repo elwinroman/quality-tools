@@ -1,4 +1,4 @@
-import { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
+import { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
 import { ForRetrievingSysObject } from '@sysobject/domain/ports/driving/for-retrieving-sysobject.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { NextFunction, Request, Response } from 'express'

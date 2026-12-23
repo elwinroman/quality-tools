@@ -1,5 +1,5 @@
-import { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import { ForResolvingUserServer } from '@auth/domain/ports/driving/for-resolving-user-server.port'
+import { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
 import { ForManagingFavoritos } from '@favorito/domain/ports/driving/for-managing-favoritos.port'
 import { FavoriteScopeContext, FavoritoInput } from '@favorito/domain/schemas/favorito'
 import { ValidTypeSysObject } from '@sysobject/domain/schemas/sysobject'

@@ -1,5 +1,5 @@
-import type { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
+import type { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
 import type { SqlCommand } from '@core/store/schemas/query'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import {
