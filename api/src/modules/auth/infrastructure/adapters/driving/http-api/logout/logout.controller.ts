@@ -1,6 +1,6 @@
 import { NotProvidedTokenException } from '@auth/application/exceptions'
-import { TokenTypeEnum } from '@auth/domain/ports/driven/for-creating-tokens.port'
 import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
+import { TokenTypeEnum } from '@auth/domain/schemas/token'
 import { extractBearerToken } from '@platform/utils'
 import { NextFunction, Request, Response } from 'express'
 

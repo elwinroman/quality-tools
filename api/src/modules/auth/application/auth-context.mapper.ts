@@ -1,4 +1,4 @@
-import type { AccessTokenDecoded, RefreshTokenDecoded } from '@auth/domain/ports/driven'
+import type { AccessTokenDecoded, RefreshTokenDecoded } from '@auth/domain/schemas/token'
 import type { LoggerAuthContext, LoggerAuthFailureReason, LoggerContextUpdate } from '@platform/observability/domain/logger-context'
 
 /**

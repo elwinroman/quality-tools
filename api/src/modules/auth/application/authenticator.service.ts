@@ -1,6 +1,6 @@
-import { NewTokens } from '@auth/domain/ports/driven/for-creating-tokens.port'
 import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
+import { NewTokens } from '@auth/domain/schemas/token'
 import { StoreUserSchema } from '@shared/domain/store'
 
 import { CheckSessionUseCase, LoginUseCase, LogoutUseCase, RefreshTokenUseCase } from './use-cases'
