@@ -83,7 +83,6 @@ describe('SwitchDatabaseUseCase', () => {
     await expect(execution).rejects.toBeInstanceOf(BusinessError)
     await expect(execution).rejects.toMatchObject({
       type: 'SelectedDatabaseConflictException',
-      status: 409,
       errorCode: 2002,
     })
     expect(logger.info).not.toHaveBeenCalled()

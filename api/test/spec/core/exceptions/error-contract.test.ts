@@ -11,9 +11,7 @@ import { CacheConnectionErrorException } from '@core/exceptions/cache/cache-conn
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
 import { DecryptionException } from '@core/exceptions/decryption.exception'
 import { ForbiddenException } from '@core/exceptions/http/forbidden.exception'
-import { InternalServerErrorException } from '@core/exceptions/http/internal-server-error.exception'
 import { RouteNotFoundException } from '@core/exceptions/http/route-not-found.exception'
-import { SafeInternalServerErrorException } from '@core/exceptions/http/safe-internal-error.exception'
 import { UnauthorizedException } from '@core/exceptions/http/unauthorized.exception'
 import { ValidationException } from '@core/exceptions/http/validation.exception'
 import { DatabaseConnectionErrorException } from '@core/exceptions/store/database-connection-error.exception'
@@ -23,6 +21,8 @@ import { DatabaseRequestErrorException } from '@core/exceptions/store/database-r
 import { DatabaseTransactionErrorException } from '@core/exceptions/store/database-transaction-error.exception'
 import { SysobjectIdsInconsistencyException } from '@core/exceptions/store/sysobject-ids-inconsistency.exception'
 import { TechnicalError } from '@core/exceptions/technical-error'
+import { STATUS_BY_ERROR_TYPE, toHttpStatus } from '@core/middlewares/error-to-http.mapper'
+import { QueryStoreUnavailableException } from '@sql-diagnostics/application/exceptions/query-store-unavailable.exception'
 import { RegisterSearchLogErrorException } from '@sysobject/application/exceptions/register-search-log-error.exception'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
@@ -32,8 +32,8 @@ import { describe, expect, it } from 'vitest'
  * Base classes the global error middleware routes on.
  *
  * `business` errors are exposed to the client with their own
- * `status`/`errorCode`/`detail`; `technical` errors are masked behind a
- * SafeInternalServerErrorException. Extending the wrong base silently changes
+ * `errorCode`/`detail`; `technical` errors are masked behind a generic 500 body.
+ * Extending the wrong base silently changes
  * whether `detail` reaches the client, so every case asserts both the expected
  * base and the absence of the other one.
  */
@@ -191,17 +191,6 @@ const errorContractCases: ErrorContractCase[] = [
 
   // Former domain-layer exceptions: classified by nature (see each case).
   {
-    name: 'InternalServerErrorException',
-    nature: 'technical',
-    create: () => new InternalServerErrorException(),
-    status: 500,
-    errorCode: 1002,
-    title: 'Error interno del sistema',
-    type: 'InternalServerErrorException',
-    detail: 'Ha ocurrido un error inesperado. Intente nuevamente más tarde o contacte con soporte si el problema persiste.',
-    message: '[internal] Error interno del sistema',
-  },
-  {
     name: 'SysObjectNotFoundException',
     nature: 'business',
     create: () => new SysObjectNotFoundException(123),
@@ -294,17 +283,6 @@ const errorContractCases: ErrorContractCase[] = [
     message: '[auth] Acceso denegado por falta de autorización',
   },
   {
-    name: 'SafeInternalServerErrorException',
-    nature: 'technical',
-    create: () => new SafeInternalServerErrorException(),
-    status: 500,
-    errorCode: 1003,
-    title: 'Error interno del sistema',
-    type: 'SafeInternalServerErrorException',
-    detail: 'No pudimos completar la operación. Por favor, contacta con el administrador.',
-    message: '[internal] Error interno encapsulado',
-  },
-  {
     name: 'ForbiddenException',
     nature: 'business',
     create: () => new ForbiddenException(),
@@ -360,18 +338,34 @@ const errorContractCases: ErrorContractCase[] = [
     detail: 'La sesión cambió en otra pestaña o dispositivo antes de confirmar el cambio. Vuelve a intentar el cambio de base de datos.',
     message: '[auth] Conflicto al cambiar de base de datos: la sesión fue modificada durante la operación',
   },
+  {
+    name: 'QueryStoreUnavailableException',
+    nature: 'business',
+    create: () => new QueryStoreUnavailableException('missing_configuration'),
+    status: 409,
+    errorCode: 6000,
+    title: 'Query Store no disponible',
+    type: 'QueryStoreUnavailableException',
+    detail: 'No se pudo obtener la configuración de Query Store para la base de datos actual.',
+    message: '[sql-diagnostics] Query Store no disponible: missing_configuration',
+  },
 ]
 
 describe('Contrato de errores de la API', () => {
   describe.each(errorContractCases)('$name', ({ nature, create, status, errorCode, title, type, detail, message, logLevel }) => {
-    it('expone status, errorCode, título y tipo propios', () => {
+    it('expone errorCode, título y tipo propios', () => {
       const error = create()
 
-      expect(error.status).toBe(status)
       expect(error.errorCode).toBe(errorCode)
       expect(error.title).toBe(title)
       expect(error.type).toBe(type)
-      expect(error.metadata).toEqual(logLevel === undefined ? { status, errorCode } : { status, errorCode, logLevel })
+      expect(error.metadata).toEqual(logLevel === undefined ? { errorCode } : { errorCode, logLevel })
+    })
+
+    it('mapea a su status HTTP vía el mapper del adaptador', () => {
+      const error = create()
+
+      expect(toHttpStatus(error)).toBe(status)
     })
 
     it('construye el detail público y el mensaje interno esperados', () => {
@@ -390,5 +384,13 @@ describe('Contrato de errores de la API', () => {
         expect(error instanceof BASE_CLASSES[otherNature]).toBe(false)
       }
     })
+  })
+
+  it('todo error de negocio tiene una entrada explícita en el mapper (sin caer en el fallback 400)', () => {
+    const businessTypes = errorContractCases.filter(c => c.nature === 'business').map(c => c.type)
+
+    for (const type of businessTypes) {
+      expect(STATUS_BY_ERROR_TYPE[type]).toBeDefined()
+    }
   })
 })

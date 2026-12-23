@@ -1,16 +1,17 @@
+import { toHttpStatus } from '@core/middlewares/error-to-http.mapper'
 import { QueryStoreUnavailableException } from '@sql-diagnostics/application/exceptions/query-store-unavailable.exception'
 import { QueryStoreActualStateList } from '@sql-diagnostics/domain/schemas/query-store-options'
 import { describe, expect, it } from 'vitest'
 
 describe('QueryStoreUnavailableException', () => {
-  it('exposes the shared 409 metadata', () => {
+  it('exposes the shared metadata and maps to 409 via the adapter mapper', () => {
     const error = new QueryStoreUnavailableException('missing_configuration')
 
     expect(error).toMatchObject({
       type: 'QueryStoreUnavailableException',
-      status: 409,
       errorCode: 6000,
     })
+    expect(toHttpStatus(error)).toBe(409)
   })
 
   it('explains a missing configuration', () => {

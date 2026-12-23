@@ -1,13 +1,9 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
+import { BusinessError } from '@core/exceptions/business-error'
 import { CacheCredentialNotFoundException } from '@core/exceptions/cache/cache-credential-not-found.exception'
-import {
-  ForbiddenException,
-  RouteNotFoundException,
-  SafeInternalServerErrorException,
-  UnauthorizedException,
-  ValidationException,
-} from '@core/exceptions/http'
-import { InternalServerErrorException } from '@core/exceptions/http/internal-server-error.exception'
+import { ForbiddenException, RouteNotFoundException, UnauthorizedException, ValidationException } from '@core/exceptions/http'
+import { TechnicalError } from '@core/exceptions/technical-error'
+import { STATUS_BY_ERROR_TYPE } from '@core/middlewares/error-to-http.mapper'
 import { z } from 'zod'
 
 extendZodWithOpenApi(z)
@@ -76,8 +72,9 @@ type ErrorResponseConfig = Record<
  * Todas las excepciones del sistema deben tener esta estructura.
  */
 interface ExceptionClass {
-  readonly metadata: { status: number; errorCode: number }
+  readonly metadata: { errorCode: number; logLevel?: unknown }
   readonly title: string
+  prototype: object
 }
 
 /** Registro de excepciones del sistema, poblado por core y por cada módulo. */
@@ -94,8 +91,6 @@ export function registerException(name: string, exceptionClass: ExceptionClass, 
 // --- Excepciones globales de core ---
 registerException('ValidationException', ValidationException, 'Algunos campos no cumplen con el formato esperado.')
 registerException('RouteNotFoundException', RouteNotFoundException, 'La dirección solicitada no existe o no está disponible.')
-registerException('InternalServerErrorException', InternalServerErrorException, 'Ha ocurrido un error inesperado.')
-registerException('SafeInternalServerErrorException', SafeInternalServerErrorException, 'No pudimos completar la operación.')
 registerException('UnauthorizedException', UnauthorizedException, 'No tienes los permisos necesarios para acceder a este recurso.')
 registerException('ForbiddenException', ForbiddenException, 'Tu cuenta no tiene permisos suficientes para esta acción.')
 registerException(
@@ -119,8 +114,12 @@ export function errorResponses(...exceptionNames: string[]): ErrorResponseConfig
     const entry = exceptionRegistry.get(name)
     if (!entry) throw new Error(`[swagger] La excepción "${name}" no está registrada.`)
 
+    const prototype = entry.class.prototype
+    const status =
+      prototype instanceof TechnicalError ? 500 : prototype instanceof BusinessError ? (STATUS_BY_ERROR_TYPE[name] ?? 400) : 500
+
     const info = {
-      status: entry.class.metadata.status,
+      status,
       errorCode: entry.class.metadata.errorCode,
       title: entry.class.title,
       detail: entry.detail,

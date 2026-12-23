@@ -19,7 +19,7 @@ export class QueryStoreUnavailableException extends BusinessError {
   readonly type = 'QueryStoreUnavailableException'
   static readonly title = 'Query Store no disponible'
   readonly detail: string
-  static readonly metadata = { status: 409, errorCode: 6000 }
+  static readonly metadata = { errorCode: 6000 }
 
   constructor(reason: QueryStoreUnavailableReason) {
     super(`[sql-diagnostics] Query Store no disponible: ${reason}`)
