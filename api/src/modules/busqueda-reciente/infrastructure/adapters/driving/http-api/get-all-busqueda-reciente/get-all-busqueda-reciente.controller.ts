@@ -1,6 +1,6 @@
-import { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import { ForManagingBusquedaReciente } from '@busqueda-reciente/domain/ports/driving/for-managing-busqueda-reciente.port'
 import { BusquedaRecienteFilter } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
+import { ForResolvingCurrentStore } from '@core/store/ports/for-resolving-current-store.port'
 import { TypeSysObject } from '@sysobject/domain/schemas/sysobject'
 import { NextFunction, Request, Response } from 'express'
 
