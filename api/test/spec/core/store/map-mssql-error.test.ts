@@ -4,7 +4,8 @@ import { DatabasePreparedStatementErrorException } from '@core/exceptions/store/
 import { DatabaseRequestErrorException } from '@core/exceptions/store/database-request-error.exception'
 import { DatabaseTransactionErrorException } from '@core/exceptions/store/database-transaction-error.exception'
 import { toHttpStatus } from '@core/middlewares/error-to-http.mapper'
-import { mapMSSQLError } from '@core/store/mssql/map-mssql-error.mapper'
+import { mapMSSQLError, translateMssqlError } from '@core/store/mssql/map-mssql-error.mapper'
+import { CredentialOrigin } from '@shared/domain/credential-origin'
 import sql from 'mssql'
 import { describe, expect, it } from 'vitest'
 
@@ -58,5 +59,28 @@ describe('mapMSSQLError', () => {
 
     expect(toHttpStatus(mapped)).toBe(500)
     expect(mapped.errorCode).toBe(5005)
+  })
+})
+
+describe('translateMssqlError', () => {
+  it('clasifica un ConnectionError como técnico cuando no hay traductor de negocio registrado', () => {
+    const translated = translateMssqlError(new sql.ConnectionError('login fallido', 'ELOGIN'), {
+      origin: CredentialOrigin.User,
+      code: 'ELOGIN',
+    })
+
+    expect(translated).toBeInstanceOf(DatabaseConnectionErrorException)
+  })
+
+  it('clasifica un RequestError como técnico sin context', () => {
+    const translated = translateMssqlError(new sql.RequestError('consulta inválida', 'EREQUEST'))
+
+    expect(translated).toBeInstanceOf(DatabaseRequestErrorException)
+  })
+
+  it('devuelve intacto un error que no proviene de MSSQL', () => {
+    const error = new Error('fallo ajeno')
+
+    expect(translateMssqlError(error)).toBe(error)
   })
 })

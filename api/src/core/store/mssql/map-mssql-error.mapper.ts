@@ -6,7 +6,10 @@ import {
   DatabaseTransactionErrorException,
 } from '@core/exceptions'
 import { TechnicalError } from '@core/exceptions/technical-error'
+import { CredentialOrigin } from '@shared/domain/credential-origin'
 import sql from 'mssql'
+
+import { type ConnectionErrorContext, translateConnectionError } from '../connection-error-translator'
 
 /**
  * Determina si un error proviene realmente de MSSQL.
@@ -49,4 +52,23 @@ export function mapMSSQLError(
   if (err instanceof sql.TransactionError) return new DatabaseTransactionErrorException(code, message)
 
   return new DatabaseErrorMappingException(code, message, err)
+}
+
+/**
+ * Traduce un error crudo de MSSQL a un error de dominio.
+ *
+ * Solo una conexión con credenciales del usuario (origin: User) puede ser un
+ * error de negocio (login): se consulta al traductor registrado. Todo lo demás
+ * —credenciales de la aplicación, o errores de query/ejecución— se clasifica
+ * como error técnico. Un error que no proviene de MSSQL se devuelve intacto.
+ */
+export function translateMssqlError(err: unknown, context?: ConnectionErrorContext): unknown {
+  if (!context) return isMSSQLError(err) ? mapMSSQLError(err) : err
+
+  if (context.origin === CredentialOrigin.User) {
+    const business = translateConnectionError(err, context)
+    if (business !== null) return business
+  }
+
+  return isMSSQLError(err) ? mapMSSQLError(err) : err
 }

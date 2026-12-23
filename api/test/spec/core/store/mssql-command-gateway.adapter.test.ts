@@ -1,3 +1,5 @@
+import { DatabaseRequestErrorException } from '@core/exceptions/store/database-request-error.exception'
+import { DatabaseTransactionErrorException } from '@core/exceptions/store/database-transaction-error.exception'
 import { MssqlCommandGateway } from '@core/store/mssql/mssql-command-gateway.adapter'
 import type { MSSQLConnection } from '@core/store/mssql/mssql-connection'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
@@ -81,25 +83,25 @@ describe('MssqlCommandGateway', () => {
     expect(request.query).toHaveBeenCalledWith('INSERT INTO dbo.LogBusqueda DEFAULT VALUES')
   })
 
-  it('debería propagar crudo un error de una escritura suelta, sin envolverlo', async () => {
+  it('debería traducir un error de una escritura suelta a DatabaseRequestErrorException', async () => {
     const original = Object.assign(new sql.RequestError('escritura rechazada', 'EREQUEST'), { number: 208 })
     request.query.mockRejectedValue(original)
     const gateway = new MssqlCommandGateway(connection)
 
     const operation = gateway.execute({ store, statement: 'INSERT INTO dbo.LogBusqueda DEFAULT VALUES' })
 
-    await expect(operation).rejects.toBe(original)
-    await expect(operation).rejects.toBeInstanceOf(sql.RequestError)
+    await expect(operation).rejects.toBeInstanceOf(DatabaseRequestErrorException)
   })
 
-  it('debería anotar la operación execute sobre el error crudo de una escritura', async () => {
+  it('debería anotar la operación execute sobre el error traducido de una escritura', async () => {
     const original = new sql.RequestError('escritura rechazada', 'EREQUEST')
     request.query.mockRejectedValue(original)
     const gateway = new MssqlCommandGateway(connection)
 
-    await expect(gateway.execute({ store, statement: 'INSERT INTO dbo.LogBusqueda DEFAULT VALUES' })).rejects.toBe(original)
-
-    expect(original).toMatchObject({ operation: 'execute', statement: 'INSERT INTO dbo.LogBusqueda DEFAULT VALUES' })
+    await expect(gateway.execute({ store, statement: 'INSERT INTO dbo.LogBusqueda DEFAULT VALUES' })).rejects.toMatchObject({
+      operation: 'execute',
+      statement: 'INSERT INTO dbo.LogBusqueda DEFAULT VALUES',
+    })
   })
 
   it('debería anotar el statement en una escritura transaccional que falla', async () => {
@@ -109,9 +111,7 @@ describe('MssqlCommandGateway', () => {
 
     await expect(
       gateway.runInTransaction(store, ctx => ctx.execute({ statement: 'INSERT INTO dbo.LogBusqueda DEFAULT VALUES' })),
-    ).rejects.toBe(original)
-
-    expect(original).toMatchObject({ operation: 'execute', statement: 'INSERT INTO dbo.LogBusqueda DEFAULT VALUES' })
+    ).rejects.toMatchObject({ operation: 'execute', statement: 'INSERT INTO dbo.LogBusqueda DEFAULT VALUES' })
   })
 
   it('debería respetar connect, construcción, begin, escritura y commit en ese orden', async () => {
@@ -136,7 +136,7 @@ describe('MssqlCommandGateway', () => {
     )
   })
 
-  it('debería hacer rollback ante un fallo de begin, sin ejecutar trabajo ni commit, y propagar el error crudo', async () => {
+  it('debería hacer rollback ante un fallo de begin, sin ejecutar trabajo ni commit, y traducir a DatabaseTransactionErrorException', async () => {
     const original = new sql.TransactionError('begin rechazado', 'EBEGIN')
     transactionControl.begin.mockRejectedValue(original)
     const work = vi.fn()
@@ -144,14 +144,14 @@ describe('MssqlCommandGateway', () => {
 
     const operation = gateway.runInTransaction(store, work)
 
-    await expect(operation).rejects.toBe(original)
+    await expect(operation).rejects.toBeInstanceOf(DatabaseTransactionErrorException)
     expect(work).not.toHaveBeenCalled()
     expect(transactionControl.constructRequest).not.toHaveBeenCalled()
     expect(transactionControl.commit).not.toHaveBeenCalled()
     expect(transactionControl.rollback).toHaveBeenCalledTimes(1)
   })
 
-  it('debería hacer rollback tras un fallo de commit y preservar ese error crudo', async () => {
+  it('debería hacer rollback tras un fallo de commit y traducir a DatabaseTransactionErrorException', async () => {
     const original = new sql.TransactionError('commit rechazado', 'ECOMMIT')
     transactionControl.commit.mockRejectedValue(original)
     const work = vi.fn(async () => 'resultado')
@@ -159,7 +159,7 @@ describe('MssqlCommandGateway', () => {
 
     const operation = gateway.runInTransaction(store, work)
 
-    await expect(operation).rejects.toBe(original)
+    await expect(operation).rejects.toBeInstanceOf(DatabaseTransactionErrorException)
     expect(transactionControl.rollback).toHaveBeenCalledTimes(1)
     expectCallOrder(
       work.mock.invocationCallOrder[0],
@@ -194,7 +194,7 @@ describe('MssqlCommandGateway', () => {
     expect(transactionControl.commit).not.toHaveBeenCalled()
   })
 
-  it('debería preservar el error crudo de escritura cuando también falla el rollback', async () => {
+  it('debería traducir el error de escritura a DatabaseRequestErrorException cuando también falla el rollback', async () => {
     const original = new sql.RequestError('trabajo rechazado', 'EREQUEST')
     const rollbackError = new sql.TransactionError('rollback rechazado', 'EROLLBACK')
     transactionControl.request.query.mockRejectedValue(original)
@@ -203,7 +203,7 @@ describe('MssqlCommandGateway', () => {
 
     const operation = gateway.runInTransaction(store, ctx => ctx.execute({ statement: 'INSERT INTO dbo.LogBusqueda DEFAULT VALUES' }))
 
-    await expect(operation).rejects.toBe(original)
+    await expect(operation).rejects.toBeInstanceOf(DatabaseRequestErrorException)
     expect(transactionControl.rollback).toHaveBeenCalledTimes(1)
   })
 })

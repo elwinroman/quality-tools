@@ -5,6 +5,7 @@ import sql from 'mssql'
 import type { CommandTransactionContext, ForCommanding } from '../ports/for-commanding.port'
 import { annotateDatabaseError } from '../schemas/database-error'
 import type { QueryResult, SqlCommand, TransactionCommand } from '../schemas/query'
+import { translateMssqlError } from './map-mssql-error.mapper'
 import { bindParameters } from './map-mssql-parameter.mapper'
 import type { MSSQLConnection } from './mssql-connection'
 
@@ -26,8 +27,9 @@ export class MssqlCommandGateway implements ForCommanding {
       const result = await request.query<T>(command.statement)
       return { rows: result.recordset, recordsets: result.recordsets, rowsAffected: result.rowsAffected }
     } catch (err) {
-      annotateDatabaseError(err, 'execute', command.statement)
-      throw err
+      const error = translateMssqlError(err)
+      annotateDatabaseError(error, 'execute', command.statement)
+      throw error
     }
   }
 
@@ -64,7 +66,7 @@ export class MssqlCommandGateway implements ForCommanding {
         }
       }
 
-      throw err
+      throw translateMssqlError(err)
     }
   }
 
@@ -76,8 +78,9 @@ export class MssqlCommandGateway implements ForCommanding {
       const result = await request.query<T>(command.statement)
       return { rows: result.recordset, recordsets: result.recordsets, rowsAffected: result.rowsAffected }
     } catch (err) {
-      annotateDatabaseError(err, 'execute', command.statement)
-      throw err
+      const error = translateMssqlError(err)
+      annotateDatabaseError(error, 'execute', command.statement)
+      throw error
     }
   }
 }

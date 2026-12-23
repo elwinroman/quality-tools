@@ -25,19 +25,18 @@ describe('authConnectionErrorTranslator', () => {
     expect((error as InvalidCredentialsException).detail).toContain('No se encontró el servidor.')
   })
 
-  it('propaga el error crudo cuando las credenciales son de la aplicación', () => {
-    const original = new sql.ConnectionError('Login failed', 'ELOGIN')
+  it('devuelve null cuando las credenciales son de la aplicación', () => {
+    const error = authConnectionErrorTranslator.translate(new sql.ConnectionError('Login failed', 'ELOGIN'), {
+      origin: CredentialOrigin.Application,
+      code: 'ELOGIN',
+    })
 
-    const error = authConnectionErrorTranslator.translate(original, { origin: CredentialOrigin.Application, code: 'ELOGIN' })
-
-    expect(error).toBe(original)
+    expect(error).toBeNull()
   })
 
-  it('propaga el error crudo cuando no es un ConnectionError', () => {
-    const original = new Error('boom')
+  it('devuelve null cuando no es un ConnectionError', () => {
+    const error = authConnectionErrorTranslator.translate(new Error('boom'), { origin: CredentialOrigin.User })
 
-    const error = authConnectionErrorTranslator.translate(original, { origin: CredentialOrigin.User })
-
-    expect(error).toBe(original)
+    expect(error).toBeNull()
   })
 })

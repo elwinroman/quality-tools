@@ -1,4 +1,5 @@
 import { InvalidCredentialsException } from '@auth/domain/exceptions/invalid-credentials.exception'
+import { DatabaseRequestErrorException } from '@core/exceptions/store/database-request-error.exception'
 import type { MSSQLConnection } from '@core/store/mssql/mssql-connection'
 import { MssqlQueryGateway } from '@core/store/mssql/mssql-query-gateway.adapter'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
@@ -58,27 +59,25 @@ describe('MssqlQueryGateway', () => {
     expect(request.execute).toHaveBeenCalledWith('dbo.Procedimiento')
   })
 
-  it('debería propagar crudo un error de query de MSSQL, sin envolverlo', async () => {
+  it('debería traducir un error de query de MSSQL a DatabaseRequestErrorException', async () => {
     const original = Object.assign(new sql.RequestError('consulta rechazada', 'EREQUEST'), { number: 208 })
     request.query.mockRejectedValue(original)
     const gateway = new MssqlQueryGateway(connection)
 
     const operation = gateway.query({ store, statement: 'SELECT 1' })
 
-    await expect(operation).rejects.toBe(original)
-    await expect(operation).rejects.toBeInstanceOf(sql.RequestError)
-    await expect(operation).rejects.toMatchObject({ code: 'EREQUEST', number: 208 })
+    await expect(operation).rejects.toBeInstanceOf(DatabaseRequestErrorException)
+    await expect(operation).rejects.toMatchObject({ type: 'DatabaseRequestErrorException', errorCode: 5002 })
   })
 
-  it('debería propagar crudo un error de stored procedure de lectura, sin envolverlo', async () => {
+  it('debería traducir un error de stored procedure de lectura a DatabaseRequestErrorException', async () => {
     const original = Object.assign(new sql.RequestError('procedimiento rechazado', 'EREQUEST'), { number: 208 })
     request.execute.mockRejectedValue(original)
     const gateway = new MssqlQueryGateway(connection)
 
     const operation = gateway.queryStoredProcedure({ store, procedure: 'dbo.Procedimiento' })
 
-    await expect(operation).rejects.toBe(original)
-    await expect(operation).rejects.toBeInstanceOf(sql.RequestError)
+    await expect(operation).rejects.toBeInstanceOf(DatabaseRequestErrorException)
   })
 
   it('debería propagar crudo un error desconocido de una operación de base de datos', async () => {
@@ -101,24 +100,26 @@ describe('MssqlQueryGateway', () => {
     await expect(operation).rejects.toBe(original)
   })
 
-  it('debería anotar el statement y la operación sobre el error crudo de query', async () => {
+  it('debería anotar el statement y la operación sobre el error traducido', async () => {
     const original = new sql.RequestError('consulta rechazada', 'EREQUEST')
     request.query.mockRejectedValue(original)
     const gateway = new MssqlQueryGateway(connection)
 
-    await expect(gateway.query({ store, statement: 'SELECT 1' })).rejects.toBe(original)
-
-    expect(original).toMatchObject({ operation: 'query', statement: 'SELECT 1' })
+    await expect(gateway.query({ store, statement: 'SELECT 1' })).rejects.toMatchObject({
+      operation: 'query',
+      statement: 'SELECT 1',
+    })
   })
 
-  it('debería anotar la operación query sobre el error crudo de un stored procedure de lectura', async () => {
+  it('debería anotar la operación query sobre el error traducido de un stored procedure de lectura', async () => {
     const original = new sql.RequestError('procedimiento rechazado', 'EREQUEST')
     request.execute.mockRejectedValue(original)
     const gateway = new MssqlQueryGateway(connection)
 
-    await expect(gateway.queryStoredProcedure({ store, procedure: 'dbo.Procedimiento' })).rejects.toBe(original)
-
-    expect(original).toMatchObject({ operation: 'query', statement: 'dbo.Procedimiento' })
+    await expect(gateway.queryStoredProcedure({ store, procedure: 'dbo.Procedimiento' })).rejects.toMatchObject({
+      operation: 'query',
+      statement: 'dbo.Procedimiento',
+    })
   })
 
   it('debería anotar solo operación y statement, sin copiar credenciales ni parámetros', async () => {
@@ -126,21 +127,21 @@ describe('MssqlQueryGateway', () => {
     request.query.mockRejectedValue(original)
     const gateway = new MssqlQueryGateway(connection)
 
-    await expect(
-      gateway.query({
+    const error = (await gateway
+      .query({
         store,
         statement: 'SELECT * FROM sys.objects WHERE object_id = @id',
         parameters: [{ name: 'id', type: { kind: 'integer' }, value: VALOR_PARAMETRO_SENSIBLE }],
-      }),
-    ).rejects.toBe(original)
+      })
+      .catch(caught => caught)) as Error & { operation?: string; statement?: string }
 
-    expect(original).toMatchObject({
+    expect(error).toMatchObject({
       operation: 'query',
       statement: 'SELECT * FROM sys.objects WHERE object_id = @id',
     })
     // la anotación nunca copia el comando completo: credenciales y parámetros quedan fuera del error
-    expect(original).not.toHaveProperty('credentials')
-    expect(original).not.toHaveProperty('password')
-    expect(JSON.stringify(original)).not.toContain(String(VALOR_PARAMETRO_SENSIBLE))
+    expect(error).not.toHaveProperty('credentials')
+    expect(error).not.toHaveProperty('password')
+    expect(JSON.stringify(error)).not.toContain(String(VALOR_PARAMETRO_SENSIBLE))
   })
 })
