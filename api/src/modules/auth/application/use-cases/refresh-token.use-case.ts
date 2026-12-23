@@ -29,8 +29,8 @@ export class RefreshTokenUseCase {
 
     // intenta recuperar las credenciales de sesión del usuario.
     // si no existen, es probable que el almacén de sesiones se haya limpiado (p. ej. reinicio de infraestructura, eliminación accidental, etc.).
-    const cacheCredentials = await this.storingSessionCredentials.find(decoded.user_id, decoded.session_id)
-    if (!cacheCredentials) {
+    const sessionCredentials = await this.storingSessionCredentials.find(decoded.user_id, decoded.session_id)
+    if (!sessionCredentials) {
       this.loggerContext.set(toAuthContext(decoded, 'failed', 'cache_credentials_not_found'))
 
       // invalida el refresh token para proteger el sistema de envío de errores ya que no se encuentra la credencial asociada
