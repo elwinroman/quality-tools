@@ -30,9 +30,9 @@ export class VerifyAccessTokenUseCase implements ForVerifyingAccessToken {
 
     // intenta recuperar las credenciales de sesión del usuario.
     // si no existen, es probable que el almacén de sesiones se haya limpiado (p. ej. reinicio de infraestructura, eliminación accidental, etc.).
-    const cacheCredentials = await this.storingSessionCredentials.find(decoded.user_id, decoded.session_id)
+    const sessionCredentials = await this.storingSessionCredentials.find(decoded.user_id, decoded.session_id)
 
-    if (!cacheCredentials) {
+    if (!sessionCredentials) {
       this.loggerContext.set(toAuthContext(decoded, 'failed', 'cache_credentials_not_found'))
 
       // invalida el access token para proteger el sistema de envío de errores ya que no se encuentra la credencial asociada
