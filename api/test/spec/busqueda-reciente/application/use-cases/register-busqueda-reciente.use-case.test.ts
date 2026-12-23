@@ -58,7 +58,7 @@ describe('RegisterBusquedaRecienteUseCase', () => {
       const { logger, infoCalls } = createFakeLogger()
       const useCase = new RegisterBusquedaRecienteUseCase(storingBusquedaReciente, logger)
 
-      await expect(useCase.execute(BUSQUEDA_INPUT)).resolves.toBeUndefined()
+      await expect(useCase.registerBusquedaReciente(BUSQUEDA_INPUT)).resolves.toBeUndefined()
 
       expect(received).toEqual([BUSQUEDA_INPUT])
       // El arreglo sólo captura nivel `info`: fija a la vez el nivel, el mensaje y el payload del evento.
