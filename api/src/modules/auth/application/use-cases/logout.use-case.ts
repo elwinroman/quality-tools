@@ -1,4 +1,5 @@
-import { ForRevokingTokens, ForVerifyingTokens, NewTokens } from '@auth/domain/ports/driven'
+import { ForRevokingTokens, ForVerifyingTokens } from '@auth/domain/ports/driven'
+import { NewTokens } from '@auth/domain/schemas/token'
 import { Logger } from '@platform/observability/domain/logger'
 import { LoggerContext } from '@platform/observability/domain/logger-context'
 

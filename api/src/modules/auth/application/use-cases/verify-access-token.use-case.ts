@@ -1,5 +1,6 @@
-import { AccessTokenDecoded, ForRevokingTokens, ForStoringSessionCredentials, ForVerifyingTokens } from '@auth/domain/ports/driven'
+import { ForRevokingTokens, ForStoringSessionCredentials, ForVerifyingTokens } from '@auth/domain/ports/driven'
 import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
+import { AccessTokenDecoded } from '@auth/domain/schemas/token'
 import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@platform/exceptions/http'
 import { Logger } from '@platform/observability/domain/logger'

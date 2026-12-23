@@ -1,14 +1,9 @@
 import { randomUUID } from 'node:crypto'
 
 import { TokenExpiredException } from '@auth/application/exceptions'
-import { ForCreatingTokens, TokenTypeEnum } from '@auth/domain/ports/driven/for-creating-tokens.port'
-import {
-  AccessTokenDecoded,
-  AccessTokenPayload,
-  ForVerifyingTokens,
-  RefreshTokenDecoded,
-  RefreshTokenPayload,
-} from '@auth/domain/ports/driven/for-verifying-tokens.port'
+import { ForCreatingTokens } from '@auth/domain/ports/driven/for-creating-tokens.port'
+import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-tokens.port'
+import { AccessTokenDecoded, AccessTokenPayload, RefreshTokenDecoded, RefreshTokenPayload, TokenTypeEnum } from '@auth/domain/schemas/token'
 import { UnauthorizedException } from '@platform/exceptions/http'
 import jwt, { JwtPayload } from 'jsonwebtoken'
 

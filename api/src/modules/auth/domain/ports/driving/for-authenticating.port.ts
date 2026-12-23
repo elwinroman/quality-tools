@@ -1,7 +1,6 @@
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
+import { NewTokens } from '@auth/domain/schemas/token'
 import { StoreUserSchema } from '@shared/domain/store'
-
-import { NewTokens } from '../driven/for-creating-tokens.port'
 
 /**
  * Capacidad "autenticar": ciclo de vida de la sesión del usuario.
