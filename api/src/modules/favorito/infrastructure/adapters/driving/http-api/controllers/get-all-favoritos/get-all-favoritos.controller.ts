@@ -1,5 +1,5 @@
-import { ForManagingUsers } from '@auth/domain/ports/driven/for-managing-users.port'
-import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
+import { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
+import { ForResolvingUserServer } from '@auth/domain/ports/driving/for-resolving-user-server.port'
 import { ForManagingFavoritos } from '@favorito/domain/ports/driving/for-managing-favoritos.port'
 import { FavoriteScopeContext, FavoritoFilter } from '@favorito/domain/schemas/favorito'
 import { TypeSysObject } from '@sysobject/domain/schemas/sysobject'
@@ -10,8 +10,8 @@ import { GetAllFavoritosQuery, GetAllFavoritosQuerySchema } from './get-all-favo
 export class GetAllFavoritosController {
   constructor(
     private readonly managingFavoritos: ForManagingFavoritos,
-    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
-    private readonly managingUsers: ForManagingUsers,
+    private readonly resolvingCurrentStore: ForResolvingCurrentStore,
+    private readonly resolvingUserServer: ForResolvingUserServer,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -21,22 +21,22 @@ export class GetAllFavoritosController {
       const dto: GetAllFavoritosQuery = GetAllFavoritosQuerySchema.parse({ type, limit })
 
       // credenciales de usuario e idUser
-      const { authContext, store } = await this.resolvingCurrentStoreContext.resolve()
+      const { userId, store } = await this.resolvingCurrentStore.resolve()
 
       // El contexto de alcance se resuelve server-side: servidor de la instancia del usuario
       // (cServer / @@SERVERNAME) y la base del store activo de la sesión.
-      const user = await this.managingUsers.getById(authContext.userId)
+      const serverName = await this.resolvingUserServer.resolve(userId)
 
-      if (!user) throw new Error('No se pudo resolver el servidor del usuario autenticado')
+      if (!serverName) throw new Error('No se pudo resolver el servidor del usuario autenticado')
 
       const context: FavoriteScopeContext = {
-        serverName: user.host,
+        serverName,
         databaseName: store.credentials.database,
       }
 
       const filter: FavoritoFilter = {
         type: dto.type as TypeSysObject,
-        idUser: authContext.userId,
+        idUser: userId,
         context,
       }
 

@@ -1,4 +1,4 @@
-import type { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
+import type { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import type { SqlCommand } from '@core/store/schemas/query'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
@@ -46,10 +46,10 @@ function createFixture(
     queryStoredProcedure: vi.fn(),
   }
   const resolve = vi.fn(async () => ({
-    authContext: { userId: 1, sessionId: 'session' },
     store: { credentials, origin: CredentialOrigin.User },
+    userId: 1,
   }))
-  const currentStoreContextResolver: ForResolvingCurrentStoreContext = { resolve }
+  const currentStoreContextResolver: ForResolvingCurrentStore = { resolve }
   const adapter = new MssqlQueryingQueryStoreAdapter(queryGateway, currentStoreContextResolver)
   return { adapter, query, resolve }
 }

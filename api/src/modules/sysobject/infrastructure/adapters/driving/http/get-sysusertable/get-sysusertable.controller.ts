@@ -1,4 +1,4 @@
-import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
+import { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import { ForRetrievingSysObject } from '@sysobject/domain/ports/driving/for-retrieving-sysobject.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { NextFunction, Request, Response } from 'express'
@@ -8,7 +8,7 @@ import { GetSysUsertableHttpDto, GetSysUsertableQuerySchema } from './get-sysuse
 export class GetSysUsertableController {
   constructor(
     private readonly retrievingSysObject: ForRetrievingSysObject,
-    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
+    private readonly resolvingCurrentStore: ForResolvingCurrentStore,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -17,10 +17,10 @@ export class GetSysUsertableController {
     try {
       const dto: GetSysUsertableHttpDto = GetSysUsertableQuerySchema.parse({ name, schema })
 
-      const { store, authContext } = await this.resolvingCurrentStoreContext.resolve()
+      const { store, userId } = await this.resolvingCurrentStore.resolve()
       const log: LogObjectContext = {
         databaseName: store.credentials.database,
-        idUser: authContext.userId,
+        idUser: userId,
       }
 
       const result = await this.retrievingSysObject.getSysUsertableBySchemaAndName(dto.schema, dto.name, log)

@@ -1,4 +1,4 @@
-import type { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
+import type { ForResolvingCurrentStore } from '@auth/domain/ports/driving/for-resolving-current-store.port'
 import type { ForQuerying } from '@core/store/ports/for-querying.port'
 import type { DatabaseParameter } from '@core/store/schemas/query'
 import { decodeRows } from '@core/utils/decode-recordset.util'
@@ -9,14 +9,14 @@ import { sysobjectIdRowMapper, SysObjectIdRowSchema } from './sysobject-id.mappe
 export class MssqlResolvingSysObjectIdsAdapter implements ForResolvingSysObjectIds {
   constructor(
     private readonly queryGateway: ForQuerying,
-    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
+    private readonly resolvingCurrentStore: ForResolvingCurrentStore,
   ) {}
 
   async findIDsByNameAndSchema(sysObjects: SysObjectIdentifier[]): Promise<(number | null)[]> {
     // con cero objetos no hay nada que resolver: se evita abrir conexión y el lote `VALUES ;` inválido
     if (sysObjects.length === 0) return []
 
-    const { store } = await this.resolvingCurrentStoreContext.resolve()
+    const { store } = await this.resolvingCurrentStore.resolve()
 
     // Los valores viajan como parámetros enlazados (nunca interpolados). Se arma una tabla `VALUES`
     // en lugar de `OPENJSON ... WITH (...)`: esa construcción producía "Incorrect syntax near '$.id'"
