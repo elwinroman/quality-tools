@@ -37,7 +37,7 @@ vi.mock('mssql', async importOriginal => {
     }
   }
 
-  const RequestMock = vi.fn((transaction: unknown) => {
+  const RequestMock = vi.fn(function (transaction: unknown) {
     transactionControl.constructRequest(transaction)
     return transactionControl.request
   })

@@ -25,7 +25,9 @@ vi.mock('@/config/enviroment', () => ({
 vi.mock('@opentelemetry/exporter-logs-otlp-grpc', () => ({ OTLPLogExporter: logExporterGrpc }))
 vi.mock('@opentelemetry/sdk-logs', () => ({
   BatchLogRecordProcessor: vi.fn(),
-  LoggerProvider: vi.fn().mockImplementation(() => ({ getLogger, shutdown: providerShutdown })),
+  LoggerProvider: vi.fn().mockImplementation(function () {
+    return { getLogger, shutdown: providerShutdown }
+  }),
 }))
 
 describe('OpenTelemetryLogger', () => {

@@ -4,7 +4,9 @@ const { OpenTelemetryLogger, PinoLogger, otelShutdown } = vi.hoisted(() => {
   const otelShutdown = vi.fn(async () => undefined)
 
   return {
-    OpenTelemetryLogger: vi.fn(() => ({ shutdown: otelShutdown })),
+    OpenTelemetryLogger: vi.fn(function () {
+      return { shutdown: otelShutdown }
+    }),
     PinoLogger: vi.fn(),
     otelShutdown,
   }

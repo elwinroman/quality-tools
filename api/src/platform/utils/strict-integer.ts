@@ -21,6 +21,6 @@ export const strictIntegerSchema = z.union(
       .transform(Number),
   ],
   {
-    errorMap: () => ({ message: 'El valor debe ser un número entero' }),
+    error: 'El valor debe ser un número entero',
   },
 )

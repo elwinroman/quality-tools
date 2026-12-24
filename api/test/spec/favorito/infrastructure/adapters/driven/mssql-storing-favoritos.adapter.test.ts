@@ -67,9 +67,8 @@ function buildAdapter() {
   const queryGateway = { query, queryStoredProcedure: vi.fn() } as unknown as ForQuerying
   // El runner en test ejecuta el callback contra el mismo mock de `query`, así que
   // createOrUpdate deja la sentencia observable igual que findMany/getById.
-  const runInTransaction = vi.fn(
-    <T>(_store: unknown, operation: (context: CommandTransactionContext) => Promise<T>): Promise<T> =>
-      operation({ execute: query, rollback: async () => undefined }),
+  const runInTransaction = vi.fn(<T>(_store: unknown, operation: (context: CommandTransactionContext) => Promise<T>): Promise<T> =>
+    operation({ execute: query, rollback: async () => undefined }),
   )
   const commandGateway = { execute: vi.fn(), runInTransaction } as unknown as ForCommanding
   const adapter = new MssqlStoringFavoritosAdapter(queryGateway, commandGateway)
