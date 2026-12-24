@@ -2,7 +2,7 @@ import { BaseError } from '@platform/exceptions/base-error'
 import { BusinessError } from '@platform/exceptions/business-error'
 import { ValidationException } from '@platform/exceptions/http'
 import { TechnicalError } from '@platform/exceptions/technical-error'
-import { logger } from '@platform/observability/infrastructure/logging/logger-instance'
+import { logger } from '@platform/logging/logger-instance'
 import { ZodError } from 'zod'
 
 import { sentryScopeError } from '../sentry/sentryScopeError'

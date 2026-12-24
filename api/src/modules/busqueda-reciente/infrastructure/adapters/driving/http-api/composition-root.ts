@@ -4,7 +4,7 @@ import { DeleteBusquedaRecienteUseCase, GetAllBusquedasRecientesUseCase } from '
 import { CacheBusquedaRecienteAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/cache-busqueda-reciente.adapter'
 import { SysobjectIdResolverAdapter } from '@busqueda-reciente/infrastructure/adapters/driven/sysobject-id-resolver.adapter'
 import { cacheRepository as keyValueStore } from '@platform/cache'
-import { logger } from '@platform/observability/infrastructure/logging/logger-instance'
+import { logger } from '@platform/logging/logger-instance'
 import { sysobjectIdResolver } from '@sysobject/infrastructure/adapters/driving/proxies/composition-root'
 
 import { DeleteBusquedaRecienteController } from './delete-busqueda-reciente/delete-busqueda-reciente.controller'

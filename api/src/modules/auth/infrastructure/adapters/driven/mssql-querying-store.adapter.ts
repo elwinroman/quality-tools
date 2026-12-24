@@ -1,5 +1,6 @@
 import { ForQueryingStore } from '@auth/domain/ports/driven'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
+import { traceOperation } from '@platform/observability/trace-operation'
 import type { ForQuerying } from '@platform/store/ports/for-querying.port'
 import { decodeRow, decodeRows } from '@platform/utils/decode-recordset.util'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
@@ -16,6 +17,7 @@ import {
   StorePermissionRowSchema,
 } from './store.mapper'
 
+@traceOperation()
 export class MssqlQueryingStoreAdapter implements ForQueryingStore {
   constructor(private readonly queryGateway: ForQuerying) {}
 

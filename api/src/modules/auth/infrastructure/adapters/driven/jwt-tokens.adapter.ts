@@ -5,10 +5,12 @@ import { ForCreatingTokens } from '@auth/domain/ports/driven/for-creating-tokens
 import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-tokens.port'
 import { AccessTokenDecoded, AccessTokenPayload, RefreshTokenDecoded, RefreshTokenPayload, TokenTypeEnum } from '@auth/domain/schemas/token'
 import { UnauthorizedException } from '@platform/exceptions/http'
+import { traceOperation } from '@platform/observability/trace-operation'
 import jwt, { JwtPayload } from 'jsonwebtoken'
 
 import { JWT_ACCESS_TOKEN_TTL, JWT_REFRESH_TOKEN_TTL, JWT_SECRET } from '@/config/enviroment'
 
+@traceOperation()
 export class JwtTokensAdapter implements ForCreatingTokens, ForVerifyingTokens {
   createAccessToken(id: number, username: string, sessionId: string): string {
     const accessTokenPaylod: AccessTokenPayload = {

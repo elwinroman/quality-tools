@@ -9,6 +9,7 @@ import {
   BusquedaRecienteRepoResponse,
 } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
 import { KeyValueStore } from '@platform/cache/key-value-store.port'
+import { traceOperation } from '@platform/observability/trace-operation'
 import type { Meta } from '@shared/domain/schemas/meta'
 import { resolveTypeSysObjectValues } from '@sysobject/domain/schemas/sysobject'
 
@@ -28,6 +29,7 @@ interface CacheEntry {
 const CACHE_PREFIX = 'busqueda-reciente'
 const MAX_ENTRIES_PER_KEY = 30
 
+@traceOperation({ exclude: ['buildKey', 'generateId', 'readEntries', 'writeEntries'] })
 export class CacheBusquedaRecienteAdapter implements ForStoringBusquedaReciente {
   constructor(private readonly keyValueStore: KeyValueStore) {}
 

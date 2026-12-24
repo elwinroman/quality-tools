@@ -7,6 +7,7 @@ import {
   FavoritoRepoResponse,
   FavoritoResponse,
 } from '@favorito/domain/schemas/favorito'
+import { traceOperation } from '@platform/observability/trace-operation'
 import { Meta } from '@shared/domain/schemas/meta'
 
 import { GetAllFavoritosUseCase } from './use-cases/get-all-favorito.use-case'
@@ -17,6 +18,7 @@ import { RegisterFavoritoUseCase } from './use-cases/register-favorito.use-case'
  * los casos de uso. No contiene lógica de negocio; si una operación necesita
  * coordinar varios casos de uso (o una transacción), vive aquí.
  */
+@traceOperation()
 export class FavoritoService implements ForManagingFavoritos {
   constructor(
     private readonly registerFavoritoUC: RegisterFavoritoUseCase,

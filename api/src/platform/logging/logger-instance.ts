@@ -1,4 +1,4 @@
-import { Logger } from '@platform/observability/domain/logger'
+import { Logger } from '@platform/logging/logger.port'
 
 import { createLoggerComposition, LoggerComposition } from './composition-root'
 

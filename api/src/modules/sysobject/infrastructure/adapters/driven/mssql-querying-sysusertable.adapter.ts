@@ -1,3 +1,4 @@
+import { traceOperation } from '@platform/observability/trace-operation'
 import type { ForQuerying } from '@platform/store/ports/for-querying.port'
 import { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
 import { decodeRow, decodeRows } from '@platform/utils/decode-recordset.util'
@@ -19,6 +20,7 @@ import {
   UsertableSysObjectRowSchema,
 } from './sysusertable.mapper'
 
+@traceOperation()
 export class MssqlQueryingSysUsertableAdapter implements ForQueryingSysUsertable {
   constructor(
     private readonly queryGateway: ForQuerying,

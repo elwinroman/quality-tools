@@ -7,9 +7,11 @@ import {
 import { KeyValueStore } from '@platform/cache/key-value-store.port'
 import type { CredentialCipher } from '@platform/crypto'
 import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
+import { traceOperation } from '@platform/observability/trace-operation'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { StoreUserSchema } from '@shared/domain/store'
 
+@traceOperation({ exclude: ['buildKey', 'serialize'] })
 export class CacheStoringSessionCredentialsAdapter implements ForStoringSessionCredentials {
   constructor(
     private readonly keyValueStore: KeyValueStore,

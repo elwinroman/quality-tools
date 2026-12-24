@@ -1,5 +1,6 @@
 import { ForManagingUsers } from '@auth/domain/ports/driven'
 import { PersistedUser, PrimitiveUser } from '@auth/domain/schemas/user'
+import { traceOperation } from '@platform/observability/trace-operation'
 import { DatabaseName, getStaticDatabaseCredentials } from '@platform/store'
 import type { ForCommanding } from '@platform/store/ports/for-commanding.port'
 import type { ForQuerying } from '@platform/store/ports/for-querying.port'
@@ -7,6 +8,7 @@ import { decodeRow } from '@platform/utils/decode-recordset.util'
 
 import { userRowMapper, UserRowSchema } from './user.mapper'
 
+@traceOperation()
 export class MssqlManagingUsersAdapter implements ForManagingUsers {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 

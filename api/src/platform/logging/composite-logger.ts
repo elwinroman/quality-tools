@@ -1,4 +1,4 @@
-import { Context, Logger, Message } from '@platform/observability/domain/logger'
+import { Context, Logger, Message } from '@platform/logging/logger.port'
 
 export class CompositeLogger implements Logger {
   constructor(private readonly loggers: Logger[]) {}

@@ -1,7 +1,7 @@
 import { SelectedDatabaseConflictException } from '@auth/application/exceptions/selected-database-conflict.exception'
 import { ForQueryingStore, ForStoringSessionCredentials } from '@auth/domain/ports/driven'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
-import { Logger } from '@platform/observability/domain/logger'
+import { Logger } from '@platform/logging/logger.port'
 import { StoreUserSchema } from '@shared/domain/store'
 
 export class SwitchDatabaseUseCase {

@@ -1,3 +1,4 @@
+import { traceOperation } from '@platform/observability/trace-operation'
 import type { ForQuerying } from '@platform/store/ports/for-querying.port'
 import type { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
 import type { ForQueryingQueryStore } from '@sql-diagnostics/domain/ports/driven/for-querying-query-store.port'
@@ -43,6 +44,7 @@ export const QUERY_STORE_OPTIONS_QUERY = `
   SELECT @observedAtUtc AS observed_at_utc;
 `
 
+@traceOperation()
 export class MssqlQueryingQueryStoreAdapter implements ForQueryingQueryStore {
   constructor(
     private readonly queryGateway: ForQuerying,

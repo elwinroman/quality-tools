@@ -1,4 +1,4 @@
-import { LoggerRequestContext, runWithRequestLogContext } from '@platform/observability/infrastructure/context/request-log-context.storage'
+import { LoggerRequestContext, runWithRequestLogContext } from '@platform/logging/request-log-context.storage'
 import { randomUUID } from 'crypto'
 import { NextFunction, Request, Response } from 'express'
 

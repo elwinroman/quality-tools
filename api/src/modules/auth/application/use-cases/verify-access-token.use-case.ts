@@ -3,11 +3,13 @@ import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifyin
 import { AccessTokenDecoded } from '@auth/domain/schemas/token'
 import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@platform/exceptions/http'
-import { Logger } from '@platform/observability/domain/logger'
-import { LoggerContext } from '@platform/observability/domain/logger-context'
+import { Logger } from '@platform/logging/logger.port'
+import { LoggerContext } from '@platform/logging/logger-context.port'
+import { traceOperation } from '@platform/observability/trace-operation'
 
 import { toAuthContext } from '../auth-context.mapper'
 
+@traceOperation()
 export class VerifyAccessTokenUseCase implements ForVerifyingAccessToken {
   constructor(
     private readonly verifyingTokens: ForVerifyingTokens,

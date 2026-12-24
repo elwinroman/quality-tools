@@ -2,7 +2,9 @@ import { ForResolvingCurrentStoreContext, StoreAuthContext } from '@auth/domain/
 import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
 import { getAuthContext } from '@auth/infrastructure/auth-context'
 import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
+import { traceOperation } from '@platform/observability/trace-operation'
 
+@traceOperation()
 export class ResolvingCurrentStoreContextAdapter implements ForResolvingCurrentStoreContext {
   constructor(private readonly storingSessionCredentials: ForStoringSessionCredentials) {}
 

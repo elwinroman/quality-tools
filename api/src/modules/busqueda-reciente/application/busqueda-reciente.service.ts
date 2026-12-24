@@ -4,6 +4,7 @@ import {
   BusquedaRecienteFilter,
   BusquedaRecienteResponse,
 } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
+import { traceOperation } from '@platform/observability/trace-operation'
 import { Meta } from '@shared/domain/schemas/meta'
 
 import { GetAllBusquedasRecientesUseCase } from './use-cases'
@@ -14,6 +15,7 @@ import { DeleteBusquedaRecienteUseCase } from './use-cases/delete-busqueda-recie
  * y orquesta los casos de uso. Sin lógica de negocio; la orquestación de varios
  * casos de uso (o una transacción) vive aquí.
  */
+@traceOperation()
 export class BusquedaRecienteService implements ForManagingBusquedaReciente {
   constructor(
     private readonly getAllBusquedasRecientesUC: GetAllBusquedasRecientesUseCase,

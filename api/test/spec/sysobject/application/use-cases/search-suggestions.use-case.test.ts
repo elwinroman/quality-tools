@@ -1,4 +1,4 @@
-import { Logger } from '@platform/observability/domain/logger'
+import { Logger } from '@platform/logging/logger.port'
 import { SearchSuggestionsUseCase } from '@sysobject/application/use-cases/search-suggestions.use-case'
 import { ForQueryingSysObject } from '@sysobject/domain/ports/driven/for-querying-sysobject.port'
 import { SysObjectSummary, TypeSysObjectEnum, ValidTypeSysObject, ValidTypeSysObjectValues } from '@sysobject/domain/schemas/sysobject'

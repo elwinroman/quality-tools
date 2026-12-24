@@ -1,8 +1,8 @@
 import { ForCreatingTokens, ForRevokingTokens, ForStoringSessionCredentials, ForVerifyingTokens } from '@auth/domain/ports/driven'
 import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@platform/exceptions/http'
-import { Logger } from '@platform/observability/domain/logger'
-import { LoggerContext } from '@platform/observability/domain/logger-context'
+import { Logger } from '@platform/logging/logger.port'
+import { LoggerContext } from '@platform/logging/logger-context.port'
 
 import { toAuthContext } from '../auth-context.mapper'
 

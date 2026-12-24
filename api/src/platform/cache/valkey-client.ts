@@ -1,5 +1,5 @@
 import { CacheConnectionErrorException } from '@platform/exceptions'
-import { logger } from '@platform/observability/infrastructure/logging/logger-instance'
+import { logger } from '@platform/logging/logger-instance'
 import Redis from 'ioredis'
 
 import { CACHE_HOST, CACHE_PASSWORD, CACHE_PORT } from '@/config/enviroment'

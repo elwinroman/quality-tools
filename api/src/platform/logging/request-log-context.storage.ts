@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
-import { LoggerAuthContext, LoggerContextUpdate, LoggerSourceContext } from '@platform/observability/domain/logger-context'
+import { LoggerAuthContext, LoggerContextUpdate, LoggerSourceContext } from '@platform/logging/logger-context.port'
 import { Request } from 'express'
 
 /**

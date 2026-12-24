@@ -1,3 +1,4 @@
+import { traceOperation } from '@platform/observability/trace-operation'
 import { ForRetrievingSysObject } from '@sysobject/domain/ports/driving/for-retrieving-sysobject.port'
 import { LogObjectContext, LogProdObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
@@ -12,6 +13,7 @@ import { GetSysUsertableUseCase } from './use-cases/get-sysusertable.use-case'
  * Servicio de aplicación de sysobject: implementa el puerto driving de recuperación
  * de objetos y orquesta los casos de uso correspondientes. Sin lógica de negocio.
  */
+@traceOperation()
 export class SysObjectService implements ForRetrievingSysObject {
   constructor(
     private readonly getSysObjectUC: GetSysObjectUseCase,

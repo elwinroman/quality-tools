@@ -1,4 +1,4 @@
-import { PinoLogger } from '@platform/observability/infrastructure/logging/pino/pino-logger'
+import { PinoLogger } from '@platform/logging/pino-logger'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { buildLogContext, debug, error, isLevelEnabled, pinoFactory } = vi.hoisted(() => ({
@@ -10,7 +10,7 @@ const { buildLogContext, debug, error, isLevelEnabled, pinoFactory } = vi.hoiste
 }))
 
 vi.mock('pino', () => ({ default: pinoFactory }))
-vi.mock('@platform/observability/infrastructure/logging/log-attributes.mapper', () => ({ buildLogContext }))
+vi.mock('@platform/logging/log-attributes.mapper', () => ({ buildLogContext }))
 vi.mock('@/config/enviroment', () => ({ CONSOLE_LOG_LEVEL: 'error', NODE_ENV: 'production' }))
 
 describe('PinoLogger', () => {

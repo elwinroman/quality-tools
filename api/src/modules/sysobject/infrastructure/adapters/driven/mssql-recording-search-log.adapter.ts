@@ -1,8 +1,10 @@
+import { traceOperation } from '@platform/observability/trace-operation'
 import { DatabaseName, getStaticDatabaseCredentials } from '@platform/store'
 import type { ForCommanding } from '@platform/store/ports/for-commanding.port'
 import { ForRecordingSearchLog } from '@sysobject/domain/ports/driven/for-recording-search-log.port'
 import { SearchLog } from '@sysobject/domain/schemas/search-log'
 
+@traceOperation()
 export class MssqlRecordingSearchLogAdapter implements ForRecordingSearchLog {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 

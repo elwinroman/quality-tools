@@ -1,5 +1,5 @@
 import type { AccessTokenDecoded, RefreshTokenDecoded } from '@auth/domain/schemas/token'
-import type { LoggerAuthContext, LoggerAuthFailureReason, LoggerContextUpdate } from '@platform/observability/domain/logger-context'
+import type { LoggerAuthContext, LoggerAuthFailureReason, LoggerContextUpdate } from '@platform/logging/logger-context.port'
 
 /**
  * Mapea un token decodificado al contexto de logging estructurado (auth/user/session).

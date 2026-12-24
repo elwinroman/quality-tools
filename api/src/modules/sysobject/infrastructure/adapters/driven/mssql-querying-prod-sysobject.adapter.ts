@@ -1,3 +1,4 @@
+import { traceOperation } from '@platform/observability/trace-operation'
 import { DatabaseName, getStaticDatabaseCredentials } from '@platform/store'
 import type { ForQuerying } from '@platform/store/ports/for-querying.port'
 import { decodeRow, decodeRows } from '@platform/utils/decode-recordset.util'
@@ -12,6 +13,7 @@ import {
   ProdSysObjectRowSchema,
 } from './prod-sysobject.mapper'
 
+@traceOperation()
 export class MssqlQueryingProdSysObjectAdapter implements ForQueryingProdSysObject {
   private db = getStaticDatabaseCredentials(DatabaseName.PREPROD)
 

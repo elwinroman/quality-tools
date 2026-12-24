@@ -18,7 +18,7 @@ const { transactionControl } = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('@platform/observability/infrastructure/logging/logger-instance', () => ({
+vi.mock('@platform/logging/logger-instance', () => ({
   logger: { error: vi.fn() },
 }))
 
