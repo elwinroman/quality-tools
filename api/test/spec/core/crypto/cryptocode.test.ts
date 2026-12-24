@@ -1,6 +1,22 @@
+import crypto from 'node:crypto'
+
 import { cryptocode } from '@platform/crypto'
 import { DecryptionException } from '@platform/exceptions'
 import { describe, expect, it } from 'vitest'
+
+import { PASS_PHRASE } from '@/config/enviroment'
+
+const APP_SALT_B64 = 'n459bFtKOSgXBvXk08KxoA=='
+
+function decryptLegacy(encrypted: string): string {
+  const [cipherTextB64, saltB64, nonceB64, tagB64] = encrypted.split('*')
+  const salt = Buffer.from(saltB64, 'base64')
+  const key = crypto.scryptSync(PASS_PHRASE, salt, 32, { cost: 2 ** 14, blockSize: 8, parallelization: 1 })
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(nonceB64, 'base64'))
+  decipher.setAuthTag(Buffer.from(tagB64, 'base64'))
+
+  return Buffer.concat([decipher.update(Buffer.from(cipherTextB64, 'base64')), decipher.final()]).toString('utf8')
+}
 
 describe('CryptoCode', () => {
   const messages = [
@@ -37,17 +53,16 @@ describe('CryptoCode', () => {
     expect(cryptocode.decrypt(secondEncrypted)).toBe(content)
   })
 
-  it('debería devolver un string encriptado con separadores "*"', () => {
-    // la cadena vacía se cifra y descifra, pero su ciphertext es '' y por eso no
-    // puede cumplir que las 4 partes tengan contenido; se excluye a propósito.
+  it('debería devolver un string encriptado con 4 partes y el salt de aplicación', () => {
     messages
       .filter(content => content !== '')
       .forEach(content => {
         const encrypted = cryptocode.encrypt(content)
         const parts = encrypted.split('*')
 
-        // asegura que hay 4 partes: texto, salt, iv, tag
+        // El formato conserva las 4 partes de legacy: cipherText, saltAplicación, nonce y tag.
         expect(parts.length).toBe(4)
+        expect(parts[1]).toBe(APP_SALT_B64)
         parts.forEach(part => {
           expect(typeof part).toBe('string')
           expect(part.length).toBeGreaterThan(0)
@@ -58,7 +73,14 @@ describe('CryptoCode', () => {
 
     expect(emptyParts).toHaveLength(4)
     expect(emptyParts[0]).toBe('')
-    emptyParts.slice(1).forEach(part => expect(part.length).toBeGreaterThan(0))
+    expect(emptyParts[1]).toBe(APP_SALT_B64)
+    emptyParts.slice(2).forEach(part => expect(part.length).toBeGreaterThan(0))
+  })
+
+  it('debería descifrar los valores nuevos con el algoritmo legacy original', () => {
+    const encrypted = cryptocode.encrypt('credencial-compatible')
+
+    expect(decryptLegacy(encrypted)).toBe('credencial-compatible')
   })
 
   it('debería lanzar DecryptionException sin exponer el string malformado', () => {
@@ -83,13 +105,11 @@ describe('CryptoCode', () => {
       const encrypted = cryptocode.encrypt(content)
       const parts = encrypted.split('*')
 
-      // manipula IV para invalidar el cifrado
-      parts[2] = Buffer.from('invalidoiv123456').toString('base64')
+      // manipula el nonce para invalidar el cifrado
+      parts[2] = Buffer.from('nonceinvalido1').toString('base64')
       const tampered = parts.join('*')
 
-      expect(() => {
-        cryptocode.decrypt(tampered)
-      }).toThrow(DecryptionException)
+      expect(() => cryptocode.decrypt(tampered)).toThrow(DecryptionException)
     })
   })
 })

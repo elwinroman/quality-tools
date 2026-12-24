@@ -22,7 +22,8 @@ export class CacheStoringSessionCredentialsAdapter implements ForStoringSessionC
   }
 
   async find(userId: number, sessionId: string): Promise<SessionCredentials | null> {
-    const cachedCredentials = await this.keyValueStore.get(this.buildKey(userId, sessionId))
+    const key = this.buildKey(userId, sessionId)
+    const cachedCredentials = await this.keyValueStore.get(key)
     if (!cachedCredentials) return null
 
     const credentials: StoreUserSchema = JSON.parse(cachedCredentials)
