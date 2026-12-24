@@ -1,5 +1,6 @@
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
 import { NewTokens } from '@auth/domain/schemas/token'
+import { ClientMetadata } from '@shared/domain/client-metadata'
 import { StoreUserSchema } from '@shared/domain/store'
 
 /**
@@ -7,7 +8,7 @@ import { StoreUserSchema } from '@shared/domain/store'
  * Agrupa las funciones que una misma intención (autenticarse) requiere.
  */
 export interface ForAuthenticating {
-  login(sqlUser: StoreUserSchema): Promise<AuthenticatedUser>
+  login(sqlUser: StoreUserSchema, clientMetadata: ClientMetadata): Promise<AuthenticatedUser>
   logout(tokens: NewTokens): Promise<{ message: string }>
   refreshToken(refreshToken: string): Promise<{ accessToken: string }>
   checkSession(

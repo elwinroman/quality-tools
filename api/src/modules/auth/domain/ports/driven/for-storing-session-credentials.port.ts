@@ -3,6 +3,13 @@ import { StoreCredentials, StoreUserSchema } from '@shared/domain/store'
 /** Credenciales de sesión con su origen (siempre usuario, en este almacén). */
 export type SessionCredentials = StoreCredentials
 
+/** Metadatos que identifican la sesión (dispositivo/origen del login). */
+export interface SessionMetadata {
+  userAgent: string
+  ip: string
+  createdAt: Date
+}
+
 /**
  * Resultado de un reemplazo preparado de la base de datos seleccionada.
  * `committed` es `false` cuando el blob de sesión cambió entre la preparación
@@ -37,7 +44,7 @@ export interface PreparedSelectedDatabaseUpdate {
  * transformación configurada se propagan sin respaldo alternativo.
  */
 export interface ForStoringSessionCredentials {
-  save(userId: number, sessionId: string, credentials: StoreUserSchema): Promise<void>
+  save(userId: number, sessionId: string, credentials: StoreUserSchema, metadata: SessionMetadata): Promise<void>
   find(userId: number, sessionId: string): Promise<SessionCredentials | null>
   prepareSelectedDatabaseUpdate(userId: number, sessionId: string): Promise<PreparedSelectedDatabaseUpdate>
 }

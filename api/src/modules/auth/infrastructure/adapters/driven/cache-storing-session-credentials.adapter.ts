@@ -3,6 +3,7 @@ import {
   PreparedSelectedDatabaseUpdate,
   SelectedDatabaseUpdateResult,
   SessionCredentials,
+  SessionMetadata,
 } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
 import { KeyValueStore } from '@platform/cache/key-value-store.port'
 import type { CredentialCipher } from '@platform/crypto'
@@ -19,8 +20,18 @@ export class CacheStoringSessionCredentialsAdapter implements ForStoringSessionC
     private readonly sessionLifetimeSeconds: number,
   ) {}
 
-  async save(userId: number, sessionId: string, credentials: StoreUserSchema): Promise<void> {
+  async save(userId: number, sessionId: string, credentials: StoreUserSchema, metadata: SessionMetadata): Promise<void> {
     await this.keyValueStore.set(this.buildKey(userId, sessionId), this.serialize(credentials), this.sessionLifetimeSeconds)
+    await this.keyValueStore.hset(
+      this.buildMetadataKey(userId),
+      sessionId,
+      JSON.stringify({
+        userAgent: metadata.userAgent,
+        ip: metadata.ip,
+        createdAt: metadata.createdAt.toISOString(),
+      }),
+      this.sessionLifetimeSeconds,
+    )
   }
 
   async find(userId: number, sessionId: string): Promise<SessionCredentials | null> {
@@ -60,6 +71,10 @@ export class CacheStoringSessionCredentialsAdapter implements ForStoringSessionC
 
   private buildKey(userId: number, sessionId: string): string {
     return `auth:credentials:${userId}:${sessionId}`
+  }
+
+  private buildMetadataKey(userId: number): string {
+    return `auth:sessions:${userId}`
   }
 
   private serialize(credentials: StoreUserSchema): string {

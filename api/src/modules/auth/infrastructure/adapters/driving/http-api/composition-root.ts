@@ -6,6 +6,7 @@ import {
   LoginUseCase,
   LogoutUseCase,
   RefreshTokenUseCase,
+  RegisterLoginAuditUseCase,
   SwitchDatabaseUseCase,
   VerifyAccessTokenUseCase,
 } from '@auth/application/use-cases'
@@ -15,6 +16,7 @@ import {
   JwtTokensAdapter,
   MssqlManagingUsersAdapter,
   MssqlQueryingStoreAdapter,
+  MssqlRecordingLoginAuditAdapter,
 } from '@auth/infrastructure/adapters/driven'
 import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
 import { cacheRepository as keyValueStore } from '@platform/cache'
@@ -43,9 +45,11 @@ const compositionMock = () => {
   const revokingTokens = new CacheRevokingTokensAdapter(keyValueStore)
   const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(keyValueStore, credentialCipher, JWT_REFRESH_TOKEN_TTL)
   const resolvingCurrentStoreContext = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
+  const recordingLoginAudit = new MssqlRecordingLoginAuditAdapter(mssqlCommandGateway)
 
   // USE CASES
-  const loginUseCase = new LoginUseCase(managingUsers, queryingStore, storingSessionCredentials, tokens, logger)
+  const registerLoginAuditUseCase = new RegisterLoginAuditUseCase(recordingLoginAudit, logger)
+  const loginUseCase = new LoginUseCase(managingUsers, queryingStore, storingSessionCredentials, tokens, registerLoginAuditUseCase, logger)
   const logoutUseCase = new LogoutUseCase(revokingTokens, tokens, logger, loggerContext)
   const refreshTokenUseCase = new RefreshTokenUseCase(tokens, tokens, revokingTokens, logger, loggerContext, storingSessionCredentials)
   const checkSessionUseCase = new CheckSessionUseCase(queryingStore, logger)

@@ -1,6 +1,7 @@
 export * from './for-creating-tokens.port'
 export * from './for-managing-users.port'
 export * from './for-querying-store.port'
+export * from './for-recording-login-audit.port'
 export * from './for-resolving-current-store-context.port'
 export * from './for-revoking-tokens.port'
 export * from './for-storing-session-credentials.port'

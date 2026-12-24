@@ -13,6 +13,8 @@ describe('CacheStoringSessionCredentialsAdapter', () => {
     delete: vi.fn(),
     ttl: vi.fn(),
     keys: vi.fn(),
+    hset: vi.fn(),
+    hgetall: vi.fn(),
     ping: vi.fn(),
   }
   const cipher: CredentialCipher = {
@@ -25,6 +27,11 @@ describe('CacheStoringSessionCredentialsAdapter', () => {
     user: 'analyst',
     password: 'secret',
   }
+  const metadata = {
+    userAgent: 'Mozilla/5.0',
+    ip: '10.0.0.5',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+  }
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -36,11 +43,17 @@ describe('CacheStoringSessionCredentialsAdapter', () => {
   it('debería guardar la clave y el payload compatibles a nivel de bytes con la vida útil de refresh configurada', async () => {
     const store = new CacheStoringSessionCredentialsAdapter(keyValueStore, cipher, 2_592_000)
 
-    await store.save(17, 'session-42', credentials)
+    await store.save(17, 'session-42', credentials, metadata)
 
     expect(keyValueStore.set).toHaveBeenCalledWith(
       'auth:credentials:17:session-42',
       '{"host":"database.local","database":"quality","user":"encrypted:analyst","password":"encrypted:secret"}',
+      2_592_000,
+    )
+    expect(keyValueStore.hset).toHaveBeenCalledWith(
+      'auth:sessions:17',
+      'session-42',
+      '{"userAgent":"Mozilla/5.0","ip":"10.0.0.5","createdAt":"2026-01-01T00:00:00.000Z"}',
       2_592_000,
     )
     expect(cipher.encrypt).toHaveBeenNthCalledWith(1, 'analyst')
@@ -52,7 +65,7 @@ describe('CacheStoringSessionCredentialsAdapter', () => {
     const store = new CacheStoringSessionCredentialsAdapter(keyValueStore, plainCipher, 120)
     vi.mocked(keyValueStore.get).mockResolvedValue(JSON.stringify(credentials))
 
-    await store.save(17, 'plain', credentials)
+    await store.save(17, 'plain', credentials, metadata)
 
     const [key, payload, ttl] = vi.mocked(keyValueStore.set).mock.calls[0]
     expect(key).toBe('auth:credentials:17:plain')

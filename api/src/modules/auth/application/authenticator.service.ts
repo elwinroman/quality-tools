@@ -2,6 +2,7 @@ import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
 import { NewTokens } from '@auth/domain/schemas/token'
 import { traceOperation } from '@platform/observability/trace-operation'
+import { ClientMetadata } from '@shared/domain/client-metadata'
 import { StoreUserSchema } from '@shared/domain/store'
 
 import { CheckSessionUseCase, LoginUseCase, LogoutUseCase, RefreshTokenUseCase } from './use-cases'
@@ -15,8 +16,8 @@ export class AuthenticatorService implements ForAuthenticating {
     private readonly checkSessionUC: CheckSessionUseCase,
   ) {}
 
-  async login(sqlUser: StoreUserSchema): Promise<AuthenticatedUser> {
-    return this.loginUC.execute(sqlUser)
+  async login(sqlUser: StoreUserSchema, clientMetadata: ClientMetadata): Promise<AuthenticatedUser> {
+    return this.loginUC.execute(sqlUser, clientMetadata)
   }
 
   async logout(tokens: NewTokens): Promise<{ message: string }> {
