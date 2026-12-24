@@ -64,7 +64,9 @@ describe('opentelemetry-telemetry', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.resetModules()
-    NodeSDK.mockImplementation(() => ({ start: sdkStart, shutdown: sdkShutdown }))
+    NodeSDK.mockImplementation(function () {
+      return { start: sdkStart, shutdown: sdkShutdown }
+    })
   })
 
   describe('buildTracesEndpointUrl', () => {
@@ -164,6 +166,7 @@ describe('opentelemetry-telemetry', () => {
           '@opentelemetry/instrumentation-express': {
             ignoreLayersType: [ExpressLayerType.MIDDLEWARE, ExpressLayerType.ROUTER, ExpressLayerType.REQUEST_HANDLER],
           },
+          '@opentelemetry/instrumentation-router': { enabled: false },
           '@opentelemetry/instrumentation-http': { ignoreIncomingRequestHook: expect.any(Function) },
         }),
       )

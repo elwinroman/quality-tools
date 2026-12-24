@@ -8,7 +8,7 @@ describe('formatZodErrors', () => {
       {
         code: 'invalid_type',
         expected: 'string',
-        received: 'undefined',
+        input: undefined,
         path: ['body', 'database'],
         message: 'Required',
       },
@@ -22,7 +22,7 @@ describe('formatZodErrors', () => {
       {
         code: 'invalid_type',
         expected: 'string',
-        received: 'number',
+        input: 2,
         path: ['items', 2, 'name'],
         message: 'Expected string',
       },

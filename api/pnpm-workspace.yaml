@@ -1,6 +1,10 @@
 packages:
   - .
 
+overrides:
+  rollup: ^4.71.1
+  minimatch: ^11.0.8
+
 allowBuilds:
   '@swc/core': true
   '@scarf/scarf': false

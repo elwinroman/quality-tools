@@ -30,9 +30,9 @@ const zodErrorHandler: ErrorHandler = {
   canHandle: err => err instanceof ZodError,
   handle: err => {
     const zod = err as ZodError
-    const validation = new ValidationException(formatZodErrors(zod.errors))
+    const validation = new ValidationException(formatZodErrors(zod.issues))
     logger.warn(validation.message, { err: validation })
-    return { status: toHttpStatus(validation), body: toBody(validation), invalidParams: zod.errors }
+    return { status: toHttpStatus(validation), body: toBody(validation), invalidParams: zod.issues }
   },
 }
 
