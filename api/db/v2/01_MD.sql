@@ -1,5 +1,5 @@
 --================================================================
--- v3 / 01_MD.sql
+-- v2 / 01_MD.sql
 --
 -- Alcance de favoritos (global / servidor / base).
 --
