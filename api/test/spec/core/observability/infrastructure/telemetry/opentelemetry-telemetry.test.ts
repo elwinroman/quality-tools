@@ -152,7 +152,7 @@ describe('opentelemetry-telemetry', () => {
       expect(NodeSDK.mock.calls[0][0].autoDetectResources).toBe(false)
     })
 
-    it('debería apagar dns, net y el preflight CORS, y filtrar middleware de Express', async () => {
+    it('debería apagar dns, net y el preflight CORS, e ignorar los layers de Express', async () => {
       const { startTelemetry } = await loadTelemetry({ OTEL_TRACES_ENABLED: true })
 
       startTelemetry()
@@ -161,7 +161,9 @@ describe('opentelemetry-telemetry', () => {
         expect.objectContaining({
           '@opentelemetry/instrumentation-dns': { enabled: false },
           '@opentelemetry/instrumentation-net': { enabled: false },
-          '@opentelemetry/instrumentation-express': { ignoreLayersType: [ExpressLayerType.MIDDLEWARE] },
+          '@opentelemetry/instrumentation-express': {
+            ignoreLayersType: [ExpressLayerType.MIDDLEWARE, ExpressLayerType.ROUTER, ExpressLayerType.REQUEST_HANDLER],
+          },
           '@opentelemetry/instrumentation-http': { ignoreIncomingRequestHook: expect.any(Function) },
         }),
       )

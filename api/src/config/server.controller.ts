@@ -6,6 +6,8 @@ import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express, { Express, json, Router } from 'express'
 
+import { MODE } from '@/constants/commons'
+
 import { NODE_ENV } from './enviroment'
 import { NetworkController } from './network.controller'
 
@@ -39,7 +41,7 @@ export class Server {
           const url = new URL(origin)
           const domain = url.hostname
 
-          if (NODE_ENV === 'development' && domain === 'localhost') return callback(null, true)
+          if (NODE_ENV === MODE.development && domain === 'localhost') return callback(null, true)
 
           const isAllowed = this.allowedOrigins.some(allowedOrigin => {
             return allowedOrigin.includes(domain)
@@ -65,7 +67,7 @@ export class Server {
 
     const network = new NetworkController(this.port)
     this.app.listen(this.port, network.gethost, () => {
-      if (process.env.NODE_ENV !== 'production') network.printNetworks()
+      if (NODE_ENV !== MODE.production) network.printNetworks()
     })
   }
 }
