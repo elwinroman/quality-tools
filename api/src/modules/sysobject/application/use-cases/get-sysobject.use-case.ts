@@ -7,12 +7,12 @@ import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import { SysObject } from '@sysobject/domain/schemas/sysobject'
 
-import { RegisterSearchLogUseCase } from './register-search-log.use-case'
+import { RegisterSearchAuditUseCase } from './register-search-audit.use-case'
 
 export class GetSysObjectUseCase {
   constructor(
     private readonly queryingSysObject: ForQueryingSysObject,
-    private readonly registerSearchLogUC: RegisterSearchLogUseCase,
+    private readonly registerSearchAuditUC: RegisterSearchAuditUseCase,
     private readonly registeringBusquedaReciente: ForRegisteringBusquedaReciente,
     private readonly logger: Logger,
   ) {}
@@ -30,7 +30,7 @@ export class GetSysObjectUseCase {
 
     const currentDate = new Date()
 
-    await this.registerSearchLogUC.execute({
+    await this.registerSearchAuditUC.execute({
       idUser: log.idUser,
       actionType: TIPO_ACCION.BusquedaRegular,
       database: log.databaseName,
@@ -39,6 +39,9 @@ export class GetSysObjectUseCase {
       type: sysObject.type,
       isProduction: false,
       createdAt: currentDate,
+      sessionId: log.sessionId,
+      userAgent: log.userAgent,
+      ip: log.ip,
     })
 
     // Cada vez que se realiza una búsqueda también guarda el timestamp como búsqueda reciente

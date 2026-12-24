@@ -5,12 +5,12 @@ import { LogProdObjectContext } from '@sysobject/domain/schemas/log-object-conte
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
 import { SysObject } from '@sysobject/domain/schemas/sysobject'
 
-import { RegisterSearchLogUseCase } from './register-search-log.use-case'
+import { RegisterSearchAuditUseCase } from './register-search-audit.use-case'
 
 export class GetProdSysObjectUseCase {
   constructor(
     private readonly queryingProdSysObject: ForQueryingProdSysObject,
-    private readonly registerSearchLogUC: RegisterSearchLogUseCase,
+    private readonly registerSearchAuditUC: RegisterSearchAuditUseCase,
     private readonly logger: Logger,
   ) {}
 
@@ -28,7 +28,7 @@ export class GetProdSysObjectUseCase {
 
     // registrar el log de busqueda
     const anonymousUser = null
-    await this.registerSearchLogUC.execute({
+    await this.registerSearchAuditUC.execute({
       idUser: log.idUser ?? anonymousUser,
       actionType,
       database: log.databaseName,
@@ -37,6 +37,9 @@ export class GetProdSysObjectUseCase {
       type: sysObject.type,
       isProduction: true,
       createdAt: new Date(),
+      sessionId: log.sessionId,
+      userAgent: log.userAgent,
+      ip: log.ip,
     })
 
     this.logger.info('[sysobject] Objeto de producción recuperado', {

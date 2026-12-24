@@ -23,7 +23,6 @@ import { SysobjectIdsInconsistencyException } from '@platform/exceptions/store/s
 import { TechnicalError } from '@platform/exceptions/technical-error'
 import { STATUS_BY_ERROR_TYPE, toHttpStatus } from '@platform/middlewares/error-to-http.mapper'
 import { QueryStoreUnavailableException } from '@sql-diagnostics/application/exceptions/query-store-unavailable.exception'
-import { RegisterSearchLogErrorException } from '@sysobject/application/exceptions/register-search-log-error.exception'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
 import { describe, expect, it } from 'vitest'
@@ -177,18 +176,6 @@ const errorContractCases: ErrorContractCase[] = [
     detail: 'El repositorio de objetos devolvió una cantidad de IDs distinta a la esperada. Se esperaban 2 IDs y se recibieron 1.',
     message: '[store] Inconsistencia en la recuperación de IDs: se esperaban 2 IDs y se recibieron 1',
   },
-  {
-    name: 'RegisterSearchLogErrorException',
-    nature: 'technical',
-    create: () => new RegisterSearchLogErrorException('vwOrders', 'dbo'),
-    status: 500,
-    errorCode: 5001,
-    title: 'Error de registro de log',
-    type: 'RegisterSearchLogErrorException',
-    detail: "No se ha podido registrar el log de búsqueda para 'dbo.vwOrders'.",
-    message: '[sysobject] Error al registrar log de búsqueda: dbo.vwOrders',
-  },
-
   // Former domain-layer exceptions: classified by nature (see each case).
   {
     name: 'SysObjectNotFoundException',

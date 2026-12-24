@@ -8,13 +8,13 @@ import { GetSysObjectUseCase } from '@sysobject/application/use-cases/get-sysobj
 import { GetSysObjectDependenciesUseCase } from '@sysobject/application/use-cases/get-sysobject-dependencies.use-case'
 import { GetSysObjectDependentsUseCase } from '@sysobject/application/use-cases/get-sysobject-dependents.use-case'
 import { GetSysUsertableUseCase } from '@sysobject/application/use-cases/get-sysusertable.use-case'
-import { RegisterSearchLogUseCase } from '@sysobject/application/use-cases/register-search-log.use-case'
+import { RegisterSearchAuditUseCase } from '@sysobject/application/use-cases/register-search-audit.use-case'
 import { SearchSuggestionsUseCase } from '@sysobject/application/use-cases/search-suggestions.use-case'
 import { MssqlQueryingProdSysObjectAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-prod-sysobject.adapter'
 import { MssqlQueryingSysObjectAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-sysobject.adapter'
 import { MssqlQueryingSysObjectRelationsAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-sysobject-relations.adapter'
 import { MssqlQueryingSysUsertableAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-sysusertable.adapter'
-import { MssqlRecordingSearchLogAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-recording-search-log.adapter'
+import { MssqlRecordingSearchAuditAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-recording-search-audit.adapter'
 import { RegisterBusquedaRecienteProxyAdapter } from '@sysobject/infrastructure/adapters/driven/register-busqueda-reciente-proxy.adapter'
 
 import { GetProdSysObjectController } from './get-prod-sysobject/get-prod-sysobject.controller'
@@ -32,24 +32,24 @@ const compositionMock = () => {
   const queryingSysObjectRelations = new MssqlQueryingSysObjectRelationsAdapter(mssqlQueryGateway, resolvingCurrentStore)
   const queryingSysUsertable = new MssqlQueryingSysUsertableAdapter(mssqlQueryGateway, resolvingCurrentStore)
   const queryingProdSysObject = new MssqlQueryingProdSysObjectAdapter(mssqlQueryGateway)
-  const recordingSearchLog = new MssqlRecordingSearchLogAdapter(mssqlCommandGateway)
+  const recordingSearchAudit = new MssqlRecordingSearchAuditAdapter(mssqlCommandGateway)
   // proxy
   const registeringBusquedaReciente = new RegisterBusquedaRecienteProxyAdapter()
 
   // USE CASES
-  const registerSearchLogUseCase = new RegisterSearchLogUseCase(recordingSearchLog, logger)
+  const registerSearchAuditUseCase = new RegisterSearchAuditUseCase(recordingSearchAudit, logger)
 
-  const getSysObjectUseCase = new GetSysObjectUseCase(queryingSysObject, registerSearchLogUseCase, registeringBusquedaReciente, logger) // se pasa el contexto para el registro de LOGs de búsqueda
+  const getSysObjectUseCase = new GetSysObjectUseCase(queryingSysObject, registerSearchAuditUseCase, registeringBusquedaReciente, logger) // se pasa el contexto para el registro de LOGs de búsqueda
   const searchSuggestionsUseCase = new SearchSuggestionsUseCase(queryingSysObject, logger)
   const getSysObjectDependentsUseCase = new GetSysObjectDependentsUseCase(queryingSysObjectRelations, logger)
   const getSysObjectDependenciesUseCase = new GetSysObjectDependenciesUseCase(queryingSysObjectRelations, logger)
   const getSysUsertableUseCase = new GetSysUsertableUseCase(
     queryingSysUsertable,
-    registerSearchLogUseCase,
+    registerSearchAuditUseCase,
     registeringBusquedaReciente,
     logger,
   )
-  const getProdSysObjectUseCase = new GetProdSysObjectUseCase(queryingProdSysObject, registerSearchLogUseCase, logger)
+  const getProdSysObjectUseCase = new GetProdSysObjectUseCase(queryingProdSysObject, registerSearchAuditUseCase, logger)
 
   // SERVICE ORCHESTRATOR
   const sysObjectService = new SysObjectService(getSysObjectUseCase, getSysUsertableUseCase, getProdSysObjectUseCase)

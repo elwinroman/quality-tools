@@ -2,14 +2,14 @@ import { BusquedaRecienteInput } from '@busqueda-reciente/domain/schemas/busqued
 import { Logger } from '@platform/logging/logger.port'
 import { TIPO_ACCION } from '@sysobject/application/constants/action-type.constant'
 import { GetSysObjectUseCase } from '@sysobject/application/use-cases/get-sysobject.use-case'
-import { RegisterSearchLogUseCase } from '@sysobject/application/use-cases/register-search-log.use-case'
+import { RegisterSearchAuditUseCase } from '@sysobject/application/use-cases/register-search-audit.use-case'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
 import { ForQueryingSysObject } from '@sysobject/domain/ports/driven/for-querying-sysobject.port'
-import { ForRecordingSearchLog } from '@sysobject/domain/ports/driven/for-recording-search-log.port'
+import { ForRecordingSearchAudit } from '@sysobject/domain/ports/driven/for-recording-search-audit.port'
 import { ForRegisteringBusquedaReciente } from '@sysobject/domain/ports/driven/for-registering-busqueda-reciente.port'
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
-import { SearchLog } from '@sysobject/domain/schemas/search-log'
+import { SearchAudit } from '@sysobject/domain/schemas/search-audit'
 import { SysObject, TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it } from 'vitest'
 
@@ -56,11 +56,11 @@ function createFakeBusquedaRecienteProxy() {
 }
 
 function createFakeLogRepository() {
-  const created: SearchLog[] = []
+  const created: SearchAudit[] = []
 
-  const repository: ForRecordingSearchLog = {
-    createSearchLog: async searchLog => {
-      created.push(searchLog)
+  const repository: ForRecordingSearchAudit = {
+    createSearchAudit: async searchAudit => {
+      created.push(searchAudit)
       return true
     },
   }
@@ -82,15 +82,21 @@ const SYS_OBJECT: SysObject = {
 
 const ROLES: PermissionRol[] = [{ stateDesc: 'GRANT', permissionName: 'SELECT', name: 'analista' }]
 
-const LOG_CONTEXT: LogObjectContext = { idUser: 42, databaseName: 'QualityTools' }
+const LOG_CONTEXT: LogObjectContext = {
+  idUser: 42,
+  databaseName: 'QualityTools',
+  sessionId: 'session-1',
+  userAgent: 'Mozilla/5.0',
+  ip: '10.0.0.5',
+}
 
 describe('GetSysObjectUseCase', () => {
   describe('objeto inexistente', () => {
     it('debería lanzar SysObjectNotFoundException y no registrar log ni búsqueda reciente', async () => {
       const { repository: logRepository, created } = createFakeLogRepository()
-      const registerSearchLog = new RegisterSearchLogUseCase(logRepository, createFakeLogger().logger)
+      const registerSearchAudit = new RegisterSearchAuditUseCase(logRepository, createFakeLogger().logger)
       const { proxy, sent } = createFakeBusquedaRecienteProxy()
-      const useCase = new GetSysObjectUseCase(createFakeSysObjectRepository(), registerSearchLog, proxy, createFakeLogger().logger)
+      const useCase = new GetSysObjectUseCase(createFakeSysObjectRepository(), registerSearchAudit, proxy, createFakeLogger().logger)
 
       await expect(useCase.executeBySchemaAndName('dbo', 'vw_orders', LOG_CONTEXT)).rejects.toBeInstanceOf(SysObjectNotFoundException)
       expect(created).toHaveLength(0)
@@ -102,7 +108,7 @@ describe('GetSysObjectUseCase', () => {
     it('debería devolver el objeto con sus permisos y registrar log y búsqueda reciente con el mismo timestamp', async () => {
       const requestedIds: number[] = []
       const { repository: logRepository, created } = createFakeLogRepository()
-      const registerSearchLog = new RegisterSearchLogUseCase(logRepository, createFakeLogger().logger)
+      const registerSearchAudit = new RegisterSearchAuditUseCase(logRepository, createFakeLogger().logger)
       const { proxy, sent } = createFakeBusquedaRecienteProxy()
       const { logger, infoCalls } = createFakeLogger()
       const queryingSysObject = createFakeSysObjectRepository({
@@ -112,7 +118,7 @@ describe('GetSysObjectUseCase', () => {
           return ROLES
         },
       })
-      const useCase = new GetSysObjectUseCase(queryingSysObject, registerSearchLog, proxy, logger)
+      const useCase = new GetSysObjectUseCase(queryingSysObject, registerSearchAudit, proxy, logger)
 
       const result = await useCase.executeBySchemaAndName(SYS_OBJECT.schemaName, SYS_OBJECT.name, LOG_CONTEXT)
 
@@ -129,6 +135,9 @@ describe('GetSysObjectUseCase', () => {
         search: SYS_OBJECT.name,
         type: SYS_OBJECT.type,
         isProduction: false,
+        sessionId: LOG_CONTEXT.sessionId,
+        userAgent: LOG_CONTEXT.userAgent,
+        ip: LOG_CONTEXT.ip,
       })
 
       expect(sent).toEqual([
