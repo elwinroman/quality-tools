@@ -69,10 +69,11 @@ export class MssqlQueryingSysObjectAdapter implements ForQueryingSysObject {
           A.state_desc,
           A.permission_name, 
           C.name AS rol
-        FROM sys.database_permissions		    A
-        INNER JOIN sys.objects				      B ON B.object_id = A.major_id
-        INNER JOIN sys.database_principals	C ON C.principal_id = A.grantee_principal_id
-        WHERE B.object_id = @id
+        FROM sys.database_permissions A
+        INNER JOIN sys.database_principals C ON C.principal_id = A.grantee_principal_id
+        WHERE A.class = 1 -- OBJECT_OR_COLUMN
+          AND A.major_id = @id -- object_id
+          AND A.minor_id = 0 -- 0 = objeto, > 0 = columna
       `
     const res = await this.queryGateway.query({
       store,
