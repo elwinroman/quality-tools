@@ -15,7 +15,7 @@ import {
 
 import { DatabaseName } from '../schemas/database.enum'
 
-/** Credenciales estáticas (para uso sincrónico) */
+/** Credenciales estáticas cifradas tal como llegan del entorno. */
 const STATIC_CREDENTIALS: Record<DatabaseName, StoreUserSchema> = {
   [DatabaseName.PREPROD]: {
     host: PREPROD_DBSERVER,
@@ -31,12 +31,18 @@ const STATIC_CREDENTIALS: Record<DatabaseName, StoreUserSchema> = {
   },
 }
 
+const staticCredentialsCache = new Map<DatabaseName, StoreCredentials>()
+
 /**
- * Retorna las credenciales internas de la base de datos según el nombre y el origen (Aplicación)
+ * Retorna las credenciales internas de la base de datos según el nombre y el origen (Aplicación).
+ * Se descifran una sola vez por BD y quedan en memoria para el resto del proceso.
  * @throws {Error} Si el nombre de base de datos no existe o credenciales no disponibles
  */
 export function getStaticDatabaseCredentials(name: DatabaseName): StoreCredentials {
   if (!(name in STATIC_CREDENTIALS)) throw new Error(`Nombre de base de datos no estática: ${name}`)
+
+  const cached = staticCredentialsCache.get(name)
+  if (cached) return cached
 
   const raw = STATIC_CREDENTIALS[name]
 
@@ -48,5 +54,7 @@ export function getStaticDatabaseCredentials(name: DatabaseName): StoreCredentia
     password: credentialCipher.decrypt(raw.password),
   }
 
-  return { credentials, origin: CredentialOrigin.Application }
+  const store: StoreCredentials = { credentials, origin: CredentialOrigin.Application }
+  staticCredentialsCache.set(name, store)
+  return store
 }
