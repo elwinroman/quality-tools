@@ -15,7 +15,6 @@ vi.mock('@/config/enviroment', () => ({
   OTEL_DEPLOYMENT_ENV: 'test',
   OTEL_EXPORTER_OTLP_ENDPOINT: 'http://collector:4317',
   OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: undefined,
-  OTEL_EXPORTER_OTLP_PROTOCOL: 'grpc',
   OTEL_EXPORTER_OTLP_TOKEN: 'secret-token',
   OTEL_LOG_EXPORT_INTERVAL: 5000,
   OTEL_LOG_EXPORT_TIMEOUT: 5000,
@@ -24,7 +23,6 @@ vi.mock('@/config/enviroment', () => ({
   OTEL_SERVICE_NAME: 'quality-tools-api',
 }))
 vi.mock('@opentelemetry/exporter-logs-otlp-grpc', () => ({ OTLPLogExporter: logExporterGrpc }))
-vi.mock('@opentelemetry/exporter-logs-otlp-http', () => ({ OTLPLogExporter: vi.fn() }))
 vi.mock('@opentelemetry/sdk-logs', () => ({
   BatchLogRecordProcessor: vi.fn(),
   LoggerProvider: vi.fn().mockImplementation(() => ({ getLogger, shutdown: providerShutdown })),

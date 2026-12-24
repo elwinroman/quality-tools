@@ -58,9 +58,7 @@ const envSchema = z
       .default(false),
     LOG_EXPORT_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'fatal']).optional().default('info'),
     OTEL_SERVICE_NAME: z.string().min(1).default('quality-tools-api'),
-    // Protocolo OTLP: 'grpc' (default, puerto 4317) o 'http' (puerto 4318, con /v1/<señal>).
-    OTEL_EXPORTER_OTLP_PROTOCOL: z.enum(['grpc', 'http']).optional().default('grpc'),
-    // Endpoint base. Por defecto gRPC (:4317); para HTTP usar :4318.
+    // Endpoint base OTLP gRPC (por defecto puerto 4317).
     OTEL_EXPORTER_OTLP_ENDPOINT: z.string().url().default('http://otel-collector:4317'),
     OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: z.string().url().optional(),
     OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: z.string().url().optional(),
@@ -197,7 +195,6 @@ export const {
   OTEL_LOGS_ENABLED,
   LOG_EXPORT_LEVEL,
   OTEL_SERVICE_NAME,
-  OTEL_EXPORTER_OTLP_PROTOCOL,
   OTEL_EXPORTER_OTLP_ENDPOINT,
   OTEL_EXPORTER_OTLP_LOGS_ENDPOINT,
   OTEL_EXPORTER_OTLP_METRICS_ENDPOINT,

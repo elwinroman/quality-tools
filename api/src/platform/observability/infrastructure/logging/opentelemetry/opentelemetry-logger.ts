@@ -1,16 +1,14 @@
 import { SeverityNumber } from '@opentelemetry/api-logs'
-import { OTLPLogExporter as OTLPLogExporterGrpc } from '@opentelemetry/exporter-logs-otlp-grpc'
-import { OTLPLogExporter as OTLPLogExporterHttp } from '@opentelemetry/exporter-logs-otlp-http'
+import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-grpc'
 import { BatchLogRecordProcessor, LoggerProvider } from '@opentelemetry/sdk-logs'
 import { Context, Logger, LoggerLevel, Message } from '@platform/observability/domain/logger'
-import { buildOtlpGrpcMetadata, buildOtlpHttpHeaders } from '@platform/observability/infrastructure/telemetry/otlp-auth'
+import { buildOtlpGrpcMetadata } from '@platform/observability/infrastructure/telemetry/otlp-auth'
 
 import {
   LOG_EXPORT_LEVEL,
   OTEL_DEPLOYMENT_ENV,
   OTEL_EXPORTER_OTLP_ENDPOINT,
   OTEL_EXPORTER_OTLP_LOGS_ENDPOINT,
-  OTEL_EXPORTER_OTLP_PROTOCOL,
   OTEL_LOG_EXPORT_INTERVAL,
   OTEL_LOG_EXPORT_TIMEOUT,
   OTEL_RESOURCE_ATTRIBUTES,
@@ -27,10 +25,7 @@ export class OpenTelemetryLogger implements Logger {
 
   constructor() {
     const logsEndpointUrl = buildLogsEndpointUrl()
-    const exporter =
-      OTEL_EXPORTER_OTLP_PROTOCOL === 'grpc'
-        ? new OTLPLogExporterGrpc({ url: logsEndpointUrl, metadata: buildOtlpGrpcMetadata() })
-        : new OTLPLogExporterHttp({ url: logsEndpointUrl, headers: buildOtlpHttpHeaders() })
+    const exporter = new OTLPLogExporter({ url: logsEndpointUrl, metadata: buildOtlpGrpcMetadata() })
 
     this.provider = new LoggerProvider({
       resource: buildOtelResource(OTEL_SERVICE_NAME, OTEL_DEPLOYMENT_ENV, OTEL_RESOURCE_ATTRIBUTES),
@@ -96,6 +91,5 @@ const severityNumberByLevel: Record<LoggerLevel, SeverityNumber> = {
 function buildLogsEndpointUrl(): string {
   if (OTEL_EXPORTER_OTLP_LOGS_ENDPOINT) return OTEL_EXPORTER_OTLP_LOGS_ENDPOINT
 
-  const baseEndpoint = OTEL_EXPORTER_OTLP_ENDPOINT.replace(/\/$/, '')
-  return OTEL_EXPORTER_OTLP_PROTOCOL === 'grpc' ? baseEndpoint : `${baseEndpoint}/v1/logs`
+  return OTEL_EXPORTER_OTLP_ENDPOINT.replace(/\/$/, '')
 }
