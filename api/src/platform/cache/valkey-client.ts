@@ -1,6 +1,6 @@
 import { CacheConnectionErrorException } from '@platform/exceptions'
 import { logger } from '@platform/observability/infrastructure/logging/logger-instance'
-import Valkey from 'iovalkey'
+import Redis from 'ioredis'
 
 import { CACHE_HOST, CACHE_PASSWORD, CACHE_PORT } from '@/config/enviroment'
 
@@ -9,7 +9,7 @@ const maxRetries = 100 // maximos intentos de reconexión
 const logRetryThreshold = 3 // primeros 3 intentos se registra el log
 const logEveryN = 10 // registra cada 10 intentos
 
-export const valkeyClient = new Valkey({
+export const valkeyClient = new Redis({
   port: CACHE_PORT,
   host: CACHE_HOST,
   password: CACHE_PASSWORD,
@@ -17,7 +17,7 @@ export const valkeyClient = new Valkey({
     retryCount++
 
     const shouldLog = retryCount <= logRetryThreshold || retryCount % logEveryN === 0
-    if (shouldLog) logger.warn(`[cache] Reintentando conexión a ioValkey (intento #${retryCount})`)
+    if (shouldLog) logger.warn(`[cache] Reintentando conexión a Valkey (intento #${retryCount})`)
 
     // detener después de X reintentos
     if (retryCount > maxRetries) {
@@ -31,7 +31,7 @@ export const valkeyClient = new Valkey({
 
 /** Eventos */
 valkeyClient.on('connect', () => {
-  logger.debug('[cache] Conectado a ioValkey')
+  logger.debug('[cache] Conectado a Valkey')
 })
 
 valkeyClient.on('error', (err: Error) => {
@@ -44,5 +44,5 @@ valkeyClient.on('error', (err: Error) => {
 })
 
 valkeyClient.on('end', () => {
-  logger.fatal('[cache] La conexión a ioValkey fue cerrada permanentemente')
+  logger.fatal('[cache] La conexión a Valkey fue cerrada permanentemente')
 })

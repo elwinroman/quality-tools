@@ -137,7 +137,7 @@ describe('MssqlCommandGateway', () => {
   })
 
   it('debería hacer rollback ante un fallo de begin, sin ejecutar trabajo ni commit, y traducir a DatabaseTransactionErrorException', async () => {
-    const original = new sql.TransactionError('begin rechazado', 'EBEGIN')
+    const original = new sql.TransactionError('begin rechazado', 'EABORT')
     transactionControl.begin.mockRejectedValue(original)
     const work = vi.fn()
     const gateway = new MssqlCommandGateway(connection)
@@ -152,7 +152,7 @@ describe('MssqlCommandGateway', () => {
   })
 
   it('debería hacer rollback tras un fallo de commit y traducir a DatabaseTransactionErrorException', async () => {
-    const original = new sql.TransactionError('commit rechazado', 'ECOMMIT')
+    const original = new sql.TransactionError('commit rechazado', 'EABORT')
     transactionControl.commit.mockRejectedValue(original)
     const work = vi.fn(async () => 'resultado')
     const gateway = new MssqlCommandGateway(connection)
@@ -196,7 +196,7 @@ describe('MssqlCommandGateway', () => {
 
   it('debería traducir el error de escritura a DatabaseRequestErrorException cuando también falla el rollback', async () => {
     const original = new sql.RequestError('trabajo rechazado', 'EREQUEST')
-    const rollbackError = new sql.TransactionError('rollback rechazado', 'EROLLBACK')
+    const rollbackError = new sql.TransactionError('rollback rechazado', 'EABORT')
     transactionControl.request.query.mockRejectedValue(original)
     transactionControl.rollback.mockRejectedValue(rollbackError)
     const gateway = new MssqlCommandGateway(connection)
