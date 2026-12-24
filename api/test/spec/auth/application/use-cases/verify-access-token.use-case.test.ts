@@ -5,8 +5,8 @@ import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-toke
 import { AccessTokenDecoded } from '@auth/domain/schemas/token'
 import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@platform/exceptions/http/forbidden.exception'
-import { Logger } from '@platform/observability/domain/logger'
-import { LoggerContext, LoggerContextUpdate } from '@platform/observability/domain/logger-context'
+import { Logger } from '@platform/logging/logger.port'
+import { LoggerContext, LoggerContextUpdate } from '@platform/logging/logger-context.port'
 import { describe, expect, it, vi } from 'vitest'
 
 // Guarda invertida: la factory de `vi.mock` solo se ejecuta si algún módulo del grafo

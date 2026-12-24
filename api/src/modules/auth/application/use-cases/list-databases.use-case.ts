@@ -1,5 +1,5 @@
 import { ForQueryingStore } from '@auth/domain/ports/driven'
-import { Logger } from '@platform/observability/domain/logger'
+import { Logger } from '@platform/logging/logger.port'
 import { StoreUserSchema } from '@shared/domain/store'
 
 export class ListDatabasesUseCase {

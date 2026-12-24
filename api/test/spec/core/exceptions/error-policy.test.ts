@@ -2,15 +2,15 @@ import { TokenExpiredException } from '@auth/application/exceptions/token-expire
 import { BusinessError } from '@platform/exceptions/business-error'
 import { CacheConnectionErrorException } from '@platform/exceptions/cache/cache-connection-error.exception'
 import { TechnicalError } from '@platform/exceptions/technical-error'
+import { logger } from '@platform/logging/logger-instance'
 import { handleErrorMiddleware } from '@platform/middlewares/handle-error.middleware'
-import { logger } from '@platform/observability/infrastructure/logging/logger-instance'
 import { sentryScopeError } from '@platform/sentry/sentryScopeError'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
 import { Request, Response } from 'express'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@platform/sentry/sentryScopeError', () => ({ sentryScopeError: vi.fn() }))
-vi.mock('@platform/observability/infrastructure/logging/logger-instance', () => ({
+vi.mock('@platform/logging/logger-instance', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 

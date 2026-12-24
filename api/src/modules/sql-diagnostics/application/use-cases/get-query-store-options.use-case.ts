@@ -1,3 +1,4 @@
+import { traceOperation } from '@platform/observability/trace-operation'
 import { QueryStoreUnavailableException } from '@sql-diagnostics/application/exceptions/query-store-unavailable.exception'
 import type { ForQueryingQueryStore } from '@sql-diagnostics/domain/ports/driven/for-querying-query-store.port'
 import { ForDiagnosingQueryStore } from '@sql-diagnostics/domain/ports/driving/for-diagnosing-query-store.port'
@@ -10,6 +11,7 @@ interface DerivedAvailability {
   gaps: UtcRange[]
 }
 
+@traceOperation({ include: ['getQueryStoreOptions'] })
 export class GetQueryStoreOptionsUseCase implements ForDiagnosingQueryStore {
   constructor(private readonly queryingQueryStore: ForQueryingQueryStore) {}
 

@@ -1,4 +1,4 @@
-import { getRequestLogContext } from '@platform/observability/infrastructure/context/request-log-context.storage'
+import { getRequestLogContext } from '@platform/logging/request-log-context.storage'
 import { getDatabaseErrorAnnotation } from '@platform/store/schemas/database-error'
 import * as Sentry from '@sentry/node'
 

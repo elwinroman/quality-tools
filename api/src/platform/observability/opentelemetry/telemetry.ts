@@ -19,9 +19,9 @@ import {
   OTEL_TRACES_ENABLED,
 } from '@/config/enviroment'
 
-import { buildOtelResource } from '../logging/opentelemetry/otel-resource'
-import { buildOtlpGrpcMetadata } from './otlp-auth'
+import { buildOtlpGrpcMetadata } from './auth'
 import { RedactingSpanExporter } from './redacting-span-exporter'
+import { buildOtelResource } from './resource'
 
 let telemetrySdk: NodeSDK | null = null
 

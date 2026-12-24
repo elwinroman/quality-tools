@@ -1,4 +1,4 @@
-import { logger } from '@platform/observability/infrastructure/logging/logger-instance'
+import { logger } from '@platform/logging/logger-instance'
 import type { StoreCredentials } from '@shared/domain/store'
 import sql from 'mssql'
 

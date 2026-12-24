@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 function mockComposition(env: string) {
-  vi.doMock('@/config/enviroment', () => ({ NODE_ENV: env }))
+  vi.doMock('@/config/enviroment', () => ({ NODE_ENV: env, OTEL_SERVICE_NAME: 'quality-tools-api' }))
   vi.doMock('@/constants/commons', () => ({ MODE: { development: 'development' } }))
   vi.doMock('@platform/crypto/plain-credential-cipher', () => ({
     PlainCredentialCipher: class {

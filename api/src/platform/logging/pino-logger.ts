@@ -1,10 +1,10 @@
-import { Context, Logger, Message } from '@platform/observability/domain/logger'
+import { Context, Logger, Message } from '@platform/logging/logger.port'
 import pino, { TransportTargetOptions } from 'pino'
 
 import { CONSOLE_LOG_LEVEL, NODE_ENV } from '@/config/enviroment'
 import { MODE } from '@/constants/commons'
 
-import { buildLogContext } from '../log-attributes.mapper'
+import { buildLogContext } from './log-attributes.mapper'
 
 export interface PinoLoggerDependencies {
   isEnabled?: boolean

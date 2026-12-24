@@ -1,3 +1,4 @@
+import { traceOperation } from '@platform/observability/trace-operation'
 import type { ForQuerying } from '@platform/store/ports/for-querying.port'
 import { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
 import type { DatabaseParameter, QueryResult } from '@platform/store/schemas/query'
@@ -13,6 +14,7 @@ import sql from 'mssql'
 
 import { sysObjectRelationRowMapper, SysObjectRelationRowSchema } from './sysobject.mapper'
 
+@traceOperation({ exclude: ['isIncompleteDependencyMetadataError', 'buildDependencyFallbackWarning'] })
 export class MssqlQueryingSysObjectRelationsAdapter implements ForQueryingSysObjectRelations {
   constructor(
     private readonly queryGateway: ForQuerying,

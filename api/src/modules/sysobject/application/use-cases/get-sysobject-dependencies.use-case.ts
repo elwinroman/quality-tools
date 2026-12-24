@@ -1,4 +1,4 @@
-import { Logger } from '@platform/observability/domain/logger'
+import { Logger } from '@platform/logging/logger.port'
 import { ForQueryingSysObjectRelations } from '@sysobject/domain/ports/driven/for-querying-sysobject-relations.port'
 import { SysObjectDependency, SysObjectRelationsResult } from '@sysobject/domain/schemas/sysobject'
 

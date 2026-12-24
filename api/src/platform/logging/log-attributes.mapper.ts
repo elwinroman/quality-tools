@@ -1,6 +1,6 @@
-import { Context } from '@platform/observability/domain/logger'
+import { Context } from '@platform/logging/logger.port'
 
-import { getRequestLogContext } from '../context/request-log-context.storage'
+import { getRequestLogContext } from './request-log-context.storage'
 
 /**
  * Une el contexto tecnico de la request con el contexto puntual del evento.

@@ -2,7 +2,7 @@ import { ForResolvingObjectIds } from '@favorito/domain/ports/driven/for-resolvi
 import { ForStoringFavoritos } from '@favorito/domain/ports/driven/for-storing-favoritos.port'
 import { FavoritoFilter, FavoritoResponse } from '@favorito/domain/schemas/favorito'
 import { SysobjectIdsInconsistencyException } from '@platform/exceptions/store/sysobject-ids-inconsistency.exception'
-import { Logger } from '@platform/observability/domain/logger'
+import { Logger } from '@platform/logging/logger.port'
 import { Meta } from '@shared/domain/schemas/meta'
 
 export class GetAllFavoritosUseCase {

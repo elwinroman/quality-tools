@@ -3,7 +3,7 @@ import { ForResolvingObjectIds, ObjectIdentifier } from '@favorito/domain/ports/
 import { ForStoringFavoritos } from '@favorito/domain/ports/driven/for-storing-favoritos.port'
 import { FavoriteScopeContext, FavoritoFilter, FavoritoRepoResponse } from '@favorito/domain/schemas/favorito'
 import { SysobjectIdsInconsistencyException } from '@platform/exceptions/store/sysobject-ids-inconsistency.exception'
-import { Logger } from '@platform/observability/domain/logger'
+import { Logger } from '@platform/logging/logger.port'
 import { Meta } from '@shared/domain/schemas/meta'
 import { TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it } from 'vitest'

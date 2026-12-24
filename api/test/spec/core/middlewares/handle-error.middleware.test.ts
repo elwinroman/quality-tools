@@ -4,7 +4,7 @@ import { Request, Response } from 'express'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@platform/sentry/sentryScopeError', () => ({ sentryScopeError: vi.fn() }))
-vi.mock('@platform/observability/infrastructure/logging/logger-instance', () => ({
+vi.mock('@platform/logging/logger-instance', () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))
 

@@ -1,8 +1,8 @@
 import { SeverityNumber } from '@opentelemetry/api-logs'
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-grpc'
 import { BatchLogRecordProcessor, LoggerProvider } from '@opentelemetry/sdk-logs'
-import { Context, Logger, LoggerLevel, Message } from '@platform/observability/domain/logger'
-import { buildOtlpGrpcMetadata } from '@platform/observability/infrastructure/telemetry/otlp-auth'
+import { Context, Logger, LoggerLevel, Message } from '@platform/logging/logger.port'
+import { buildOtlpGrpcMetadata } from '@platform/observability/opentelemetry/auth'
 
 import {
   LOG_EXPORT_LEVEL,
@@ -15,8 +15,8 @@ import {
   OTEL_SERVICE_NAME,
 } from '@/config/enviroment'
 
-import { buildLogContext, flattenLogAttributes } from '../log-attributes.mapper'
-import { buildOtelResource } from './otel-resource'
+import { buildLogContext, flattenLogAttributes } from '../../logging/log-attributes.mapper'
+import { buildOtelResource } from './resource'
 import { WarningLogRecordExporter } from './warning-log-record-exporter'
 
 export class OpenTelemetryLogger implements Logger {

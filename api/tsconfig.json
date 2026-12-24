@@ -11,6 +11,7 @@
     "inlineSources": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
+    "experimentalDecorators": true,
     "declaration": false,
     "strictPropertyInitialization": false,
     "paths": {

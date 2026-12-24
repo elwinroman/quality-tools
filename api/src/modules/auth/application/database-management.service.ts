@@ -1,9 +1,11 @@
 import { ForManagingDatabases } from '@auth/domain/ports/driving/for-managing-databases.port'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
+import { traceOperation } from '@platform/observability/trace-operation'
 import { StoreUserSchema } from '@shared/domain/store'
 
 import { ListDatabasesUseCase, SwitchDatabaseUseCase } from './use-cases'
 
+@traceOperation()
 export class DatabaseManagementService implements ForManagingDatabases {
   constructor(
     private readonly listDatabasesUC: ListDatabasesUseCase,

@@ -1,5 +1,5 @@
 import { resolvingCurrentStore, verifyAccessToken } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
-import { logger } from '@platform/observability/infrastructure/logging/logger-instance'
+import { logger } from '@platform/logging/logger-instance'
 import { mssqlCommandGateway, mssqlQueryGateway } from '@platform/store/composition-root'
 import { SysObjectService } from '@sysobject/application/sysobject.service'
 import { SysObjectRelationsService } from '@sysobject/application/sysobject-relations.service'
@@ -49,7 +49,6 @@ const compositionMock = () => {
     registeringBusquedaReciente,
     logger,
   )
-
   const getProdSysObjectUseCase = new GetProdSysObjectUseCase(queryingProdSysObject, registerSearchLogUseCase, logger)
 
   // SERVICE ORCHESTRATOR

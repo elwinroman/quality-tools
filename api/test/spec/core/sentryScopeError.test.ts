@@ -1,4 +1,4 @@
-import { LoggerRequestContext, requestLogContextStorage } from '@platform/observability/infrastructure/context/request-log-context.storage'
+import { LoggerRequestContext, requestLogContextStorage } from '@platform/logging/request-log-context.storage'
 import {
   SENTRY_DATABASE_OPERATION_CONTEXT,
   SENTRY_STATEMENT_MAX_LENGTH,

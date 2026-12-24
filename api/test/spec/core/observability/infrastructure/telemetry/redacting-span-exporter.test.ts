@@ -1,5 +1,5 @@
 import { type ReadableSpan, type SpanExporter, TracerProvider } from '@opentelemetry/sdk-trace'
-import { RedactingSpanExporter, redactSpan } from '@platform/observability/infrastructure/telemetry/redacting-span-exporter'
+import { RedactingSpanExporter, redactSpan } from '@platform/observability/opentelemetry/redacting-span-exporter'
 import { describe, expect, it, vi } from 'vitest'
 
 type ExportResult = Parameters<SpanExporter['export']>[1] extends (result: infer Result) => void ? Result : never

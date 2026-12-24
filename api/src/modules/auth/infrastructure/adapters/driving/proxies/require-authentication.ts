@@ -3,7 +3,7 @@ import type { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-ver
 import { setAuthContext } from '@auth/infrastructure/auth-context'
 import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException, UnauthorizedException } from '@platform/exceptions/http'
-import type { LoggerContext } from '@platform/observability/domain/logger-context'
+import type { LoggerContext } from '@platform/logging/logger-context.port'
 import { extractBearerToken } from '@platform/utils'
 import { NextFunction, Request, RequestHandler, Response } from 'express'
 

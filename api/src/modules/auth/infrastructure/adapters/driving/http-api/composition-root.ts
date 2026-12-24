@@ -19,8 +19,8 @@ import {
 import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
 import { cacheRepository as keyValueStore } from '@platform/cache'
 import { credentialCipher } from '@platform/crypto'
-import { loggerContext } from '@platform/observability/infrastructure/context/logger-context.adapter'
-import { logger } from '@platform/observability/infrastructure/logging/logger-instance'
+import { loggerContext } from '@platform/logging/logger-context.adapter'
+import { logger } from '@platform/logging/logger-instance'
 import { mssqlCommandGateway, mssqlQueryGateway } from '@platform/store/composition-root'
 
 import { JWT_REFRESH_TOKEN_TTL } from '@/config/enviroment'

@@ -1,8 +1,10 @@
 import { ForStoringBusquedaReciente } from '@busqueda-reciente/domain/ports/driven/for-storing-busqueda-reciente.port'
 import { ForRegisteringBusquedaReciente } from '@busqueda-reciente/domain/ports/driving/for-registering-busqueda-reciente.port'
 import { BusquedaRecienteInput } from '@busqueda-reciente/domain/schemas/busqueda-reciente'
-import { Logger } from '@platform/observability/domain/logger'
+import { Logger } from '@platform/logging/logger.port'
+import { traceOperation } from '@platform/observability/trace-operation'
 
+@traceOperation()
 export class RegisterBusquedaRecienteUseCase implements ForRegisteringBusquedaReciente {
   constructor(
     private readonly storingBusquedaReciente: ForStoringBusquedaReciente,

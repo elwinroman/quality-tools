@@ -1,10 +1,10 @@
-import { Logger } from '@platform/observability/domain/logger'
+import { Logger } from '@platform/logging/logger.port'
 
 import { CONSOLE_LOGS_ENABLED, OTEL_LOGS_ENABLED } from '@/config/enviroment'
 
+import { OpenTelemetryLogger } from '../observability/opentelemetry/opentelemetry-logger'
 import { CompositeLogger } from './composite-logger'
-import { OpenTelemetryLogger } from './opentelemetry/opentelemetry-logger'
-import { PinoLogger } from './pino/pino-logger'
+import { PinoLogger } from './pino-logger'
 
 export interface LoggerComposition {
   logger: Logger

@@ -1,10 +1,12 @@
 import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
 import { NewTokens } from '@auth/domain/schemas/token'
+import { traceOperation } from '@platform/observability/trace-operation'
 import { StoreUserSchema } from '@shared/domain/store'
 
 import { CheckSessionUseCase, LoginUseCase, LogoutUseCase, RefreshTokenUseCase } from './use-cases'
 
+@traceOperation()
 export class AuthenticatorService implements ForAuthenticating {
   constructor(
     private readonly loginUC: LoginUseCase,

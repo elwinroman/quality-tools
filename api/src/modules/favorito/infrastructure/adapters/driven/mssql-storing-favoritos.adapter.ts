@@ -1,5 +1,6 @@
 import { ForStoringFavoritos } from '@favorito/domain/ports/driven/for-storing-favoritos.port'
 import { Favorito, FavoritoFilter, FavoritoRepoInput, FavoritoRepoResponse } from '@favorito/domain/schemas/favorito'
+import { traceOperation } from '@platform/observability/trace-operation'
 import { DatabaseName, getStaticDatabaseCredentials } from '@platform/store'
 import type { ForCommanding } from '@platform/store/ports/for-commanding.port'
 import type { ForQuerying } from '@platform/store/ports/for-querying.port'
@@ -19,6 +20,7 @@ import {
   FavoritoRowSchema,
 } from './favorito.mapper'
 
+@traceOperation()
 export class MssqlStoringFavoritosAdapter implements ForStoringFavoritos {
   private db = getStaticDatabaseCredentials(DatabaseName.APP)
 

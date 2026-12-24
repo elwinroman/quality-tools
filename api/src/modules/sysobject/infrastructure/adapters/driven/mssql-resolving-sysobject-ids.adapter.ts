@@ -1,3 +1,4 @@
+import { traceOperation } from '@platform/observability/trace-operation'
 import type { ForQuerying } from '@platform/store/ports/for-querying.port'
 import type { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
 import type { DatabaseParameter } from '@platform/store/schemas/query'
@@ -6,6 +7,7 @@ import type { ForResolvingSysObjectIds, SysObjectIdentifier } from '@sysobject/d
 
 import { sysobjectIdRowMapper, SysObjectIdRowSchema } from './sysobject-id.mapper'
 
+@traceOperation()
 export class MssqlResolvingSysObjectIdsAdapter implements ForResolvingSysObjectIds {
   constructor(
     private readonly queryGateway: ForQuerying,

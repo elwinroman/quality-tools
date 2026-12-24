@@ -2,8 +2,8 @@ import { LogoutUseCase } from '@auth/application/use-cases/logout.use-case'
 import { ForRevokingTokens, RevocableToken } from '@auth/domain/ports/driven/for-revoking-tokens.port'
 import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-tokens.port'
 import { AccessTokenDecoded, NewTokens, RefreshTokenDecoded, TokenTypeEnum } from '@auth/domain/schemas/token'
-import { Logger } from '@platform/observability/domain/logger'
-import { LoggerContext, LoggerContextUpdate } from '@platform/observability/domain/logger-context'
+import { Logger } from '@platform/logging/logger.port'
+import { LoggerContext, LoggerContextUpdate } from '@platform/logging/logger-context.port'
 import { describe, expect, it } from 'vitest'
 
 interface RevocationCall {

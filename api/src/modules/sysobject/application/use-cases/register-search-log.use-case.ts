@@ -1,4 +1,4 @@
-import { Logger } from '@platform/observability/domain/logger'
+import { Logger } from '@platform/logging/logger.port'
 import { RegisterSearchLogErrorException } from '@sysobject/application/exceptions/register-search-log-error.exception'
 import { ForRecordingSearchLog } from '@sysobject/domain/ports/driven/for-recording-search-log.port'
 import { SearchLog } from '@sysobject/domain/schemas/search-log'

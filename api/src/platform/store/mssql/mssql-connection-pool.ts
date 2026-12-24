@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 
+import { traceOperation } from '@platform/observability/trace-operation'
 import type { StoreCredentials, StoreUserSchema } from '@shared/domain/store'
 import sql, { ConnectionPool } from 'mssql'
 
@@ -25,6 +26,7 @@ interface PoolStack {
  * intercepción natural para un aspecto (Proxy) aplicado en la composición, que mida o
  * trace sin invadir el store.
  */
+@traceOperation({ include: ['connect'] })
 export class MSSQLConnectionPool implements MSSQLConnection {
   private pools: PoolStack = {}
   private pendingPools = new Map<string, Promise<ConnectionPool>>()
