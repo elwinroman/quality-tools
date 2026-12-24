@@ -1,5 +1,4 @@
 import type { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
-import { traceOperation } from '@platform/observability/trace-operation'
 import { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
 import { CurrentStore } from '@shared/domain/current-store'
 
@@ -8,7 +7,6 @@ import { CurrentStore } from '@shared/domain/current-store'
  * sesión de auth a la forma plana `{ store, userId }` que consumen los demás
  * módulos, sin exponer el detalle de la sesión.
  */
-@traceOperation()
 export class ResolvingCurrentStoreProxy implements ForResolvingCurrentStore {
   constructor(private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext) {}
 

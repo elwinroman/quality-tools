@@ -6,11 +6,15 @@ import sql, { type MSSQL_ERROR_CODE } from 'mssql'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
- * Per-test control for the mocked `ConnectionPool.connect()`.
- * `vi.hoisted` lifts this state above the hoisted `vi.mock` factory.
+ * Per-test control for the mocked `ConnectionPool`. `vi.hoisted` lifts this state
+ * above the hoisted `vi.mock` factory.
  */
 const { connectionPoolControl } = vi.hoisted(() => ({
-  connectionPoolControl: { nextError: undefined as unknown },
+  connectionPoolControl: {
+    nextError: undefined as unknown,
+    lastPool: undefined as undefined | { config?: { user: string } },
+    closedPools: [] as Array<{ config?: { user: string } }>,
+  },
 }))
 
 /**
@@ -24,8 +28,21 @@ vi.mock('mssql', async importOriginal => {
   const actualExports = (interop.default ?? actual) as unknown as Record<string, unknown>
 
   class ConnectionPoolMock {
-    connect(): Promise<never> {
-      return Promise.reject(connectionPoolControl.nextError)
+    config?: { user: string }
+
+    constructor(config?: { user: string }) {
+      this.config = config
+      connectionPoolControl.lastPool = this
+    }
+
+    connect(): Promise<ConnectionPoolMock> {
+      if (connectionPoolControl.nextError !== undefined) return Promise.reject(connectionPoolControl.nextError)
+      return Promise.resolve(this)
+    }
+
+    close(): Promise<void> {
+      connectionPoolControl.closedPools.push(this)
+      return Promise.resolve()
     }
   }
 
@@ -70,9 +87,12 @@ const internalLoginCredentials: StoreUserSchema = {
   password: 'app_password',
 }
 
-describe('MSSQLConnectionPool.connect', () => {
+describe('MSSQLConnectionPool', () => {
   beforeEach(() => {
+    vi.clearAllMocks()
     connectionPoolControl.nextError = undefined
+    connectionPoolControl.lastPool = undefined
+    connectionPoolControl.closedPools = []
   })
 
   const connectionErrorCases: Array<[string, CredentialOrigin, StoreUserSchema, MSSQL_ERROR_CODE]> = [
@@ -92,4 +112,55 @@ describe('MSSQLConnectionPool.connect', () => {
       expect(error).toBeInstanceOf(DatabaseConnectionErrorException)
     },
   )
+
+  it('debería reutilizar el pool para las mismas credenciales', async () => {
+    const connection = new MSSQLConnectionPool()
+    const store = { credentials: internalLoginCredentials, origin: CredentialOrigin.Application }
+
+    await connection.connect(store)
+    const first = connectionPoolControl.lastPool
+    await connection.connect(store)
+
+    expect(connectionPoolControl.lastPool).toBe(first)
+    expect(connectionPoolControl.closedPools).toHaveLength(0)
+  })
+
+  it('debería configurar el pool con los límites recomendados', async () => {
+    const connection = new MSSQLConnectionPool()
+
+    await connection.connect({ credentials: internalLoginCredentials, origin: CredentialOrigin.Application })
+
+    expect(connectionPoolControl.lastPool?.config).toMatchObject({
+      pool: { max: 4, min: 0, idleTimeoutMillis: 300000 },
+    })
+  })
+
+  it('debería cerrar los pools inactivos al vencer la TTL', async () => {
+    vi.useFakeTimers()
+    try {
+      const connection = new MSSQLConnectionPool({ idlePoolTtlMillis: 1000 })
+      const store = { credentials: internalLoginCredentials, origin: CredentialOrigin.Application }
+      await connection.connect(store)
+      const pool = connectionPoolControl.lastPool
+
+      vi.advanceTimersByTime(60_000)
+
+      expect(connectionPoolControl.closedPools).toEqual([pool])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('debería evictar el pool menos usado al superar el tope de pools', async () => {
+    const connection = new MSSQLConnectionPool({ maxPools: 2 })
+    const base = { ...internalLoginCredentials }
+    const storeOf = (user: string) => ({ credentials: { ...base, user }, origin: CredentialOrigin.Application })
+
+    await connection.connect(storeOf('a'))
+    await connection.connect(storeOf('b'))
+    await connection.connect(storeOf('c'))
+
+    expect(connectionPoolControl.closedPools).toHaveLength(1)
+    expect(connectionPoolControl.closedPools[0]?.config?.user).toBe('a')
+  })
 })

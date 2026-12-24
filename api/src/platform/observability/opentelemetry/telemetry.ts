@@ -54,6 +54,8 @@ export function startTelemetry(): void {
           '@opentelemetry/instrumentation-express': {
             ignoreLayersType: [ExpressLayerType.MIDDLEWARE, ExpressLayerType.ROUTER, ExpressLayerType.REQUEST_HANDLER],
           },
+          // instrumentation-router duplica spans de las capas de Express
+          '@opentelemetry/instrumentation-router': { enabled: false },
         }),
       ],
     })
