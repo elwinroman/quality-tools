@@ -13,12 +13,3 @@ export function buildOtlpGrpcMetadata(): Metadata | undefined {
   metadata.set('authorization', `Bearer ${OTEL_EXPORTER_OTLP_TOKEN}`)
   return metadata
 }
-
-/**
- * Headers HTTP con el header Authorization cuando hay token configurado.
- */
-export function buildOtlpHttpHeaders(): Record<string, string> | undefined {
-  if (!OTEL_EXPORTER_OTLP_TOKEN) return undefined
-
-  return { Authorization: `Bearer ${OTEL_EXPORTER_OTLP_TOKEN}` }
-}
