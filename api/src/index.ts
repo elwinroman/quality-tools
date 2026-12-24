@@ -1,16 +1,18 @@
 import { ALLOWED_ORIGINS, PORT } from './config/enviroment'
-import { authConnectionErrorTranslator } from './modules/auth/infrastructure/connection-error.translator'
 import { shutdownLogger } from './platform/observability/infrastructure/logging/logger-instance'
 import { shutdownTelemetry, startTelemetry } from './platform/observability/infrastructure/telemetry/opentelemetry-telemetry'
 import { registerConnectionErrorTranslator } from './platform/store/connection-error-translator'
 
 async function bootstrap(): Promise<void> {
+  // La autoinstrumentacion OTEL debe iniciar antes de importar Express/HTTP y antes de
+  // cargar librerias instrumentadas (mssql carga tedious al importarse).
+  startTelemetry()
+
   // La interpretación de negocio de los errores de conexión se registra antes de
   // que cualquier conexión pueda usarse: la plataforma queda genérica y auth aporta su regla.
+  // Se importa despues de startTelemetry porque el traductor carga mssql.
+  const { authConnectionErrorTranslator } = await import('./modules/auth/infrastructure/connection-error.translator')
   registerConnectionErrorTranslator(authConnectionErrorTranslator)
-
-  // La autoinstrumentacion OTEL debe iniciar antes de importar Express/HTTP.
-  startTelemetry()
 
   const [{ createAllRouter }, { Server }] = await Promise.all([import('./config/all.route'), import('./config/server.controller')])
 

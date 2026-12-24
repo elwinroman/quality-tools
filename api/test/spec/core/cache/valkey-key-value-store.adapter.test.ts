@@ -1,7 +1,7 @@
 import { ValkeyKeyValueStore } from '@platform/cache/valkey-key-value-store.adapter'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// El cliente real de iovalkey importa `@/config/enviroment` (que puede llamar a process.exit(1))
+// El cliente real de ioredis importa `@/config/enviroment` (que puede llamar a process.exit(1))
 // y abre una conexión de red. Se reemplaza para fijar el contrato de comandos del repositorio:
 // comando, argumentos y posición de la opción EX.
 const { client } = vi.hoisted(() => ({

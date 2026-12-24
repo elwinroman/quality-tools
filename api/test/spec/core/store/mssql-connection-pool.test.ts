@@ -2,7 +2,7 @@ import { DatabaseConnectionErrorException } from '@platform/exceptions/store/dat
 import { MSSQLConnectionPool } from '@platform/store/mssql/mssql-connection-pool'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
 import type { StoreUserSchema } from '@shared/domain/store'
-import sql from 'mssql'
+import sql, { type MSSQL_ERROR_CODE } from 'mssql'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
@@ -75,11 +75,13 @@ describe('MSSQLConnectionPool.connect', () => {
     connectionPoolControl.nextError = undefined
   })
 
-  it.each([
+  const connectionErrorCases: Array<[string, CredentialOrigin, StoreUserSchema, MSSQL_ERROR_CODE]> = [
     ['usuario externo con ELOGIN', CredentialOrigin.User, externalLoginCredentials, 'ELOGIN'],
     ['usuario externo con ESOCKET', CredentialOrigin.User, externalSocketCredentials, 'ESOCKET'],
     ['credenciales internas con ELOGIN', CredentialOrigin.Application, internalLoginCredentials, 'ELOGIN'],
-  ])(
+  ]
+
+  it.each(connectionErrorCases)(
     'clasifica un ConnectionError (%s) como DatabaseConnectionErrorException cuando no hay traductor de negocio registrado',
     async (_label, origin, credentials, code) => {
       connectionPoolControl.nextError = new sql.ConnectionError(`Fallo de conexión ${code}`, code)

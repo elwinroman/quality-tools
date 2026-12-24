@@ -1,25 +1,29 @@
 import { OpenTelemetryLogger } from '@platform/observability/infrastructure/logging/opentelemetry/opentelemetry-logger'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { buildLogContext, emit, flattenLogAttributes, getLogger, providerShutdown } = vi.hoisted(() => ({
+const { buildLogContext, emit, flattenLogAttributes, getLogger, logExporterGrpc, providerShutdown } = vi.hoisted(() => ({
   buildLogContext: vi.fn(),
   emit: vi.fn(),
   flattenLogAttributes: vi.fn(),
   getLogger: vi.fn(),
+  logExporterGrpc: vi.fn(),
   providerShutdown: vi.fn(),
 }))
 
 vi.mock('@platform/observability/infrastructure/logging/log-attributes.mapper', () => ({ buildLogContext, flattenLogAttributes }))
 vi.mock('@/config/enviroment', () => ({
   OTEL_DEPLOYMENT_ENV: 'test',
-  OTEL_EXPORTER_OTLP_ENDPOINT: 'http://collector:4318',
+  OTEL_EXPORTER_OTLP_ENDPOINT: 'http://collector:4317',
   OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: undefined,
+  OTEL_EXPORTER_OTLP_PROTOCOL: 'grpc',
+  OTEL_EXPORTER_OTLP_TOKEN: 'secret-token',
   OTEL_LOG_EXPORT_INTERVAL: 5000,
   OTEL_LOG_EXPORT_TIMEOUT: 5000,
   LOG_EXPORT_LEVEL: 'error',
   OTEL_RESOURCE_ATTRIBUTES: 'project=quality-tools',
   OTEL_SERVICE_NAME: 'quality-tools-api',
 }))
+vi.mock('@opentelemetry/exporter-logs-otlp-grpc', () => ({ OTLPLogExporter: logExporterGrpc }))
 vi.mock('@opentelemetry/exporter-logs-otlp-http', () => ({ OTLPLogExporter: vi.fn() }))
 vi.mock('@opentelemetry/sdk-logs', () => ({
   BatchLogRecordProcessor: vi.fn(),
@@ -59,6 +63,13 @@ describe('OpenTelemetryLogger', () => {
     })
 
     now.mockRestore()
+  })
+
+  it('debería enviar el token como metadata authorization en gRPC', () => {
+    new OpenTelemetryLogger()
+
+    const config = logExporterGrpc.mock.calls[0][0]
+    expect(config.metadata.get('authorization')).toEqual(['Bearer secret-token'])
   })
 
   it('debería liberar el proveedor OTLP al apagar para vaciar los lotes pendientes', async () => {

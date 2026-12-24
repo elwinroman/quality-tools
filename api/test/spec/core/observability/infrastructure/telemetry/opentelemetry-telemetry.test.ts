@@ -5,7 +5,9 @@ const {
   BatchSpanProcessor,
   NodeSDK,
   OTLPMetricExporter,
+  OTLPMetricExporterGrpc,
   OTLPTraceExporter,
+  OTLPTraceExporterGrpc,
   PeriodicExportingMetricReader,
   getNodeAutoInstrumentations,
   sdkShutdown,
@@ -14,7 +16,9 @@ const {
   BatchSpanProcessor: vi.fn(),
   NodeSDK: vi.fn(),
   OTLPMetricExporter: vi.fn(),
+  OTLPMetricExporterGrpc: vi.fn(),
   OTLPTraceExporter: vi.fn(),
+  OTLPTraceExporterGrpc: vi.fn(),
   PeriodicExportingMetricReader: vi.fn(),
   getNodeAutoInstrumentations: vi.fn(() => []),
   sdkShutdown: vi.fn(async () => undefined),
@@ -22,24 +26,30 @@ const {
 }))
 
 vi.mock('@opentelemetry/auto-instrumentations-node', () => ({ getNodeAutoInstrumentations }))
+vi.mock('@opentelemetry/exporter-metrics-otlp-grpc', () => ({ OTLPMetricExporter: OTLPMetricExporterGrpc }))
 vi.mock('@opentelemetry/exporter-metrics-otlp-http', () => ({ OTLPMetricExporter }))
+vi.mock('@opentelemetry/exporter-trace-otlp-grpc', () => ({ OTLPTraceExporter: OTLPTraceExporterGrpc }))
 vi.mock('@opentelemetry/exporter-trace-otlp-http', () => ({ OTLPTraceExporter }))
 vi.mock('@opentelemetry/sdk-metrics', () => ({ PeriodicExportingMetricReader }))
 vi.mock('@opentelemetry/sdk-node', () => ({ NodeSDK }))
-vi.mock('@opentelemetry/sdk-trace-base', () => ({ BatchSpanProcessor }))
+vi.mock('@opentelemetry/sdk-trace', () => ({ BatchSpanProcessor }))
 
 interface TelemetryConfig {
   OTEL_EXPORTER_OTLP_ENDPOINT: string
   OTEL_EXPORTER_OTLP_METRICS_ENDPOINT?: string
   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT?: string
+  OTEL_EXPORTER_OTLP_PROTOCOL: 'grpc' | 'http'
+  OTEL_EXPORTER_OTLP_TOKEN?: string
   OTEL_METRICS_ENABLED: boolean
   OTEL_TRACES_ENABLED: boolean
 }
 
 const defaultConfig: TelemetryConfig = {
-  OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318/',
+  OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4317',
   OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: undefined,
   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: undefined,
+  OTEL_EXPORTER_OTLP_PROTOCOL: 'grpc',
+  OTEL_EXPORTER_OTLP_TOKEN: undefined,
   OTEL_METRICS_ENABLED: false,
   OTEL_TRACES_ENABLED: false,
 }
@@ -74,17 +84,28 @@ describe('opentelemetry-telemetry', () => {
       expect(buildTracesEndpointUrl()).toBe('http://tempo:4318/custom/v1/traces')
     })
 
-    it('debería derivar /v1/traces desde el base recortando la barra final', async () => {
+    it('con gRPC devuelve el endpoint base sin agregar path', async () => {
+      const { buildTracesEndpointUrl } = await loadTelemetry({
+        OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4317/',
+        OTEL_EXPORTER_OTLP_PROTOCOL: 'grpc',
+      })
+
+      expect(buildTracesEndpointUrl()).toBe('http://otel-collector:4317')
+    })
+
+    it('con http deriva /v1/traces desde el base recortando la barra final', async () => {
       const { buildTracesEndpointUrl } = await loadTelemetry({
         OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318/',
+        OTEL_EXPORTER_OTLP_PROTOCOL: 'http',
       })
 
       expect(buildTracesEndpointUrl()).toBe('http://otel-collector:4318/v1/traces')
     })
 
-    it('debería derivar /v1/traces sin duplicar la barra cuando el base no la tiene', async () => {
+    it('con http deriva /v1/traces sin duplicar la barra cuando el base no la tiene', async () => {
       const { buildTracesEndpointUrl } = await loadTelemetry({
         OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318',
+        OTEL_EXPORTER_OTLP_PROTOCOL: 'http',
       })
 
       expect(buildTracesEndpointUrl()).toBe('http://otel-collector:4318/v1/traces')
@@ -110,7 +131,10 @@ describe('opentelemetry-telemetry', () => {
       const configuration = NodeSDK.mock.calls[0][0]
       expect(configuration.spanProcessors).toHaveLength(1)
       expect(BatchSpanProcessor).toHaveBeenCalledOnce()
-      expect(OTLPTraceExporter).toHaveBeenCalledWith({ url: 'http://otel-collector:4318/v1/traces' })
+      expect(OTLPTraceExporterGrpc).toHaveBeenCalledWith({
+        url: 'http://otel-collector:4317',
+        metadata: undefined,
+      })
       expect(configuration.metricReaders).toEqual([])
       expect(sdkStart).toHaveBeenCalledOnce()
     })
@@ -124,11 +148,72 @@ describe('opentelemetry-telemetry', () => {
       const configuration = NodeSDK.mock.calls[0][0]
       expect(configuration.spanProcessors).toEqual([])
       expect(PeriodicExportingMetricReader).toHaveBeenCalledOnce()
+      expect(OTLPMetricExporterGrpc).toHaveBeenCalledWith({
+        url: 'http://otel-collector:4317',
+        timeoutMillis: 5000,
+        metadata: undefined,
+      })
+      expect(sdkStart).toHaveBeenCalledOnce()
+    })
+
+    it('debería usar los exporters HTTP cuando el protocolo es http', async () => {
+      const { startTelemetry } = await loadTelemetry({
+        OTEL_TRACES_ENABLED: true,
+        OTEL_METRICS_ENABLED: true,
+        OTEL_EXPORTER_OTLP_PROTOCOL: 'http',
+        OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318',
+      })
+
+      startTelemetry()
+
+      expect(OTLPTraceExporter).toHaveBeenCalledWith({
+        url: 'http://otel-collector:4318/v1/traces',
+        headers: undefined,
+      })
       expect(OTLPMetricExporter).toHaveBeenCalledWith({
         url: 'http://otel-collector:4318/v1/metrics',
         timeoutMillis: 5000,
+        headers: undefined,
       })
-      expect(sdkStart).toHaveBeenCalledOnce()
+      expect(OTLPTraceExporterGrpc).not.toHaveBeenCalled()
+      expect(OTLPMetricExporterGrpc).not.toHaveBeenCalled()
+    })
+
+    it('debería enviar el token como metadata authorization en gRPC', async () => {
+      const { startTelemetry } = await loadTelemetry({
+        OTEL_TRACES_ENABLED: true,
+        OTEL_METRICS_ENABLED: true,
+        OTEL_EXPORTER_OTLP_TOKEN: 'secret-token',
+      })
+
+      startTelemetry()
+
+      const traceConfig = OTLPTraceExporterGrpc.mock.calls[0][0]
+      const metricConfig = OTLPMetricExporterGrpc.mock.calls[0][0]
+      expect(traceConfig.metadata.get('authorization')).toEqual(['Bearer secret-token'])
+      expect(metricConfig.metadata.get('authorization')).toEqual(['Bearer secret-token'])
+    })
+
+    it('debería enviar el token como header Authorization en HTTP', async () => {
+      const { startTelemetry } = await loadTelemetry({
+        OTEL_TRACES_ENABLED: true,
+        OTEL_METRICS_ENABLED: true,
+        OTEL_EXPORTER_OTLP_PROTOCOL: 'http',
+        OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318',
+        OTEL_EXPORTER_OTLP_TOKEN: 'secret-token',
+      })
+
+      startTelemetry()
+
+      expect(OTLPTraceExporter).toHaveBeenCalledWith({
+        url: 'http://otel-collector:4318/v1/traces',
+        headers: { Authorization: 'Bearer secret-token' },
+      })
+      expect(OTLPMetricExporter).toHaveBeenCalledWith({
+        url: 'http://otel-collector:4318/v1/metrics',
+        timeoutMillis: 5000,
+        headers: { Authorization: 'Bearer secret-token' },
+      })
     })
 
     it('no debería autodetectar recursos del proceso ni del host', async () => {

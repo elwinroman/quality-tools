@@ -1,4 +1,4 @@
-import { BasicTracerProvider, type ReadableSpan, type SpanExporter } from '@opentelemetry/sdk-trace-base'
+import { type ReadableSpan, type SpanExporter, TracerProvider } from '@opentelemetry/sdk-trace'
 import { RedactingSpanExporter, redactSpan } from '@platform/observability/infrastructure/telemetry/redacting-span-exporter'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -115,7 +115,7 @@ describe('redactSpan', () => {
   })
 
   it('debería devolver un ReadableSpan válido a partir de un span real del SDK', async () => {
-    const provider = new BasicTracerProvider()
+    const provider = new TracerProvider()
     const span = provider.getTracer('redaction-test').startSpan('execSql', {
       attributes: {
         'db.statement': 'SELECT * FROM usuarios',

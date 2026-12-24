@@ -81,7 +81,7 @@ describe('Política de errores: BusinessError vs TechnicalError', () => {
     expect(body.error.status).toBe(500)
     expect(body.error.errorCode).toBe(1003)
     expect(body.error.detail).toBe('No pudimos completar la operación. Por favor, contacta con el administrador.')
-    expect(JSON.stringify(body)).not.toContain('ioValkey')
+    expect(JSON.stringify(body)).not.toContain('Valkey')
     expect(vi.mocked(logger.error)).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ err: error }))
     expect(sentryScopeError).toHaveBeenCalledWith(error)
   })

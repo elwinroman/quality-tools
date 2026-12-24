@@ -30,21 +30,21 @@ describe('mapMSSQLError', () => {
   })
 
   it('mapea sql.PreparedStatementError a DatabasePreparedStatementErrorException', () => {
-    const mapped = mapMSSQLError(new sql.PreparedStatementError('sentencia invalida', 'EPREPARE'))
+    const mapped = mapMSSQLError(new sql.PreparedStatementError('sentencia invalida', 'ENOTPREPARED'))
 
     expect(mapped).toBeInstanceOf(DatabasePreparedStatementErrorException)
     expect(mapped.errorCode).toBe(5003)
   })
 
   it('mapea sql.TransactionError a DatabaseTransactionErrorException', () => {
-    const mapped = mapMSSQLError(new sql.TransactionError('transaccion invalida', 'ETRAN'))
+    const mapped = mapMSSQLError(new sql.TransactionError('transaccion invalida', 'EABORT'))
 
     expect(mapped).toBeInstanceOf(DatabaseTransactionErrorException)
     expect(mapped.errorCode).toBe(5004)
   })
 
   it('clasifica un error de MSSQL no mapeado en DatabaseErrorMappingException', () => {
-    const unmapped = new sql.MSSQLError('error mssql desconocido', 'EMSSQL') as unknown as sql.RequestError
+    const unmapped = new sql.MSSQLError('error mssql desconocido', 'EINJECT') as unknown as sql.RequestError
 
     const mapped = mapMSSQLError(unmapped)
 
@@ -53,7 +53,7 @@ describe('mapMSSQLError', () => {
   })
 
   it('resuelve el status y el errorCode sin lanzar para el error de MSSQL no mapeado', () => {
-    const unmapped = new sql.MSSQLError('error mssql desconocido', 'EMSSQL') as unknown as sql.RequestError
+    const unmapped = new sql.MSSQLError('error mssql desconocido', 'EINJECT') as unknown as sql.RequestError
 
     const mapped = mapMSSQLError(unmapped)
 

@@ -1,15 +1,18 @@
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node'
-import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http'
-import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http'
+import { OTLPMetricExporter as OTLPMetricExporterGrpc } from '@opentelemetry/exporter-metrics-otlp-grpc'
+import { OTLPMetricExporter as OTLPMetricExporterHttp } from '@opentelemetry/exporter-metrics-otlp-http'
+import { OTLPTraceExporter as OTLPTraceExporterGrpc } from '@opentelemetry/exporter-trace-otlp-grpc'
+import { OTLPTraceExporter as OTLPTraceExporterHttp } from '@opentelemetry/exporter-trace-otlp-http'
 import { ExpressLayerType } from '@opentelemetry/instrumentation-express'
 import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics'
 import { NodeSDK } from '@opentelemetry/sdk-node'
-import { BatchSpanProcessor, type SpanProcessor } from '@opentelemetry/sdk-trace-base'
+import { BatchSpanProcessor, type SpanExporter, type SpanProcessor } from '@opentelemetry/sdk-trace'
 
 import {
   OTEL_DEPLOYMENT_ENV,
   OTEL_EXPORTER_OTLP_ENDPOINT,
   OTEL_EXPORTER_OTLP_METRICS_ENDPOINT,
+  OTEL_EXPORTER_OTLP_PROTOCOL,
   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT,
   OTEL_METRIC_EXPORT_INTERVAL,
   OTEL_METRIC_EXPORT_TIMEOUT,
@@ -20,6 +23,7 @@ import {
 } from '@/config/enviroment'
 
 import { buildOtelResource } from '../logging/opentelemetry/otel-resource'
+import { buildOtlpGrpcMetadata, buildOtlpHttpHeaders } from './otlp-auth'
 import { RedactingSpanExporter } from './redacting-span-exporter'
 
 let telemetrySdk: NodeSDK | null = null
@@ -71,12 +75,23 @@ export async function shutdownTelemetry(): Promise<void> {
 function buildMetricReaders(): PeriodicExportingMetricReader[] {
   if (!OTEL_METRICS_ENABLED) return []
 
+  const url = buildMetricsEndpointUrl()
+  const exporter =
+    OTEL_EXPORTER_OTLP_PROTOCOL === 'grpc'
+      ? new OTLPMetricExporterGrpc({
+          url,
+          timeoutMillis: OTEL_METRIC_EXPORT_TIMEOUT,
+          metadata: buildOtlpGrpcMetadata(),
+        })
+      : new OTLPMetricExporterHttp({
+          url,
+          timeoutMillis: OTEL_METRIC_EXPORT_TIMEOUT,
+          headers: buildOtlpHttpHeaders(),
+        })
+
   return [
     new PeriodicExportingMetricReader({
-      exporter: new OTLPMetricExporter({
-        url: buildMetricsEndpointUrl(),
-        timeoutMillis: OTEL_METRIC_EXPORT_TIMEOUT,
-      }),
+      exporter,
       exportIntervalMillis: OTEL_METRIC_EXPORT_INTERVAL,
       exportTimeoutMillis: OTEL_METRIC_EXPORT_TIMEOUT,
     }),
@@ -86,21 +101,27 @@ function buildMetricReaders(): PeriodicExportingMetricReader[] {
 function buildSpanProcessors(): SpanProcessor[] {
   if (!OTEL_TRACES_ENABLED) return []
 
-  return [new BatchSpanProcessor(new RedactingSpanExporter(new OTLPTraceExporter({ url: buildTracesEndpointUrl() })))]
+  const url = buildTracesEndpointUrl()
+  const exporter: SpanExporter =
+    OTEL_EXPORTER_OTLP_PROTOCOL === 'grpc'
+      ? new OTLPTraceExporterGrpc({ url, metadata: buildOtlpGrpcMetadata() })
+      : new OTLPTraceExporterHttp({ url, headers: buildOtlpHttpHeaders() })
+
+  return [new BatchSpanProcessor({ exporter: new RedactingSpanExporter(exporter) })]
 }
 
 function buildMetricsEndpointUrl(): string {
   if (OTEL_EXPORTER_OTLP_METRICS_ENDPOINT) return OTEL_EXPORTER_OTLP_METRICS_ENDPOINT
 
   const baseEndpoint = OTEL_EXPORTER_OTLP_ENDPOINT.replace(/\/$/, '')
-  return `${baseEndpoint}/v1/metrics`
+  return OTEL_EXPORTER_OTLP_PROTOCOL === 'grpc' ? baseEndpoint : `${baseEndpoint}/v1/metrics`
 }
 
 export function buildTracesEndpointUrl(): string {
   if (OTEL_EXPORTER_OTLP_TRACES_ENDPOINT) return OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
 
   const baseEndpoint = OTEL_EXPORTER_OTLP_ENDPOINT.replace(/\/$/, '')
-  return `${baseEndpoint}/v1/traces`
+  return OTEL_EXPORTER_OTLP_PROTOCOL === 'grpc' ? baseEndpoint : `${baseEndpoint}/v1/traces`
 }
 
 /**

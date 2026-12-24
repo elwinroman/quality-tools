@@ -73,7 +73,7 @@ const errorContractCases: ErrorContractCase[] = [
     title: 'Error de conexión a caché',
     type: 'CacheConnectionErrorException',
     detail: 'Ha ocurrido un error al intentar conectar con el sistema de caché: timeout',
-    message: '[cache] Conexión fallida con ioValkey: timeout',
+    message: '[cache] Conexión fallida con Valkey: timeout',
   },
   {
     name: 'CacheCredentialNotFoundException',

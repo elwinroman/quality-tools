@@ -7,7 +7,7 @@ export class CacheConnectionErrorException extends TechnicalError {
   static readonly metadata = { errorCode: 5100 }
 
   constructor(errorMessage?: string, cause?: Error) {
-    super(`[cache] Conexión fallida con ioValkey: ${errorMessage ?? 'desconocido'}`, cause)
+    super(`[cache] Conexión fallida con Valkey: ${errorMessage ?? 'desconocido'}`, cause)
     this.detail = `Ha ocurrido un error al intentar conectar con el sistema de caché${errorMessage ? `: ${errorMessage}` : '.'}`
   }
 }
