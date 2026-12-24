@@ -35,4 +35,4 @@ COPY --from=build /app/package.json /app/package.json
 
 EXPOSE 3000
 
-CMD ["dumb-init", "node", "dist/index.js", "--", "--host"]
+CMD ["dumb-init", "node", "--import", "./dist/instrumentation.js", "dist/index.js", "--", "--host"]

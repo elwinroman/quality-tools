@@ -7,7 +7,7 @@
   "scripts": {
     "build": "npm run validate-typescript && npm run build:clean && npm run generate-dist",
     "build:prod": "cross-env NODE_ENV=production npm run build",
-    "start": "node ./dist/index.js",
+    "start": "node --import ./dist/instrumentation.js ./dist/index.js",
     "dev": "nodemon",
     "build:clean": "rimraf dist; exit 0",
     "validate-typescript": "tsc --noEmit",
@@ -31,6 +31,7 @@
     "@opentelemetry/exporter-metrics-otlp-http": "^0.303.0",
     "@opentelemetry/exporter-trace-otlp-grpc": "0.303.0",
     "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/instrumentation": "^0.303.0",
     "@opentelemetry/instrumentation-express": "^0.75.0",
     "@opentelemetry/resources": "^3.2.0",
     "@opentelemetry/sdk-logs": "^3.2.0",

@@ -1,5 +1,5 @@
 {
   "watch": ["src", ".env"],
-  "exec": "tsx --inspect=0.0.0.0:9229 ./src/index.ts ",
+  "exec": "tsx --import ./src/instrumentation.ts --inspect=0.0.0.0:9229 ./src/index.ts ",
   "ext": "ts, js, json"
 }
