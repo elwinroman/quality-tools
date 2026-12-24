@@ -5,8 +5,12 @@ import type { CredentialCipher } from './credential-cipher.port'
 import { cryptocode } from './cryptocode'
 import { PlainCredentialCipher } from './plain-credential-cipher'
 
+const isDevelopment = NODE_ENV === MODE.development
+
 /**
  * Selección de la política de credenciales según el entorno: texto plano en
  * desarrollo, cryptocode en el resto. Única fuente de esta decisión (NODE_ENV).
  */
-export const credentialCipher: CredentialCipher = NODE_ENV === MODE.development ? new PlainCredentialCipher() : cryptocode
+const selectedCipher: CredentialCipher = isDevelopment ? new PlainCredentialCipher() : cryptocode
+
+export const credentialCipher: CredentialCipher = selectedCipher

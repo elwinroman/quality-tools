@@ -49,9 +49,11 @@ export function startTelemetry(): void {
           '@opentelemetry/instrumentation-net': { enabled: false },
           // Los preflight CORS (OPTIONS) no son trafico de negocio y ensucian la lista de traces.
           '@opentelemetry/instrumentation-http': { ignoreIncomingRequestHook: shouldIgnoreIncomingRequest },
-          // Los layers de middleware internos de Express (query, expressInit, parsers) generan
-          // spans que no aportan al diagnóstico. Se conservan los spans de router y de request handler.
-          '@opentelemetry/instrumentation-express': { ignoreLayersType: [ExpressLayerType.MIDDLEWARE] },
+          // Los layers de Express duplican spans sin metodo HTTP; el flujo ya lo describen
+          // el span HTTP y los spans de casos de uso/adapters.
+          '@opentelemetry/instrumentation-express': {
+            ignoreLayersType: [ExpressLayerType.MIDDLEWARE, ExpressLayerType.ROUTER, ExpressLayerType.REQUEST_HANDLER],
+          },
         }),
       ],
     })

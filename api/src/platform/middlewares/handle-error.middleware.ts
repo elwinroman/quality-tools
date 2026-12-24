@@ -2,6 +2,7 @@ import { BaseError } from '@platform/exceptions/base-error'
 import { NextFunction, Request, Response } from 'express'
 
 import { NODE_ENV } from '@/config/enviroment'
+import { MODE } from '@/constants/commons'
 
 import { resolveErrorHandler } from './error-handlers'
 
@@ -25,7 +26,7 @@ export function handleErrorMiddleware(err: unknown, req: Request, res: Response,
       errorCode: body.errorCode,
       invalidParams,
       // Stack trace solo en desarrollo
-      ...(NODE_ENV === 'development' &&
+      ...(NODE_ENV === MODE.development &&
         err instanceof Error && {
           stack: err.stack,
           cause: err instanceof BaseError ? err.cause?.message : undefined,
