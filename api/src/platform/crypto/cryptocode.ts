@@ -22,9 +22,14 @@ interface ScryptOptions {
   keyLen: number // longitud de la clave
 }
 
+// Salt de aplicación fijo entre reinicios (base64). Se escribe en el ciphertext para
+// mantener compatibilidad con cryptocode 0.1 y se usa para derivar la master key.
+const APP_SALT = 'n459bFtKOSgXBvXk08KxoA=='
+
 class CryptoCode implements CredentialCipher {
-  private AES_BLOCK_SIZE: number
-  private SCRYPT_OPTIONS: ScryptOptions
+  private readonly AES_BLOCK_SIZE: number
+  private readonly SCRYPT_OPTIONS: ScryptOptions
+  private readonly masterKey: Buffer
 
   constructor() {
     this.AES_BLOCK_SIZE = 16 // tamaño del bloque para AES
@@ -34,59 +39,49 @@ class CryptoCode implements CredentialCipher {
       p: 1, // paralelismo
       keyLen: 32, // longitud de la clave
     }
+    this.masterKey = this.deriveMasterKey()
   }
 
   encrypt(message: string): string {
-    /** genera un salt aleatoria de 16 caracteres */
-    const salt = crypto.randomBytes(this.AES_BLOCK_SIZE)
-    const privateKey = crypto.scryptSync(passPhrase, salt, this.SCRYPT_OPTIONS.keyLen, {
-      cost: this.SCRYPT_OPTIONS.N,
-      blockSize: this.SCRYPT_OPTIONS.r,
-      parallelization: this.SCRYPT_OPTIONS.p,
-    })
-
-    /** genera un IV aleatorio (que sea aleatorio lo hace más seguro) */
-    const iv = crypto.randomBytes(this.AES_BLOCK_SIZE)
-    const cipher = crypto.createCipheriv('aes-256-gcm', privateKey, iv)
+    // Formato compatible con cryptocode: cipherText*saltAplicación*nonce*tag.
+    // El salt se escribe en el ciphertext para que el original también pueda descifrarlo.
+    const nonce = crypto.randomBytes(this.AES_BLOCK_SIZE)
+    const cipher = crypto.createCipheriv('aes-256-gcm', this.masterKey, nonce)
     const cipherText = Buffer.concat([cipher.update(message, 'utf8'), cipher.final()])
     const tag = cipher.getAuthTag()
 
-    /** genera el string encriptado */
-    const encryptedString = [cipherText.toString('base64'), salt.toString('base64'), iv.toString('base64'), tag.toString('base64')].join(
-      '*',
-    )
-
-    return encryptedString
+    return [cipherText.toString('base64'), APP_SALT, nonce.toString('base64'), tag.toString('base64')].join('*')
   }
 
   decrypt(encryptedString: string): string {
     try {
-      /** separa el string en partes */
-      const [cipherTextB64, saltB64, nonceB64, tagB64] = encryptedString.split('*')
+      const parts = encryptedString.split('*')
+      if (parts.length !== 4) throw new Error('Formato invalido')
 
-      /** decodifica las partes de Base64 */
+      const [cipherTextB64, saltB64, nonceB64, tagB64] = parts
+      if (saltB64 !== APP_SALT) throw new Error('Salt invalido')
+
       const cipherText = Buffer.from(cipherTextB64, 'base64')
-      const salt = Buffer.from(saltB64, 'base64')
       const nonce = Buffer.from(nonceB64, 'base64')
       const tag = Buffer.from(tagB64, 'base64')
 
-      const privateKey = crypto.scryptSync(passPhrase, salt, this.SCRYPT_OPTIONS.keyLen, {
-        cost: this.SCRYPT_OPTIONS.N,
-        blockSize: this.SCRYPT_OPTIONS.r,
-        parallelization: this.SCRYPT_OPTIONS.p,
-      })
-
-      const decipher = crypto.createDecipheriv('aes-256-gcm', privateKey, nonce)
+      const decipher = crypto.createDecipheriv('aes-256-gcm', this.masterKey, nonce)
       decipher.setAuthTag(tag)
 
-      /** desencripta el texto */
       const decrypted = Buffer.concat([decipher.update(cipherText), decipher.final()])
-
       return decrypted.toString('utf8')
     } catch (_err: unknown) {
       // se devuelve un error de dominio para evitar exponer data sensible (credenciales)
       throw new DecryptionException(encryptedString)
     }
+  }
+
+  private deriveMasterKey(): Buffer {
+    return crypto.scryptSync(passPhrase, Buffer.from(APP_SALT, 'base64'), this.SCRYPT_OPTIONS.keyLen, {
+      cost: this.SCRYPT_OPTIONS.N,
+      blockSize: this.SCRYPT_OPTIONS.r,
+      parallelization: this.SCRYPT_OPTIONS.p,
+    })
   }
 }
 
