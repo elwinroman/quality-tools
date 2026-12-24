@@ -1,9 +1,11 @@
 import { LoginUseCase } from '@auth/application/use-cases/login.use-case'
 import { RefreshTokenUseCase } from '@auth/application/use-cases/refresh-token.use-case'
+import { RegisterLoginAuditUseCase } from '@auth/application/use-cases/register-login-audit.use-case'
 import { SwitchDatabaseUseCase } from '@auth/application/use-cases/switch-database.use-case'
 import { ForCreatingTokens } from '@auth/domain/ports/driven/for-creating-tokens.port'
 import { ForManagingUsers } from '@auth/domain/ports/driven/for-managing-users.port'
 import { ForQueryingStore } from '@auth/domain/ports/driven/for-querying-store.port'
+import { ForRecordingLoginAudit } from '@auth/domain/ports/driven/for-recording-login-audit.port'
 import { ForRevokingTokens } from '@auth/domain/ports/driven/for-revoking-tokens.port'
 import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
 import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-tokens.port'
@@ -96,11 +98,34 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       ),
       getById: vi.fn(async () => null),
     }
-    const useCase = new LoginUseCase(managingUsers, createStoreRepository(), storingSessionCredentials, createTokenManager(), logger)
+    const loginAuditPort: ForRecordingLoginAudit = { createLoginAudit: vi.fn(async () => true) }
+    const registerLoginAudit = new RegisterLoginAuditUseCase(loginAuditPort, logger)
+    const useCase = new LoginUseCase(
+      managingUsers,
+      createStoreRepository(),
+      storingSessionCredentials,
+      createTokenManager(),
+      registerLoginAudit,
+      logger,
+    )
+    const clientMetadata = { userAgent: 'Mozilla/5.0', ip: '10.0.0.5' }
 
-    await useCase.execute(credentials)
+    await useCase.execute(credentials, clientMetadata)
 
-    expect(storingSessionCredentials.save).toHaveBeenCalledWith(17, expect.any(String), { ...credentials, database: 'resolved' })
+    expect(storingSessionCredentials.save).toHaveBeenCalledWith(
+      17,
+      expect.any(String),
+      { ...credentials, database: 'resolved' },
+      { ...clientMetadata, createdAt: expect.any(Date) },
+    )
+    const [, savedSessionId] = vi.mocked(storingSessionCredentials.save).mock.calls[0]
+    expect(loginAuditPort.createLoginAudit).toHaveBeenCalledWith({
+      idUser: 17,
+      database: 'resolved',
+      accessedAt: expect.any(Date),
+      sessionId: savedSessionId,
+      ...clientMetadata,
+    })
   })
 
   it('debería usar en refresh los almacenes semánticos y revocar el token durante su vida restante cuando no hay credenciales', async () => {
@@ -219,6 +244,8 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       delete: vi.fn(async () => undefined),
       ttl: vi.fn(async () => ttl),
       keys: vi.fn(async () => []),
+      hset: vi.fn(async () => undefined),
+      hgetall: vi.fn(async () => ({})),
       ping: vi.fn(async () => 'PONG'),
     }
     const cipher: CredentialCipher = { encrypt: vi.fn(value => value), decrypt: vi.fn(value => value) }

@@ -12,6 +12,9 @@ const { client } = vi.hoisted(() => ({
     del: vi.fn(),
     ttl: vi.fn(),
     keys: vi.fn(),
+    hset: vi.fn(),
+    expire: vi.fn(),
+    hgetall: vi.fn(),
     ping: vi.fn(),
   },
 }))
@@ -107,6 +110,32 @@ describe('ValkeyKeyValueStore', () => {
       await expect(repository.keys('prefijo:*')).resolves.toEqual(['prefijo:a', 'prefijo:b'])
       expect(client.keys).toHaveBeenCalledTimes(1)
       expect(client.keys).toHaveBeenCalledWith('prefijo:*')
+    })
+  })
+
+  describe('hset', () => {
+    it('debería asignar el campo y aplicar el TTL con expiración', async () => {
+      await repository.hset('auth:sessions:1', 'session-1', 'valor', 900)
+
+      expect(client.hset).toHaveBeenCalledTimes(1)
+      expect(client.hset).toHaveBeenCalledWith('auth:sessions:1', 'session-1', 'valor')
+      expect(client.expire).toHaveBeenCalledTimes(1)
+      expect(client.expire).toHaveBeenCalledWith('auth:sessions:1', 900)
+    })
+
+    it('debería usar el TTL por defecto de 3600 cuando no se indica', async () => {
+      await repository.hset('auth:sessions:1', 'session-1', 'valor')
+
+      expect(client.expire).toHaveBeenCalledWith('auth:sessions:1', 3600)
+    })
+  })
+
+  describe('hgetall', () => {
+    it('debería devolver los campos del hash entregados por el cliente', async () => {
+      client.hgetall.mockResolvedValueOnce({ 'session-1': 'valor' })
+
+      await expect(repository.hgetall('auth:sessions:1')).resolves.toEqual({ 'session-1': 'valor' })
+      expect(client.hgetall).toHaveBeenCalledWith('auth:sessions:1')
     })
   })
 

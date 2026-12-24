@@ -2,7 +2,7 @@ import { UserAlreadyAuthenticatedException } from '@auth/application/exceptions'
 import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-tokens.port'
 import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { TokenTypeEnum } from '@auth/domain/schemas/token'
-import { extractBearerToken } from '@platform/utils'
+import { extractBearerToken, extractClientMetadata } from '@platform/utils'
 import { NextFunction, Request, Response } from 'express'
 
 import { LoginUserHttpDto, LoginUserSchema } from './login.http-dto'
@@ -27,7 +27,7 @@ export class LoginController {
       }
 
       // extrae 'refresh-token' de los resultados
-      const { token, ...resultWithoutTokens } = await this.authenticatorService.login(dto)
+      const { token, ...resultWithoutTokens } = await this.authenticatorService.login(dto, extractClientMetadata(req))
       const result = {
         ...resultWithoutTokens,
         accessToken: token.accessToken,
