@@ -1,7 +1,7 @@
 /**
- * Datos de una búsqueda registrada en el log de auditoría.
+ * Datos de una búsqueda registrada en la auditoría.
  */
-export interface SearchLog {
+export interface SearchAudit {
   idUser: number | null
   actionType: number
   database: string
@@ -10,4 +10,7 @@ export interface SearchLog {
   type: string
   isProduction: boolean
   createdAt: Date | string
+  sessionId: string | null
+  userAgent: string
+  ip: string
 }

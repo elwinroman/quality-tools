@@ -12,6 +12,15 @@ export interface LogObjectContext {
 
   /** Nombre de la base de datos donde se ejecuta la operación. */
   databaseName: string
+
+  /** Sesión autenticada que originó la operación. */
+  sessionId: string | null
+
+  /** User-Agent del cliente que realizó la operación. */
+  userAgent: string
+
+  /** IP del cliente que realizó la operación. */
+  ip: string
 }
 
 export interface LogProdObjectContext {
@@ -20,4 +29,13 @@ export interface LogProdObjectContext {
 
   /** Nombre de la base de datos donde se ejecuta la operación (nombre de bd de producción). */
   databaseName: string
+
+  /** Sesión autenticada que originó la operación (null si la consulta es anónima). */
+  sessionId: string | null
+
+  /** User-Agent del cliente que realizó la operación. */
+  userAgent: string
+
+  /** IP del cliente que realizó la operación. */
+  ip: string
 }

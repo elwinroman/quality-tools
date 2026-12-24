@@ -6,12 +6,12 @@ import { ForRegisteringBusquedaReciente } from '@sysobject/domain/ports/driven/f
 import { LogObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { Usertable, UsertableSysObject } from '@sysobject/domain/schemas/usertable'
 
-import { RegisterSearchLogUseCase } from './register-search-log.use-case'
+import { RegisterSearchAuditUseCase } from './register-search-audit.use-case'
 
 export class GetSysUsertableUseCase {
   constructor(
     private readonly queryingSysUsertable: ForQueryingSysUsertable,
-    private readonly registerSearchLogUC: RegisterSearchLogUseCase,
+    private readonly registerSearchAuditUC: RegisterSearchAuditUseCase,
     private readonly registeringBusquedaReciente: ForRegisteringBusquedaReciente,
     private readonly logger: Logger,
   ) {}
@@ -35,7 +35,7 @@ export class GetSysUsertableUseCase {
     // Guarda LOG de búsqueda con los detalles de la búsqueda realizada por el usuario.
     const currentDate = new Date()
 
-    await this.registerSearchLogUC.execute({
+    await this.registerSearchAuditUC.execute({
       idUser: log.idUser,
       actionType: TIPO_ACCION.BusquedaRegular,
       database: log.databaseName,
@@ -44,6 +44,9 @@ export class GetSysUsertableUseCase {
       type: sysUsertable.type,
       isProduction: false,
       createdAt: currentDate,
+      sessionId: log.sessionId,
+      userAgent: log.userAgent,
+      ip: log.ip,
     })
 
     // Cada vez que se realiza una búsqueda también guarda el timestamp como búsqueda reciente

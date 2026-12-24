@@ -1,13 +1,13 @@
 import { Logger } from '@platform/logging/logger.port'
 import { TIPO_ACCION } from '@sysobject/application/constants/action-type.constant'
 import { GetProdSysObjectUseCase } from '@sysobject/application/use-cases/get-prod-sysobject.use-case'
-import { RegisterSearchLogUseCase } from '@sysobject/application/use-cases/register-search-log.use-case'
+import { RegisterSearchAuditUseCase } from '@sysobject/application/use-cases/register-search-audit.use-case'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
 import { ForQueryingProdSysObject } from '@sysobject/domain/ports/driven/for-querying-prod-sysobject.port'
-import { ForRecordingSearchLog } from '@sysobject/domain/ports/driven/for-recording-search-log.port'
+import { ForRecordingSearchAudit } from '@sysobject/domain/ports/driven/for-recording-search-audit.port'
 import { LogProdObjectContext } from '@sysobject/domain/schemas/log-object-context'
 import { PermissionRol } from '@sysobject/domain/schemas/permission-rol'
-import { SearchLog } from '@sysobject/domain/schemas/search-log'
+import { SearchAudit } from '@sysobject/domain/schemas/search-audit'
 import { SysObject, TypeSysObjectEnum } from '@sysobject/domain/schemas/sysobject'
 import { describe, expect, it } from 'vitest'
 
@@ -41,11 +41,11 @@ function createFakeProdSysObjectRepository(overrides: Partial<ForQueryingProdSys
 }
 
 function createFakeLogRepository() {
-  const created: SearchLog[] = []
+  const created: SearchAudit[] = []
 
-  const repository: ForRecordingSearchLog = {
-    createSearchLog: async searchLog => {
-      created.push(searchLog)
+  const repository: ForRecordingSearchAudit = {
+    createSearchAudit: async searchAudit => {
+      created.push(searchAudit)
       return true
     },
   }
@@ -67,8 +67,12 @@ const SYS_OBJECT: SysObject = {
 
 const ROLES: PermissionRol[] = [{ stateDesc: 'GRANT', permissionName: 'SELECT', name: 'analista' }]
 
-function buildUseCase(repository: ForQueryingProdSysObject, logRepository: ForRecordingSearchLog, logger: Logger): GetProdSysObjectUseCase {
-  return new GetProdSysObjectUseCase(repository, new RegisterSearchLogUseCase(logRepository, createFakeLogger().logger), logger)
+function buildUseCase(
+  repository: ForQueryingProdSysObject,
+  logRepository: ForRecordingSearchAudit,
+  logger: Logger,
+): GetProdSysObjectUseCase {
+  return new GetProdSysObjectUseCase(repository, new RegisterSearchAuditUseCase(logRepository, createFakeLogger().logger), logger)
 }
 
 describe('GetProdSysObjectUseCase', () => {
@@ -78,7 +82,13 @@ describe('GetProdSysObjectUseCase', () => {
       const useCase = buildUseCase(createFakeProdSysObjectRepository(), logRepository, createFakeLogger().logger)
 
       await expect(
-        useCase.execute(SYS_OBJECT.name, SYS_OBJECT.schemaName, TIPO_ACCION.Comparacion, { idUser: 42, databaseName: 'ProdDB' }),
+        useCase.execute(SYS_OBJECT.name, SYS_OBJECT.schemaName, TIPO_ACCION.Comparacion, {
+          idUser: 42,
+          databaseName: 'ProdDB',
+          sessionId: 'session-1',
+          userAgent: 'Mozilla/5.0',
+          ip: '10.0.0.5',
+        }),
       ).rejects.toBeInstanceOf(ProdSysObjectNotFoundException)
       expect(created).toHaveLength(0)
     })
@@ -88,7 +98,13 @@ describe('GetProdSysObjectUseCase', () => {
     it('debería devolver el objeto con permisos y registrar el log con el actionType recibido', async () => {
       const { repository: logRepository, created } = createFakeLogRepository()
       const { logger, infoCalls } = createFakeLogger()
-      const context: LogProdObjectContext = { idUser: 42, databaseName: 'ProdDB' }
+      const context: LogProdObjectContext = {
+        idUser: 42,
+        databaseName: 'ProdDB',
+        sessionId: 'session-1',
+        userAgent: 'Mozilla/5.0',
+        ip: '10.0.0.5',
+      }
       const useCase = buildUseCase(
         createFakeProdSysObjectRepository({ getByNameAndSchema: async () => SYS_OBJECT, getRolesById: async () => ROLES }),
         logRepository,
@@ -108,6 +124,9 @@ describe('GetProdSysObjectUseCase', () => {
         search: SYS_OBJECT.name,
         type: SYS_OBJECT.type,
         isProduction: true,
+        sessionId: context.sessionId,
+        userAgent: context.userAgent,
+        ip: context.ip,
       })
       expect(infoCalls).toHaveLength(1)
       expect(infoCalls[0].context).toMatchObject({ actionDetails: { isAnonymous: false, rolesCount: ROLES.length } })
@@ -116,7 +135,13 @@ describe('GetProdSysObjectUseCase', () => {
     it('debería registrar el log como anónimo cuando el idUser es null', async () => {
       const { repository: logRepository, created } = createFakeLogRepository()
       const { logger, infoCalls } = createFakeLogger()
-      const context: LogProdObjectContext = { idUser: null, databaseName: 'ProdDB' }
+      const context: LogProdObjectContext = {
+        idUser: null,
+        databaseName: 'ProdDB',
+        sessionId: null,
+        userAgent: 'Mozilla/5.0',
+        ip: '10.0.0.5',
+      }
       const useCase = buildUseCase(
         createFakeProdSysObjectRepository({ getByNameAndSchema: async () => SYS_OBJECT, getRolesById: async () => ROLES }),
         logRepository,
