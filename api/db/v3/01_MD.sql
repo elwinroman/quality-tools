@@ -19,7 +19,7 @@
 --
 -- Requiere: LogBusqueda creado por v1/01_MD.sql.
 --================================================================
-USE SI_BDSqlSnapMonitor;
+USE SI_BDQualityTools;
 GO
 
 SET XACT_ABORT ON;
