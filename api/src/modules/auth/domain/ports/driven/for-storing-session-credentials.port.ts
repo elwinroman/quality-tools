@@ -46,5 +46,6 @@ export interface PreparedSelectedDatabaseUpdate {
 export interface ForStoringSessionCredentials {
   save(userId: number, sessionId: string, credentials: StoreUserSchema, metadata: SessionMetadata): Promise<void>
   find(userId: number, sessionId: string): Promise<SessionCredentials | null>
+  delete(userId: number, sessionId: string): Promise<void>
   prepareSelectedDatabaseUpdate(userId: number, sessionId: string): Promise<PreparedSelectedDatabaseUpdate>
 }

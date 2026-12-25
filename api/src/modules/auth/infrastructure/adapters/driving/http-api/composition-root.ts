@@ -50,7 +50,7 @@ const compositionMock = () => {
   // USE CASES
   const registerLoginAuditUseCase = new RegisterLoginAuditUseCase(recordingLoginAudit, logger)
   const loginUseCase = new LoginUseCase(managingUsers, queryingStore, storingSessionCredentials, tokens, registerLoginAuditUseCase, logger)
-  const logoutUseCase = new LogoutUseCase(revokingTokens, tokens, logger, loggerContext)
+  const logoutUseCase = new LogoutUseCase(revokingTokens, tokens, storingSessionCredentials, logger, loggerContext)
   const refreshTokenUseCase = new RefreshTokenUseCase(tokens, tokens, revokingTokens, logger, loggerContext, storingSessionCredentials)
   const checkSessionUseCase = new CheckSessionUseCase(queryingStore, logger)
   const verifyAccessTokenUseCase = new VerifyAccessTokenUseCase(tokens, revokingTokens, logger, loggerContext, storingSessionCredentials)

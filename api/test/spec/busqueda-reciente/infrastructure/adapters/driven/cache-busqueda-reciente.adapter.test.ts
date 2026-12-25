@@ -50,8 +50,6 @@ function createFakeCache() {
       const matcher = globToRegExp(pattern)
       return [...store.keys()].filter(key => matcher.test(key))
     },
-    hset: async () => undefined,
-    hgetall: async () => ({}),
     ping: async () => 'PONG',
   }
 
