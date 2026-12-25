@@ -24,6 +24,7 @@ describe('ResolvingCurrentStoreContextAdapter', () => {
     find: vi.fn(),
     delete: vi.fn(),
     prepareSelectedDatabaseUpdate: vi.fn(),
+    rotateRefreshToken: vi.fn(),
   }
 
   beforeEach(() => {

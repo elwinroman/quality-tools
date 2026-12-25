@@ -2,7 +2,8 @@ import { LogoutUseCase } from '@auth/application/use-cases/logout.use-case'
 import { ForRevokingTokens, RevocableToken } from '@auth/domain/ports/driven/for-revoking-tokens.port'
 import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
 import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-tokens.port'
-import { AccessTokenDecoded, NewTokens, RefreshTokenDecoded, TokenTypeEnum } from '@auth/domain/schemas/token'
+import { AccessTokenDecoded, LogoutTokens, RefreshTokenDecoded, TokenTypeEnum } from '@auth/domain/schemas/token'
+import { RefreshRotationStatus } from '@auth/domain/value-objects/refresh-token-state'
 import { Logger } from '@platform/logging/logger.port'
 import { LoggerContext, LoggerContextUpdate } from '@platform/logging/logger-context.port'
 import { describe, expect, it } from 'vitest'
@@ -44,6 +45,7 @@ function createFakeSessionStore() {
       deleteCalls.push({ userId, sessionId })
     },
     prepareSelectedDatabaseUpdate: async () => ({ commit: async () => ({ committed: true }) }),
+    rotateRefreshToken: async () => ({ status: RefreshRotationStatus.Missing }),
   }
 
   return { storingSessionCredentials, deleteCalls }
@@ -96,7 +98,7 @@ const DECODED_REFRESH_TOKEN: RefreshTokenDecoded = {
   expirationCountdown: 900,
 }
 
-const TOKENS: NewTokens = {
+const TOKENS: LogoutTokens = {
   accessToken: 'raw-access-token',
   refreshToken: 'raw-refresh-token',
 }
@@ -131,7 +133,7 @@ describe('LogoutUseCase', () => {
 
       expect(verifiedAccessTokens).toEqual([TOKENS.accessToken])
       expect(verifiedRefreshTokens).toEqual([TOKENS.refreshToken])
-      expect(operations).toEqual(['verify-access', 'verify-refresh', 'revoke-access_token', 'revoke-refresh_token'])
+      expect(operations).toEqual(['verify-refresh', 'verify-access', 'revoke-access_token', 'revoke-refresh_token'])
       expect(deleteCalls).toEqual([{ userId: DECODED_ACCESS_TOKEN.user_id, sessionId: DECODED_ACCESS_TOKEN.session_id }])
       expect(revocationCalls).toEqual([
         {
@@ -193,10 +195,40 @@ describe('LogoutUseCase', () => {
     })
   })
 
-  describe('token inválido', () => {
-    it('debería propagar el error y no escribir en la blacklist cuando falla la verificación', async () => {
+  describe('access ausente o expirado', () => {
+    it('debería cerrar la sesión con el refresh válido aunque el access haya expirado', async () => {
+      const { revokingTokens, revocationCalls } = createFakeTokenRevocationStore()
       const tokens = createFakeVerifyingTokens({
         verifyAccessToken: () => {
+          throw new Error('TokenExpiredError')
+        },
+      })
+      const { logger, infoCalls } = createFakeLogger()
+      const { loggerContext } = createFakeLoggerContext()
+      const { storingSessionCredentials, deleteCalls } = createFakeSessionStore()
+      const useCase = new LogoutUseCase(revokingTokens, tokens, storingSessionCredentials, logger, loggerContext)
+
+      await expect(useCase.execute(TOKENS)).resolves.toEqual({ message: 'Sesión cerrada correctamente.' })
+
+      expect(revocationCalls).toEqual([
+        {
+          token: {
+            type: DECODED_REFRESH_TOKEN.type,
+            jti: DECODED_REFRESH_TOKEN.jti,
+            userId: DECODED_REFRESH_TOKEN.user_id,
+          },
+          expiresInSeconds: DECODED_REFRESH_TOKEN.expirationCountdown,
+        },
+      ])
+      expect(deleteCalls).toEqual([{ userId: DECODED_REFRESH_TOKEN.user_id, sessionId: DECODED_REFRESH_TOKEN.session_id }])
+      expect(infoCalls).toHaveLength(1)
+    })
+  })
+
+  describe('refresh inválido', () => {
+    it('debería propagar el error y no escribir en la blacklist cuando falla la verificación del refresh', async () => {
+      const tokens = createFakeVerifyingTokens({
+        verifyRefreshToken: () => {
           throw new Error('token inválido')
         },
       })

@@ -3,6 +3,7 @@ import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-toke
 import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { TokenTypeEnum } from '@auth/domain/schemas/token'
 import { extractBearerToken, extractClientMetadata } from '@platform/utils'
+import type { CookieOptions } from 'express'
 import { NextFunction, Request, Response } from 'express'
 
 import { LoginUserHttpDto, LoginUserSchema } from './login.http-dto'
@@ -11,6 +12,7 @@ export class LoginController {
   constructor(
     private readonly authenticatorService: ForAuthenticating,
     private readonly verifyingTokens: ForVerifyingTokens,
+    private readonly refreshCookieOptions: CookieOptions,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -35,13 +37,7 @@ export class LoginController {
 
       return res
         .status(200)
-        .cookie(TokenTypeEnum.Refresh, token.refreshToken, {
-          httpOnly: true, // cookie solo accesible por el servidor
-          // secure: process.env.NODE_ENV === 'production', // cookie disponible solo en https
-          secure: false,
-          sameSite: 'strict', // cookie no disponible para otros sitios
-          maxAge: 1000 * 60 * 60 * 24 * 30, // 30 días
-        })
+        .cookie(TokenTypeEnum.Refresh, token.refreshToken, this.refreshCookieOptions)
         .json({ correlationId: req.correlationId, data: result })
     } catch (err) {
       next(err)

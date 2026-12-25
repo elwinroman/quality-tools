@@ -118,6 +118,19 @@ const envSchema = z
       .default('2592000')
       .transform(val => Number(val))
       .pipe(z.number().positive()),
+    // Ventana de gracia (en segundos) para aceptar el refresh inmediatamente anterior a una rotación
+    // (concurrencia legítima entre pestañas). 0 desactiva la gracia.
+    REFRESH_TOKEN_GRACE_SECONDS: z
+      .string()
+      .default('10')
+      .transform(val => Number(val))
+      .pipe(z.number().nonnegative()),
+    // Marca la cookie del refresh como Secure. Solo habilitar cuando el despliegue use HTTPS;
+    // en HTTP interno el navegador descarta la cookie.
+    REFRESH_COOKIE_SECURE: z
+      .preprocess(val => val === 'true', z.boolean())
+      .optional()
+      .default(false),
 
     // Cache TTL para búsquedas recientes (en segundos, default: 86400 = 24 horas)
     BUSQUEDA_RECIENTE_CACHE_TTL: z
@@ -215,6 +228,8 @@ export const {
 
   JWT_ACCESS_TOKEN_TTL,
   JWT_REFRESH_TOKEN_TTL,
+  REFRESH_TOKEN_GRACE_SECONDS,
+  REFRESH_COOKIE_SECURE,
 
   BUSQUEDA_RECIENTE_CACHE_TTL,
 

@@ -95,6 +95,10 @@ El backend local carga solo `.env.local`. No hay fallback silencioso a `.env.bac
 |---|---|---|
 | `JWT_ACCESS_TOKEN_TTL` | Tiempo de vida del access token (segundos) | `900` (15 min) |
 | `JWT_REFRESH_TOKEN_TTL` | Tiempo de vida del refresh token (segundos) | `2592000` (30 dias) |
+| `REFRESH_TOKEN_GRACE_SECONDS` | Ventana de gracia (segundos) para aceptar el refresh inmediatamente anterior tras una rotación (concurrencia entre pestañas); `0` la desactiva | `10` |
+| `REFRESH_COOKIE_SECURE` | Marca la cookie `refresh_token` como `Secure`; habilitar **solo** cuando el despliegue use HTTPS (en HTTP el navegador descarta la cookie) | `false` |
+
+> El refresh token rota en cada llamada a `/api/v1/auth/refresh-token`: la sesión en cache guarda el `jti` vigente y el anterior, el refresh nuevo hereda la expiración restante de la sesión y reutilizar un refresh fuera de la ventana de gracia revoca la sesión completa. Los refresh rotados no se agregan a la blacklist.
 
 **Referencia de tiempos:**
 

@@ -4,6 +4,15 @@ export interface NewTokens {
   refreshToken: string
 }
 
+/**
+ * Tokens presentados al cerrar sesión. El access es opcional: el refresh válido
+ * basta para cerrar la sesión aunque el access haya expirado o no se envíe.
+ */
+export interface LogoutTokens {
+  accessToken: string | null
+  refreshToken: string
+}
+
 export const TokenTypeEnum = {
   Access: 'access_token',
   Refresh: 'refresh_token',

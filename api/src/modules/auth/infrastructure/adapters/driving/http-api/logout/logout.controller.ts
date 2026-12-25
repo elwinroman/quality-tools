@@ -2,25 +2,32 @@ import { NotProvidedTokenException } from '@auth/application/exceptions'
 import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { TokenTypeEnum } from '@auth/domain/schemas/token'
 import { extractBearerToken } from '@platform/utils'
+import type { CookieOptions } from 'express'
 import { NextFunction, Request, Response } from 'express'
 
 export class LogoutController {
-  constructor(private readonly authenticatorService: ForAuthenticating) {}
+  constructor(
+    private readonly authenticatorService: ForAuthenticating,
+    private readonly clearCookieOptions: CookieOptions,
+  ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
     const accessToken = extractBearerToken(req.headers.authorization)
     const refreshToken = req.cookies.refresh_token
 
     try {
-      // para desloguearse, se debe enviar ambos tokens, si no se valida no se podrá agregar en la blacklist los tokens que no han expirado
-      if (!accessToken || !refreshToken) throw new NotProvidedTokenException(`${TokenTypeEnum.Access} y ${TokenTypeEnum.Refresh}`)
+      // El refresh es obligatorio; el access solo se agrega a la blacklist si sigue vigente.
+      if (!refreshToken) throw new NotProvidedTokenException(TokenTypeEnum.Refresh)
 
       const result = await this.authenticatorService.logout({
-        accessToken,
+        accessToken: accessToken ?? null,
         refreshToken,
       })
 
-      return res.clearCookie(TokenTypeEnum.Refresh).status(200).json({ correlationId: req.correlationId, data: result })
+      return res
+        .clearCookie(TokenTypeEnum.Refresh, this.clearCookieOptions)
+        .status(200)
+        .json({ correlationId: req.correlationId, data: result })
     } catch (err) {
       next(err)
     }

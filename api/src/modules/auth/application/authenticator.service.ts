@@ -1,6 +1,6 @@
 import { ForAuthenticating } from '@auth/domain/ports/driving/for-authenticating.port'
 import { AuthenticatedUser } from '@auth/domain/schemas/auth-user'
-import { NewTokens } from '@auth/domain/schemas/token'
+import { LogoutTokens } from '@auth/domain/schemas/token'
 import { traceOperation } from '@platform/observability/trace-operation'
 import { ClientMetadata } from '@shared/domain/client-metadata'
 import { StoreUserSchema } from '@shared/domain/store'
@@ -20,11 +20,11 @@ export class AuthenticatorService implements ForAuthenticating {
     return this.loginUC.execute(sqlUser, clientMetadata)
   }
 
-  async logout(tokens: NewTokens): Promise<{ message: string }> {
+  async logout(tokens: LogoutTokens): Promise<{ message: string }> {
     return this.logoutUC.execute(tokens)
   }
 
-  async refreshToken(refreshToken: string): Promise<{ accessToken: string }> {
+  async refreshToken(refreshToken: string): Promise<{ accessToken: string; refreshToken: string }> {
     return this.refreshTokenUC.execute(refreshToken)
   }
 

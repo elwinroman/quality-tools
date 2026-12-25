@@ -1,4 +1,5 @@
-export type LoggerAuthFailureReason = 'missing_token' | 'expired_token' | 'invalid_token' | 'revoked_token' | 'cache_credentials_not_found'
+export type LoggerAuthFailureReason =
+  'missing_token' | 'expired_token' | 'invalid_token' | 'revoked_token' | 'cache_credentials_not_found' | 'refresh_token_reused'
 
 export interface LoggerAuthContext {
   status: 'anonymous' | 'authenticated' | 'failed'
