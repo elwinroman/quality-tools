@@ -14,7 +14,7 @@ export class CacheRevokingTokensAdapter implements ForRevokingTokens {
   async revoke(token: RevocableToken, expiresInSeconds: number): Promise<void> {
     await this.keyValueStore.set(
       this.buildKey(token.jti),
-      JSON.stringify({ type: token.type, jti: token.jti, user_id: token.userId }),
+      JSON.stringify({ type: token.type, jti: token.jti, user_id: token.userId, createdAt: new Date().toISOString() }),
       expiresInSeconds,
     )
   }
