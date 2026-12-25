@@ -1,7 +1,7 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios'
 
 import { API_URL } from '@/enviroment/enviroment'
-import { getAccessToken, setAccessToken } from '@/zustand/auth.store'
+import { getAccessToken, getClearSession, setAccessToken } from '@/zustand/auth.store'
 
 interface RetryAxiosRequestConfig extends AxiosRequestConfig {
   _retry?: boolean
@@ -63,6 +63,9 @@ api.interceptors.response.use(
 
         return api(originalRequest)
       } catch (err) {
+        // Si el refresh falla (expirado, revocado o reutilizado), la sesión local ya no sirve.
+        getClearSession()
+
         return Promise.reject(err)
       }
     }
