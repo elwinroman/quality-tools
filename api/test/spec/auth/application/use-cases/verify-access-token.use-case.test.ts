@@ -3,6 +3,7 @@ import { ForRevokingTokens } from '@auth/domain/ports/driven/for-revoking-tokens
 import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
 import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-tokens.port'
 import { AccessTokenDecoded } from '@auth/domain/schemas/token'
+import { RefreshRotationStatus } from '@auth/domain/value-objects/refresh-token-state'
 import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@platform/exceptions/http/forbidden.exception'
 import { Logger } from '@platform/logging/logger.port'
@@ -37,6 +38,7 @@ function createFakeSessionCredentialStore(overrides: Partial<ForStoringSessionCr
     find: async () => null,
     delete: async () => undefined,
     prepareSelectedDatabaseUpdate: async () => ({ commit: async () => ({ committed: true }) }),
+    rotateRefreshToken: async () => ({ status: RefreshRotationStatus.Missing }),
     ...overrides,
   }
 }

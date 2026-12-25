@@ -14,7 +14,6 @@ const { TEST_SECRET } = vi.hoisted(() => ({ TEST_SECRET: 'test-secret' }))
 vi.mock('@/config/enviroment', () => ({
   JWT_SECRET: TEST_SECRET,
   JWT_ACCESS_TOKEN_TTL: 900,
-  JWT_REFRESH_TOKEN_TTL: 2_592_000,
 }))
 
 describe('JwtTokensAdapter', () => {
@@ -34,13 +33,19 @@ describe('JwtTokensAdapter', () => {
   })
 
   describe('createRefreshToken', () => {
-    it('debería firmar el payload con session_id, jti y tipo refresh_token', () => {
-      const token = adapter.createRefreshToken(42, 'analista', 'session-1')
-      const decoded = jwt.verify(token, TEST_SECRET) as jwt.JwtPayload
+    it('debería firmar el payload con el jti y la vida indicados por el caso de uso', () => {
+      const token = adapter.createRefreshToken(42, 'analista', 'session-1', 'refresh-jti', 3600)
+      const decoded = adapter.verifyRefreshToken(token)
 
-      expect(decoded.session_id).toBe('session-1')
-      expect(decoded.type).toBe(TokenTypeEnum.Refresh)
-      expect(decoded.jti).toMatch(/^[0-9a-f-]{36}$/)
+      expect(decoded).toMatchObject({
+        user_id: 42,
+        username: 'analista',
+        session_id: 'session-1',
+        type: TokenTypeEnum.Refresh,
+        jti: 'refresh-jti',
+      })
+      expect(decoded.expirationCountdown).toBeGreaterThan(0)
+      expect(decoded.expirationCountdown).toBeLessThanOrEqual(3600)
     })
   })
 
@@ -70,6 +75,12 @@ describe('JwtTokensAdapter', () => {
       const incomplete = jwt.sign({ user_id: 1, username: 'u', jti: randomUUID() }, TEST_SECRET, { expiresIn: 900 })
 
       expect(() => adapter.verifyAccessToken(incomplete)).toThrow(UnauthorizedException)
+    })
+
+    it('debería rechazar un refresh token presentado como access token', () => {
+      const refreshToken = adapter.createRefreshToken(42, 'analista', 'session-1', randomUUID(), 3600)
+
+      expect(() => adapter.verifyAccessToken(refreshToken)).toThrow(UnauthorizedException)
     })
 
     it('debería devolver los claims de sesión del token válido', () => {
@@ -102,6 +113,12 @@ describe('JwtTokensAdapter', () => {
 
     it('debería mapear un refresh token malformado a UnauthorizedException', () => {
       expect(() => adapter.verifyRefreshToken('no-es-un-jwt')).toThrow(UnauthorizedException)
+    })
+
+    it('debería rechazar un access token presentado como refresh token', () => {
+      const accessToken = adapter.createAccessToken(42, 'analista', 'session-1')
+
+      expect(() => adapter.verifyRefreshToken(accessToken)).toThrow(UnauthorizedException)
     })
   })
 })

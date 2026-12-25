@@ -6,9 +6,24 @@ import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-toke
 import { AccessTokenDecoded, AccessTokenPayload, RefreshTokenDecoded, RefreshTokenPayload, TokenTypeEnum } from '@auth/domain/schemas/token'
 import { UnauthorizedException } from '@platform/exceptions/http'
 import { traceOperation } from '@platform/observability/trace-operation'
-import jwt, { JwtPayload } from 'jsonwebtoken'
+import jwt from 'jsonwebtoken'
 
-import { JWT_ACCESS_TOKEN_TTL, JWT_REFRESH_TOKEN_TTL, JWT_SECRET } from '@/config/enviroment'
+import { JWT_ACCESS_TOKEN_TTL, JWT_SECRET } from '@/config/enviroment'
+
+const JWT_ALGORITHM = 'HS256' as const
+// Placeholder mientras el RBAC de aplicación no puebla el rol real.
+const DEFAULT_ROLE = 'rol no definido'
+
+type TokenTypeValue = (typeof TokenTypeEnum)[keyof typeof TokenTypeEnum]
+
+interface VerifiedClaims {
+  user_id: number
+  username: string
+  session_id: string
+  role: string | null
+  type: string
+  jti: string
+}
 
 @traceOperation()
 export class JwtTokensAdapter implements ForCreatingTokens, ForVerifyingTokens {
@@ -17,82 +32,103 @@ export class JwtTokensAdapter implements ForCreatingTokens, ForVerifyingTokens {
       user_id: id,
       username,
       session_id: sessionId,
-      role: 'rol no definido',
+      role: DEFAULT_ROLE,
       type: TokenTypeEnum.Access,
       jti: randomUUID(),
     }
 
-    const accessToken = jwt.sign({ ...accessTokenPaylod }, JWT_SECRET, { expiresIn: JWT_ACCESS_TOKEN_TTL })
+    const accessToken = jwt.sign({ ...accessTokenPaylod }, JWT_SECRET, {
+      algorithm: JWT_ALGORITHM,
+      expiresIn: JWT_ACCESS_TOKEN_TTL,
+    })
     return accessToken
   }
 
-  createRefreshToken(id: number, username: string, sessionId: string): string {
+  createRefreshToken(id: number, username: string, sessionId: string, jti: string, ttlSeconds: number): string {
     const refreshTokenPayload: RefreshTokenPayload = {
       user_id: id,
       username,
       session_id: sessionId,
       type: TokenTypeEnum.Refresh,
-      jti: randomUUID(),
+      jti,
     }
 
-    const refreshToken = jwt.sign({ ...refreshTokenPayload }, JWT_SECRET, { expiresIn: JWT_REFRESH_TOKEN_TTL })
+    const refreshToken = jwt.sign({ ...refreshTokenPayload }, JWT_SECRET, {
+      algorithm: JWT_ALGORITHM,
+      expiresIn: ttlSeconds,
+    })
     return refreshToken
   }
 
   verifyAccessToken(accessToken: string): AccessTokenDecoded {
-    try {
-      const decoded = jwt.verify(accessToken, JWT_SECRET) as JwtPayload
-      const currentTime = Math.floor(Date.now() / 1000)
+    const { claims, expirationCountdown } = this.verifyPayload(accessToken, TokenTypeEnum.Access)
 
-      if (!decoded || !decoded.jti || !decoded.exp || !decoded.session_id) {
-        throw new Error('[auth] Error en la decodificación del access token')
-      }
-
-      // tiempo de expiración que le queda en segundos
-      const expirationCountdown: number = decoded.exp - currentTime
-
-      return {
-        user_id: decoded.user_id,
-        username: decoded.username,
-        session_id: decoded.session_id,
-        role: decoded.role,
-        type: decoded.type,
-        jti: decoded.jti,
-        expirationCountdown,
-      }
-    } catch (err: unknown) {
-      // si ha expirado el token
-      if (err instanceof jwt.TokenExpiredError) throw new TokenExpiredException(TokenTypeEnum.Access)
-
-      throw new UnauthorizedException()
+    return {
+      user_id: claims.user_id,
+      username: claims.username,
+      session_id: claims.session_id,
+      role: claims.role ?? DEFAULT_ROLE,
+      type: claims.type,
+      jti: claims.jti,
+      expirationCountdown,
     }
   }
 
   verifyRefreshToken(refreshToken: string): RefreshTokenDecoded {
+    const { claims, expirationCountdown } = this.verifyPayload(refreshToken, TokenTypeEnum.Refresh)
+
+    return {
+      user_id: claims.user_id,
+      username: claims.username,
+      session_id: claims.session_id,
+      type: claims.type,
+      jti: claims.jti,
+      expirationCountdown,
+    }
+  }
+
+  /**
+   * Verifica firma, algoritmo y claims comunes. Exige que el claim `type` coincida con
+   * el token esperado: access y refresh comparten secreto, así que un refresh no puede
+   * usarse como access (y viceversa).
+   */
+  private verifyPayload(token: string, expectedType: TokenTypeValue): { claims: VerifiedClaims; expirationCountdown: number } {
+    let payload: unknown
+
     try {
-      const decoded = jwt.verify(refreshToken, JWT_SECRET) as JwtPayload
-      const currentTime = Math.floor(Date.now() / 1000)
-
-      if (!decoded || !decoded.jti || !decoded.exp || !decoded.session_id) {
-        throw new Error('[auth] Error en la decodificación del refresh token')
-      }
-
-      // tiempo de expiración que le queda en segundos
-      const expirationCountdown: number = decoded.exp - currentTime
-
-      return {
-        user_id: decoded.user_id,
-        username: decoded.username,
-        session_id: decoded.session_id,
-        type: decoded.type,
-        jti: decoded.jti,
-        expirationCountdown,
-      }
-    } catch (err) {
+      payload = jwt.verify(token, JWT_SECRET, { algorithms: [JWT_ALGORITHM] })
+    } catch (err: unknown) {
       // si ha expirado el token
-      if (err instanceof jwt.TokenExpiredError) throw new TokenExpiredException(TokenTypeEnum.Refresh)
+      if (err instanceof jwt.TokenExpiredError) throw new TokenExpiredException(expectedType)
 
       throw new UnauthorizedException()
+    }
+
+    if (typeof payload !== 'object' || payload === null) throw new UnauthorizedException()
+
+    const { user_id, username, session_id, role, type, jti, exp } = payload as Record<string, unknown>
+
+    if (
+      typeof user_id !== 'number' ||
+      typeof username !== 'string' ||
+      typeof session_id !== 'string' ||
+      session_id.length === 0 ||
+      typeof jti !== 'string' ||
+      jti.length === 0 ||
+      typeof type !== 'string' ||
+      type !== expectedType ||
+      typeof exp !== 'number'
+    ) {
+      throw new UnauthorizedException()
+    }
+
+    // tiempo de expiración que le queda en segundos
+    const currentTime = Math.floor(Date.now() / 1000)
+    const expirationCountdown = exp - currentTime
+
+    return {
+      claims: { user_id, username, session_id, role: typeof role === 'string' ? role : null, type, jti },
+      expirationCountdown,
     }
   }
 }

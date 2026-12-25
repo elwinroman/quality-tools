@@ -56,7 +56,8 @@ registry.registerPath({
   path: '/api/v1/auth/logout',
   tags: ['Auth'],
   summary: 'Cerrar sesión',
-  description: 'Invalida el access token enviado por Bearer y el refresh token recibido desde la cookie httpOnly.',
+  description:
+    'Invalida el refresh token recibido desde la cookie httpOnly y elimina la sesión. El access token enviado por Bearer se agrega a la blacklist si sigue vigente; si faltó o expiró, el logout se completa igual con el refresh.',
   security: [{ BearerAuth: [] }],
   request: {},
   responses: {
@@ -73,15 +74,22 @@ registry.registerPath({
   method: 'post',
   path: '/api/v1/auth/refresh-token',
   tags: ['Auth'],
-  summary: 'Renovar access token',
-  description: 'Genera un nuevo access token usando el refresh token de la cookie httpOnly.',
+  summary: 'Renovar access token y rotar refresh token',
+  description:
+    'Genera un nuevo access token usando el refresh token de la cookie httpOnly y **rota el refresh token**: la respuesta setea una nueva cookie httpOnly y el refresh anterior deja de ser válido (salvo dentro de la ventana de gracia concurrente). Reutilizar un refresh fuera de la gracia revoca la sesión completa.',
   request: {},
   responses: {
     200: {
-      description: 'Token renovado exitosamente',
+      description: 'Token renovado exitosamente. Body con `accessToken`; cookie `refresh_token` rotada.',
       content: { 'application/json': { schema: SuccessResponseSchema } },
     },
-    ...errorResponses('TokenExpiredException', 'NotProvidedTokenException', 'CacheCredentialNotFoundException', 'UnauthorizedException'),
+    ...errorResponses(
+      'TokenExpiredException',
+      'NotProvidedTokenException',
+      'CacheCredentialNotFoundException',
+      'ForbiddenException',
+      'UnauthorizedException',
+    ),
   },
 })
 
