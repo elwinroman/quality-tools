@@ -126,13 +126,16 @@ El backend local carga solo `.env.local`. No hay fallback silencioso a `.env.bac
 | Variable | Descripcion | Default |
 |---|---|---|
 | `OTEL_DEPLOYMENT_ENV` | Ambiente real de despliegue para OpenTelemetry (`development`, `cert`, `production`) | **obligatorio** |
-| `OTEL_LOGS_ENABLED` | Habilita/deshabilita envio de logs por OTLP al Collector | `false` |
+| `OTEL_LOGS_ENABLED` | Habilita/deshabilita envio de logs por OTLP gRPC al Collector | `false` |
 | `LOG_EXPORT_LEVEL` | Nivel minimo de logs exportados al Collector/Loki | `info` |
-| `OTEL_METRICS_ENABLED` | Habilita/deshabilita metricas HTTP/autoinstrumentadas por OTLP al Collector | `false` |
+| `OTEL_METRICS_ENABLED` | Habilita/deshabilita metricas HTTP/autoinstrumentadas por OTLP gRPC al Collector | `false` |
+| `OTEL_TRACES_ENABLED` | Habilita/deshabilita la exportacion de trazas por OTLP gRPC | `false` |
 | `OTEL_SERVICE_NAME` | Nombre del servicio para OpenTelemetry | `quality-tools-api` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | Endpoint base OTLP HTTP del Collector | `http://otel-collector:4318` |
-| `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` | Endpoint especifico para logs. Si no se define, usa `${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/logs` | - |
-| `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` | Endpoint especifico para metricas. Si no se define, usa `${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/metrics` | - |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Endpoint base OTLP gRPC del Collector | `http://otel-collector:4317` |
+| `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` | Endpoint especifico para logs. Si no se define, usa `OTEL_EXPORTER_OTLP_ENDPOINT` | - |
+| `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` | Endpoint especifico para metricas. Si no se define, usa `OTEL_EXPORTER_OTLP_ENDPOINT` | - |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | Endpoint especifico para trazas. Si no se define, usa `OTEL_EXPORTER_OTLP_ENDPOINT` | - |
+| `OTEL_EXPORTER_OTLP_TOKEN` | Token opcional del exporter OTLP; se envia como `Authorization: Bearer <token>` | - |
 | `OTEL_RESOURCE_ATTRIBUTES` | Atributos adicionales de recurso OpenTelemetry de baja cardinalidad. No definir aqui `deployment.environment`; se toma de `OTEL_DEPLOYMENT_ENV` | `project=quality-tools` |
 | `OTEL_METRIC_EXPORT_INTERVAL` | Intervalo de exportacion batch de metricas OTLP en ms | `15000` |
 | `OTEL_METRIC_EXPORT_TIMEOUT` | Timeout de exportacion de metricas OTLP en ms | `5000` |
@@ -167,6 +170,7 @@ Este perfil limita la consola a eventos recuperables o graves, conserva en Loki 
 | `CACHE_HOST` | Host del servidor de cache | - |
 | `CACHE_PORT` | Puerto del servidor de cache | `6379` |
 | `CACHE_PASSWORD` | Contrasena de autenticacion | - |
+| `CACHE_PROVIDER` | Proveedor de cache (`VALKEY`) | `VALKEY` |
 | `BUSQUEDA_RECIENTE_CACHE_TTL` | TTL de cache para busquedas recientes (segundos) | `86400` (24h) |
 
 ### Frontend
