@@ -28,9 +28,12 @@ export function FavoritoProvider({ children, type }: Props) {
   const { favoritos, getFavoritos, upsertFavorito, deleteFavorito, isFavorito, findFavorito, moveFavorito, loading } = useFavoritos(type)
   const database = useAuthStore((state) => state.authContext?.database)
 
+  // La base de datos se restablece con `check-session` al recargar: no pedir favoritos
+  // hasta tenerla resuelta evita el primer fetch redundante con `database` vacío.
   useEffect(() => {
-    getFavoritos()
-  }, [database])
+    if (!database) return
+    void getFavoritos()
+  }, [database, getFavoritos])
 
   return (
     <FavoritoContext.Provider

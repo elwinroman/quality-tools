@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { FavoritoToggle } from '@/components/favoritos/components/FavoritoToggle'
 import { FavoritoProvider } from '@/components/favoritos/contexts/favoritoContext'
 import type { FavoriteScope, Favorito } from '@/components/favoritos/models/favorito.model'
+import type { AuthContext } from '@/models'
+import { useAuthStore } from '@/zustand'
 
 const mocks = vi.hoisted(() => ({
   callEndpoint: vi.fn(),
@@ -61,6 +63,8 @@ const pressedSegments = () => screen.getAllByRole('button').filter((button) => b
 
 beforeEach(() => {
   vi.clearAllMocks()
+  // El provider solo pide favoritos cuando la base de datos de la sesión ya está resuelta.
+  useAuthStore.setState({ authContext: { database: 'quality' } as AuthContext })
   mocks.callEndpoint.mockImplementation(async (axiosCall: { call: Promise<unknown> }) => axiosCall.call)
   mocks.upsertFavoritoService.mockImplementation((body: { isActive: boolean }) => ({
     call: Promise.resolve({ data: { data: { isActive: body.isActive } } }),

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 
 import { NEUTRAL_TOAST_CLASS } from '@/components/ui/sonner'
@@ -20,14 +20,14 @@ export const useFavoritos = (type: ApiSysObjectType) => {
   const { callEndpoint, loading } = useFetchAndLoad<Favorito[]>()
   const { callEndpoint: callUpsertEndpoint } = useFetchAndLoad<UpsertFavoritoResponse>()
 
-  const getFavoritos = async () => {
+  const getFavoritos = useCallback(async () => {
     try {
       const response = await callEndpoint(getFavoritosService({ type, limit: 80 }))
       setFavoritos(response.data)
     } catch (err) {
       console.error('Error al obtener favoritos: ', err)
     }
-  }
+  }, [callEndpoint, type])
 
   const upsertFavorito = async (
     schema: string,
