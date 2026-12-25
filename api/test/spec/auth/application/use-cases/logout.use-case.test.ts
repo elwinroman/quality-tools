@@ -1,5 +1,6 @@
 import { LogoutUseCase } from '@auth/application/use-cases/logout.use-case'
 import { ForRevokingTokens, RevocableToken } from '@auth/domain/ports/driven/for-revoking-tokens.port'
+import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
 import { ForVerifyingTokens } from '@auth/domain/ports/driven/for-verifying-tokens.port'
 import { AccessTokenDecoded, NewTokens, RefreshTokenDecoded, TokenTypeEnum } from '@auth/domain/schemas/token'
 import { Logger } from '@platform/logging/logger.port'
@@ -31,6 +32,21 @@ function createFakeTokenRevocationStore(onRevoke?: (token: RevocableToken) => vo
   }
 
   return { revokingTokens, revocationCalls }
+}
+
+function createFakeSessionStore() {
+  const deleteCalls: Array<{ userId: number; sessionId: string }> = []
+
+  const storingSessionCredentials: ForStoringSessionCredentials = {
+    save: async () => undefined,
+    find: async () => null,
+    delete: async (userId, sessionId) => {
+      deleteCalls.push({ userId, sessionId })
+    },
+    prepareSelectedDatabaseUpdate: async () => ({ commit: async () => ({ committed: true }) }),
+  }
+
+  return { storingSessionCredentials, deleteCalls }
 }
 
 function createFakeLogger() {
@@ -108,13 +124,15 @@ describe('LogoutUseCase', () => {
       })
       const { logger } = createFakeLogger()
       const { loggerContext } = createFakeLoggerContext()
-      const useCase = new LogoutUseCase(revokingTokens, tokens, logger, loggerContext)
+      const { storingSessionCredentials, deleteCalls } = createFakeSessionStore()
+      const useCase = new LogoutUseCase(revokingTokens, tokens, storingSessionCredentials, logger, loggerContext)
 
       await useCase.execute(TOKENS)
 
       expect(verifiedAccessTokens).toEqual([TOKENS.accessToken])
       expect(verifiedRefreshTokens).toEqual([TOKENS.refreshToken])
       expect(operations).toEqual(['verify-access', 'verify-refresh', 'revoke-access_token', 'revoke-refresh_token'])
+      expect(deleteCalls).toEqual([{ userId: DECODED_ACCESS_TOKEN.user_id, sessionId: DECODED_ACCESS_TOKEN.session_id }])
       expect(revocationCalls).toEqual([
         {
           token: {
@@ -139,7 +157,8 @@ describe('LogoutUseCase', () => {
       const { revokingTokens } = createFakeTokenRevocationStore()
       const { logger } = createFakeLogger()
       const { loggerContext, updates } = createFakeLoggerContext()
-      const useCase = new LogoutUseCase(revokingTokens, createFakeVerifyingTokens(), logger, loggerContext)
+      const { storingSessionCredentials } = createFakeSessionStore()
+      const useCase = new LogoutUseCase(revokingTokens, createFakeVerifyingTokens(), storingSessionCredentials, logger, loggerContext)
 
       await useCase.execute(TOKENS)
 
@@ -165,7 +184,8 @@ describe('LogoutUseCase', () => {
       const { revokingTokens } = createFakeTokenRevocationStore()
       const { logger, infoCalls } = createFakeLogger()
       const { loggerContext } = createFakeLoggerContext()
-      const useCase = new LogoutUseCase(revokingTokens, createFakeVerifyingTokens(), logger, loggerContext)
+      const { storingSessionCredentials } = createFakeSessionStore()
+      const useCase = new LogoutUseCase(revokingTokens, createFakeVerifyingTokens(), storingSessionCredentials, logger, loggerContext)
 
       await expect(useCase.execute(TOKENS)).resolves.toEqual({ message: 'Sesión cerrada correctamente.' })
       // El arreglo sólo captura nivel `info`: fija a la vez el nivel y el mensaje del evento.
@@ -183,10 +203,12 @@ describe('LogoutUseCase', () => {
       const { revokingTokens, revocationCalls } = createFakeTokenRevocationStore()
       const { logger, infoCalls } = createFakeLogger()
       const { loggerContext } = createFakeLoggerContext()
-      const useCase = new LogoutUseCase(revokingTokens, tokens, logger, loggerContext)
+      const { storingSessionCredentials, deleteCalls } = createFakeSessionStore()
+      const useCase = new LogoutUseCase(revokingTokens, tokens, storingSessionCredentials, logger, loggerContext)
 
       await expect(useCase.execute(TOKENS)).rejects.toThrow('token inválido')
       expect(revocationCalls).toHaveLength(0)
+      expect(deleteCalls).toHaveLength(0)
       expect(infoCalls).toHaveLength(0)
     })
   })
@@ -203,11 +225,13 @@ describe('LogoutUseCase', () => {
     }
     const { logger, infoCalls } = createFakeLogger()
     const { loggerContext } = createFakeLoggerContext()
-    const useCase = new LogoutUseCase(revokingTokens, createFakeVerifyingTokens(), logger, loggerContext)
+    const { storingSessionCredentials, deleteCalls } = createFakeSessionStore()
+    const useCase = new LogoutUseCase(revokingTokens, createFakeVerifyingTokens(), storingSessionCredentials, logger, loggerContext)
 
     await expect(useCase.execute(TOKENS)).rejects.toBe(revocationFailure)
 
     expect(revokeCalls).toEqual([{ type: DECODED_ACCESS_TOKEN.type, jti: DECODED_ACCESS_TOKEN.jti, userId: DECODED_ACCESS_TOKEN.user_id }])
+    expect(deleteCalls).toHaveLength(0)
     expect(infoCalls).toHaveLength(0)
   })
 })

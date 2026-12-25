@@ -56,6 +56,7 @@ function createSessionStore(overrides: Partial<ForStoringSessionCredentials> = {
   return {
     save: vi.fn(async () => undefined),
     find: vi.fn(async () => null),
+    delete: vi.fn(async () => undefined),
     prepareSelectedDatabaseUpdate: vi.fn(async () => ({ commit: vi.fn(async () => ({ committed: true })) })),
     ...overrides,
   }
@@ -244,8 +245,6 @@ describe('migración de casos de uso al almacén de credenciales de sesión', ()
       delete: vi.fn(async () => undefined),
       ttl: vi.fn(async () => ttl),
       keys: vi.fn(async () => []),
-      hset: vi.fn(async () => undefined),
-      hgetall: vi.fn(async () => ({})),
       ping: vi.fn(async () => 'PONG'),
     }
     const cipher: CredentialCipher = { encrypt: vi.fn(value => value), decrypt: vi.fn(value => value) }

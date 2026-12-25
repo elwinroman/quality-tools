@@ -22,6 +22,7 @@ describe('ResolvingCurrentStoreContextAdapter', () => {
   const storingSessionCredentials: ForStoringSessionCredentials = {
     save: vi.fn(),
     find: vi.fn(),
+    delete: vi.fn(),
     prepareSelectedDatabaseUpdate: vi.fn(),
   }
 

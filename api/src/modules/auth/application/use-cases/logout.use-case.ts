@@ -1,4 +1,4 @@
-import { ForRevokingTokens, ForVerifyingTokens } from '@auth/domain/ports/driven'
+import { ForRevokingTokens, ForStoringSessionCredentials, ForVerifyingTokens } from '@auth/domain/ports/driven'
 import { NewTokens } from '@auth/domain/schemas/token'
 import { Logger } from '@platform/logging/logger.port'
 import { LoggerContext } from '@platform/logging/logger-context.port'
@@ -9,6 +9,7 @@ export class LogoutUseCase {
   constructor(
     private readonly revokingTokens: ForRevokingTokens,
     private readonly verifyingTokens: ForVerifyingTokens,
+    private readonly storingSessionCredentials: ForStoringSessionCredentials,
     private readonly logger: Logger,
     private readonly loggerContext: LoggerContext,
   ) {}
@@ -31,6 +32,9 @@ export class LogoutUseCase {
       { type: decodedRefreshToken.type, jti: decodedRefreshToken.jti, userId: decodedRefreshToken.user_id },
       decodedRefreshToken.expirationCountdown,
     )
+
+    // Elimina la sesión (credenciales + metadata).
+    await this.storingSessionCredentials.delete(decodedAccessToken.user_id, decodedAccessToken.session_id)
 
     this.logger.info('[auth] Sesión cerrada correctamente')
 

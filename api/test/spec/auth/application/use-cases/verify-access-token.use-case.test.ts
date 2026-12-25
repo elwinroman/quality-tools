@@ -35,6 +35,7 @@ function createFakeSessionCredentialStore(overrides: Partial<ForStoringSessionCr
   return {
     save: async () => undefined,
     find: async () => null,
+    delete: async () => undefined,
     prepareSelectedDatabaseUpdate: async () => ({ commit: async () => ({ committed: true }) }),
     ...overrides,
   }

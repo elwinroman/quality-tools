@@ -43,6 +43,7 @@ function createSessionCredentialStore(committed: boolean) {
   const store: ForStoringSessionCredentials = {
     save: vi.fn(async () => undefined),
     find: vi.fn(async () => null),
+    delete: vi.fn(async () => undefined),
     prepareSelectedDatabaseUpdate: vi.fn(async () => ({ commit })),
   }
 

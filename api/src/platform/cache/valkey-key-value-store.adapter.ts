@@ -51,15 +51,6 @@ export class ValkeyKeyValueStore implements KeyValueStore {
     return await valkeyClient.keys(pattern)
   }
 
-  async hset(key: string, field: string, value: string, ttl = 3600): Promise<void> {
-    await valkeyClient.hset(key, field, value)
-    await valkeyClient.expire(key, ttl)
-  }
-
-  async hgetall(key: string): Promise<Record<string, string>> {
-    return await valkeyClient.hgetall(key)
-  }
-
   async ping(): Promise<string> {
     return await valkeyClient.ping()
   }
