@@ -4,6 +4,91 @@ Todos los cambios relevantes del proyecto se documentan en este archivo.
 
 El formato está inspirado en [Keep a Changelog](https://keepachangelog.com/) y el versionado debe mantenerse alineado entre `APP_VERSION`, `api/package.json` y `frontend/package.json` al publicar una versión.
 
+## [2.2.0] - 2026-12-24
+
+### Título de la versión
+
+**Arquitectura hexagonal, auditoría con metadatos y optimizaciones**
+
+### Resumen ejecutivo
+
+Esta versión migra la API a una arquitectura hexagonal consistente (puertos por capacidad, `platform` transversal, store CQS y crypto/cache desacoplados), actualiza el stack de dependencias (Express 5, TypeScript 6, Zod 4, Vitest 5, ESLint 10, OTel, Sentry, mssql e ioredis) y consolida la observabilidad sobre OTLP gRPC con instrumentación por decoradores. Además incorpora auditoría de búsquedas y de accesos con metadatos de cliente/sesión, unifica la sesión en una sola clave de Valkey y suma optimizaciones de consultas, credenciales y pools MSSQL.
+
+### Highlights
+
+- **Arquitectura hexagonal:** módulos con puertos `driving`/`driven` por capacidad, `core` renombrado a `platform`, store con CQS y errores clasificados por naturaleza.
+- **Auditoría con contexto:** búsquedas (`AuditoriaBusqueda`) y accesos (`AuditoriaAcceso`) registran `sessionId`, `userAgent`, `ip` y fecha en UTC; el registro es best-effort y no trunca la operación.
+- **Sesión unificada:** credenciales y metadata viven en `auth:session:{userId}:{sessionId}`; logout revoca tokens y elimina la sesión; la blacklist guarda `createdAt`.
+- **Rendimiento:** cache de master key de cifrado, credenciales SQL estáticas cacheadas, consulta de permisos optimizada y pools MSSQL multi-tenant sin ruido en trazas.
+- **Stack actualizado:** Express 5, TypeScript 6, Zod 4, Vitest 5, ESLint 10, OTel, Sentry, mssql e ioredis.
+
+### Added
+
+- Migración `api/db/v3/01_MD.sql`: renombra `dbo.LogBusqueda` a `dbo.AuditoriaBusqueda` y `dbo.LogAcceso` a `dbo.AuditoriaAcceso`, agrega `cSessionId`, `cUserAgent`, `cIp` y crea `AuditoriaAcceso` en instalaciones nuevas.
+- Auditoría de búsquedas (`SearchAudit`/`AuditoriaBusqueda`) con metadatos del cliente y `RegisterSearchAuditUseCase` best-effort.
+- Auditoría de accesos (`LoginAudit`/`AuditoriaAcceso`) con `RegisterLoginAuditUseCase` best-effort.
+- `SessionMetadata` (`userAgent`, `ip`, `createdAt`) y utilidad `extractClientMetadata` para capturar la información del request.
+- Decoradores de observabilidad (`@traceOperation`, `withTracing`) para instrumentar puertos y casos de uso.
+- Autenticación para el exporter OTLP (`otlp-auth`).
+
+### Changed
+
+- Reorganización hexagonal de todos los módulos: puertos renombrados a `for-<purpose>`, `driving`/`driven` y eliminación de servicios/proxies 1:1.
+- `core` pasa a llamarse `platform`; aliases e imports actualizados.
+- Store MSSQL con CQS, tipos neutrales de parámetros y traducción de errores en el store.
+- Cifrado de credenciales unificado en `CredentialCipher` y cache intercambiable (`CacheType`/`KeyValueStore`).
+- Módulo `health` reemplazado por un endpoint mínimo de liveness/readiness.
+- Observabilidad: solo OTLP gRPC, bootstrap ESM de autoinstrumentación y retiro de exporters HTTP.
+- Dependencias actualizadas: OTel, Sentry, mssql, ioredis, Express 5, `@swc/cli`, TypeScript 6, Zod 4, Vitest 5 y ESLint 10; se quitaron dependencias sin uso.
+- Pools MSSQL ajustados para múltiples stores/tenants y menos ruido en trazas.
+- `NODE_ENV` reemplazado por la constante `MODE`; se ignoran los layers de Express en trazas.
+- Versión alineada a `2.2.0` en `APP_VERSION`, `api/package.json` y `frontend/package.json`.
+
+### Fixed
+
+- Consulta de permisos por objeto optimizada (`class = 1`, `major_id = @id`, `minor_id = 0`) sin join a `sys.objects`, corrigiendo permisos de columna y de otras clases.
+- Cache de master key con salt de aplicación fijo para evitar descifrados repetidos.
+- Credenciales SQL estáticas cacheadas en memoria.
+- Logout elimina la sesión en cache además de revocar los tokens.
+- Sesiones guardadas con el formato anterior (`auth:credentials:*`) siguen siendo legibles durante la transición.
+- Encabezado de `api/db/v2/01_MD.sql` y base de datos (`USE SI_BDQualityTools`) de la migración v3 corregidos.
+
+### Removed
+
+- Módulo `health` y `core` legacy; adaptadores, utilidades y dependencias duplicadas o sin uso.
+- Exporters HTTP de OpenTelemetry; queda únicamente OTLP gRPC.
+
+### Security
+
+- Dependencias mayores actualizadas (Express 5, Zod 4, etc.) y limpieza de paquetes sin uso.
+- La blacklist de tokens registra `createdAt`; la sesión se elimina en logout para invalidar access y refresh tokens.
+- Metadatos de sesión y auditoría (IP/User-Agent) acotados en longitud antes de persistir.
+
+### Operational notes
+
+- **Base de datos:** ejecutar `api/db/v3/01_MD.sql` antes del backend; la migración renombra tablas y agrega columnas (requiere backup). Verificar el `USE` del script antes de ejecutarlo.
+- **Reportes externos:** cualquier consulta a `dbo.LogBusqueda` o `dbo.LogAcceso` debe actualizarse a `AuditoriaBusqueda` o `AuditoriaAcceso`.
+- **Versión:** esta release queda alineada en `APP_VERSION=2.2.0`, `api/package.json` `2.2.0` y `frontend/package.json` `2.2.0`.
+- **Dependencias:** ejecutar `pnpm install` en `api/` tras actualizar el lockfile.
+- **Cache de sesión:** las sesiones nuevas usan `auth:session:{userId}:{sessionId}`; las previas en `auth:credentials:*` se leen por compatibilidad y expiran por TTL.
+
+### Migration/upgrade checklist
+
+- [ ] Hacer backup de la base.
+- [ ] Revisar el `USE` de `api/db/v3/01_MD.sql` y ejecutarlo.
+- [ ] Actualizar `.env.compose` con `APP_VERSION=2.2.0`.
+- [ ] Revisar consumidores/reportes que usen `dbo.LogBusqueda` o `dbo.LogAcceso`.
+- [ ] Instalar dependencias con `pnpm` en `api/` y reconstruir imágenes Docker.
+- [ ] Verificar login, logout, auditoría de búsquedas/accesos y trazas/métricas.
+
+### Compatibility and breaking changes
+
+- **Base de datos:** `dbo.LogBusqueda` y `dbo.LogAcceso` cambian de nombre; la migración v3 es obligatoria antes de desplegar el backend.
+- **Errores de API:** las excepciones se reclasificaron por naturaleza (`BusinessError`/`TechnicalError`) y cambiaron de módulo; clientes que inspeccionen `error.type` deben revisar el contrato.
+- **Observabilidad:** solo OTLP gRPC; configuraciones que apunten a exporters HTTP deben migrar.
+- **Sesiones:** formato de cache unificado; compatibilidad de lectura con el formato legacy, sin escritura nueva en él.
+- **Dependencias:** actualización de majors (Express 5, Zod 4, TypeScript 6, Vitest 5, ESLint 10); requiere reinstalar y revalidar.
+
 ## [2.1.1] - 2026-10-30
 
 ### Fixed
