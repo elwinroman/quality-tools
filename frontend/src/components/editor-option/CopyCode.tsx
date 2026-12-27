@@ -12,16 +12,21 @@ interface Props {
 
 export function CopyCode({ text, className = '', disabled = false }: Props) {
   const [copy, setCopy] = useState(false)
-  const message = !copy ? 'Copiar script' : 'Copiado!'
+  const [failed, setFailed] = useState(false)
+  const message = failed ? 'No se pudo copiar' : !copy ? 'Copiar script' : 'Copiado!'
 
-  // Copia al clipboard
-  const handleCopy = () => {
+  // Copia al clipboard y solo marca éxito si realmente se copió
+  const handleCopy = async () => {
     if (!text) return
 
-    copyToClipboard({ text })
-    setCopy(true)
+    const copied = await copyToClipboard({ text })
+    setCopy(copied)
+    setFailed(!copied)
 
-    setTimeout(() => setCopy(false), 3500)
+    setTimeout(() => {
+      setCopy(false)
+      setFailed(false)
+    }, 3500)
   }
 
   return (
@@ -29,6 +34,7 @@ export function CopyCode({ text, className = '', disabled = false }: Props) {
       <Tooltip delayDuration={100}>
         <TooltipTrigger asChild>
           <button
+            type="button"
             className={`group not-disabled:hover:bg-action-hover h-7 rounded-sm px-2 ${className}`}
             onClick={handleCopy}
             disabled={disabled} // Asignar el estado de deshabilitado
