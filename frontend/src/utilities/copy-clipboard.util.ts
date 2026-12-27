@@ -1,36 +1,47 @@
 /**
- * Copia el texto al portapapeles
- * Clipboard solo para SecureContext sino usa un Polyfill
- *
- * @param {Object} param - Parámetros
- * @param {string} param.text - Texto a copiar
- * @returns {void}
+ * Copia el texto al portapapeles: intenta la Clipboard API y cae a un textarea
+ * con `execCommand` si no está disponible o falla. Devuelve `true` si copió.
  */
-export async function copyToClipboard({ text }: { text: string }): Promise<void> {
-  if (navigator.clipboard && window.isSecureContext) {
+export async function copyToClipboard({ text }: { text: string }): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
     try {
       await navigator.clipboard.writeText(text)
-    } catch (error) {
-      console.error('Error al copiar el texto: ', error)
-    }
-  } else {
-    // Polyfill con textarea, por si no es SecureContext o navegador antiguo
-    const textArea = document.createElement('textarea')
-    textArea.value = text
-
-    // textArea no visible
-    textArea.style.position = 'absolute'
-    textArea.style.left = '-999px'
-
-    document.body.prepend(textArea)
-    textArea.select()
-
-    try {
-      document.execCommand('copy')
-    } catch (error) {
-      console.error(error)
-    } finally {
-      textArea.remove()
+      return true
+    } catch {
+      // Sin permiso o contexto no seguro: continúa con el fallback.
     }
   }
+
+  return copyWithTextarea(text)
+}
+
+function copyWithTextarea(text: string): boolean {
+  const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  const textArea = document.createElement('textarea')
+  textArea.value = text
+  textArea.setAttribute('readonly', '')
+  textArea.style.position = 'fixed'
+  textArea.style.top = '0'
+  textArea.style.left = '-9999px'
+  textArea.style.opacity = '0'
+
+  // Si el foco está dentro de un Dialog (focus trap de Radix), el textarea debe
+  // montarse dentro del mismo diálogo para que el foco no se expulse antes de copiar.
+  const container = previousFocus?.closest('[role="dialog"]') ?? document.body
+  container.appendChild(textArea)
+
+  let copied = false
+  try {
+    textArea.focus()
+    textArea.select()
+    textArea.setSelectionRange(0, text.length)
+    copied = document.execCommand('copy')
+  } catch (error) {
+    console.error('Error al copiar el texto: ', error)
+  } finally {
+    textArea.remove()
+    previousFocus?.focus()
+  }
+
+  return copied
 }
