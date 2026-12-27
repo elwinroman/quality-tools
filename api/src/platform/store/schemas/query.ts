@@ -13,6 +13,7 @@ export type DatabaseParameterType =
   | { kind: 'boolean' }
   | { kind: 'datetime' }
   | { kind: 'datetime2' }
+  | { kind: 'datetimeoffset' }
 
 /** Parámetro enlazado de una operación de base de datos. */
 export interface DatabaseParameter {
