@@ -20,6 +20,7 @@ import {
 } from '@auth/infrastructure/adapters/driven'
 import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
 import { cacheRepository as keyValueStore } from '@platform/cache'
+import { FailClosedCache } from '@platform/cache/cache'
 import { credentialCipher } from '@platform/crypto'
 import { loggerContext } from '@platform/logging/logger-context.adapter'
 import { logger } from '@platform/logging/logger-instance'
@@ -43,8 +44,9 @@ const compositionMock = () => {
   const queryingStore = new MssqlQueryingStoreAdapter(mssqlQueryGateway)
   const managingUsers = new MssqlManagingUsersAdapter(mssqlQueryGateway, mssqlCommandGateway)
   const tokens = new JwtTokensAdapter()
-  const revokingTokens = new CacheRevokingTokensAdapter(keyValueStore)
-  const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(keyValueStore, credentialCipher, JWT_REFRESH_TOKEN_TTL)
+  const cache = new FailClosedCache(keyValueStore)
+  const revokingTokens = new CacheRevokingTokensAdapter(cache)
+  const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(cache, credentialCipher, JWT_REFRESH_TOKEN_TTL)
   const resolvingCurrentStoreContext = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
   const recordingLoginAudit = new MssqlRecordingLoginAuditAdapter(mssqlCommandGateway)
 

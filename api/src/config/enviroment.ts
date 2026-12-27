@@ -1,3 +1,4 @@
+import { CacheFailureMode } from '@platform/cache/cache-policy'
 import { CacheType } from '@platform/cache/cache-type'
 import dotenv from 'dotenv'
 import path from 'path'
@@ -138,6 +139,43 @@ const envSchema = z
       .default('86400')
       .transform(val => Number(val))
       .pipe(z.number().positive()),
+    // Tiempo máximo de espera (ms) de caché para búsquedas recientes; 0 = sin timeout.
+    BUSQUEDA_RECIENTE_CACHE_TIMEOUT_MS: z
+      .string()
+      .default('1000')
+      .transform(val => Number(val))
+      .pipe(z.number().nonnegative()),
+    BUSQUEDA_RECIENTE_CACHE_WRITE_TIMEOUT_MS: z
+      .string()
+      .default('250')
+      .transform(val => Number(val))
+      .pipe(z.number().nonnegative()),
+
+    // Cache de resultados de sql-diagnostics (en segundos).
+    // Los intervalos cerrados de Query Store son históricos; TTL corto para opciones por ser dinámicas.
+    SQL_DIAGNOSTICS_CACHE_TTL_SECONDS: z
+      .string()
+      .default('900')
+      .transform(val => Number(val))
+      .pipe(z.number().positive()),
+    SQL_DIAGNOSTICS_OPTIONS_CACHE_TTL_SECONDS: z
+      .string()
+      .default('30')
+      .transform(val => Number(val))
+      .pipe(z.number().positive()),
+    // Modo de fallo del caché para sql-diagnostics: fail_open (degradar y loguear) o fail_closed (propagar).
+    SQL_DIAGNOSTICS_CACHE_MODE: z.nativeEnum(CacheFailureMode).default(CacheFailureMode.FAIL_OPEN),
+    // Tiempo máximo de espera (ms) de caché para sql-diagnostics; 0 = sin timeout.
+    SQL_DIAGNOSTICS_CACHE_TIMEOUT_MS: z
+      .string()
+      .default('1000')
+      .transform(val => Number(val))
+      .pipe(z.number().nonnegative()),
+    SQL_DIAGNOSTICS_CACHE_WRITE_TIMEOUT_MS: z
+      .string()
+      .default('250')
+      .transform(val => Number(val))
+      .pipe(z.number().nonnegative()),
 
     // Configuración zonas horarias
     TIMEZONE_DATABASE: z.string().default('America/Lima'),
@@ -232,6 +270,13 @@ export const {
   REFRESH_COOKIE_SECURE,
 
   BUSQUEDA_RECIENTE_CACHE_TTL,
+  BUSQUEDA_RECIENTE_CACHE_TIMEOUT_MS,
+  BUSQUEDA_RECIENTE_CACHE_WRITE_TIMEOUT_MS,
+  SQL_DIAGNOSTICS_CACHE_TTL_SECONDS,
+  SQL_DIAGNOSTICS_OPTIONS_CACHE_TTL_SECONDS,
+  SQL_DIAGNOSTICS_CACHE_MODE,
+  SQL_DIAGNOSTICS_CACHE_TIMEOUT_MS,
+  SQL_DIAGNOSTICS_CACHE_WRITE_TIMEOUT_MS,
 
   TIMEZONE_DATABASE,
 } = data
