@@ -1,4 +1,5 @@
-import { Circle, CircleOff, X } from 'lucide-react'
+import { Circle, CircleOff, Search, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -12,6 +13,9 @@ interface Props {
   activeObjectName?: string
   activeSchema?: string
 }
+
+/** A partir de esta cantidad conviene mostrar el filtro para encontrar rápido. */
+const FILTER_THRESHOLD = 6
 
 /** Etiqueta base de cada grupo de alcance. */
 const GROUP_LABELS: Record<FavoriteScopeKind, string> = {
@@ -55,7 +59,23 @@ function groupLabel(group: FavoriteGroup): string {
 }
 
 export function FavoritosList({ favoritos, onDelete, onSelect, activeObjectName, activeSchema }: Props) {
+  const [query, setQuery] = useState('')
   const isActive = (fav: Favorito) => activeObjectName === fav.objectName && activeSchema === fav.schema
+
+  const filteredFavoritos = useMemo(() => {
+    const term = query.trim().toLowerCase()
+    if (!term) return favoritos
+
+    return favoritos.filter((fav) => fav.objectName.toLowerCase().includes(term) || fav.schema.toLowerCase().includes(term))
+  }, [favoritos, query])
+
+  if (favoritos.length === 0) {
+    return (
+      <ul className="thin-scrollbar flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+        <li className="text-secondary px-4 py-2 text-xs">Sin favoritos aún</li>
+      </ul>
+    )
+  }
 
   const handleClick = (objectId: number | null, schema: string, name: string) => {
     if (objectId === null) return
@@ -67,73 +87,85 @@ export function FavoritosList({ favoritos, onDelete, onSelect, activeObjectName,
     onDelete(fav.schema, fav.objectName, fav.type, scopeKindFrom(fav.scope))
   }
 
-  if (favoritos.length === 0) {
-    return (
-      <ul className="flex flex-col gap-0.5">
-        <li className="text-secondary px-4 py-2 text-xs">Sin favoritos aún</li>
-      </ul>
-    )
-  }
-
-  const groups = groupByScope(favoritos)
+  const groups = groupByScope(filteredFavoritos)
+  const showFilter = favoritos.length > FILTER_THRESHOLD
 
   return (
-    <ul className="flex flex-col gap-0.5">
-      {groups.map((group) => {
-        const label = groupLabel(group)
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      {showFilter && (
+        <div className="relative shrink-0">
+          <Search size={13} className="text-secondary pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Filtrar favoritos…"
+            aria-label="Filtrar favoritos"
+            className="border-border bg-background-paper placeholder:text-muted text-primary focus-visible:ring-ring h-7 w-full rounded-sm border pr-2 pl-7 text-xs focus-visible:ring-2 focus-visible:outline-hidden"
+          />
+        </div>
+      )}
 
-        return (
-          <FavoritosGroup key={group.kind} label={label} count={group.favoritos.length}>
-            {group.favoritos.map((fav) => {
-              const inactive = fav.objectId === null
+      <ul className="thin-scrollbar flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pr-1">
+        {groups.length === 0 ? (
+          <li className="text-secondary px-4 py-2 text-xs">Sin coincidencias</li>
+        ) : (
+          groups.map((group) => {
+            const label = groupLabel(group)
 
-              return (
-                <li
-                  key={fav.id}
-                  title={inactive ? 'El objeto no existe en la base actual' : undefined}
-                  className={cn('group/fav relative ml-3 rounded-sm', isActive(fav) && 'bg-action-hover', inactive && 'opacity-60')}
-                >
-                  <button
-                    type="button"
-                    disabled={inactive}
-                    className={cn(
-                      'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-[13px]',
-                      inactive ? 'cursor-not-allowed' : 'hover:bg-action-hover cursor-pointer',
-                    )}
-                    onClick={() => handleClick(fav.objectId, fav.schema, fav.objectName)}
-                  >
-                    {inactive ? (
-                      <CircleOff size={8} className="text-secondary shrink-0" />
-                    ) : (
-                      <Circle
-                        size={8}
-                        className={cn('shrink-0', isActive(fav) ? 'text-primary' : 'text-secondary group-hover/fav:text-primary')}
-                      />
-                    )}
-                    <span
-                      className={cn(
-                        'truncate text-[13px]',
-                        inactive ? 'text-secondary' : isActive(fav) ? 'text-primary' : 'text-primary/60 group-hover/fav:text-primary',
-                      )}
+            return (
+              <FavoritosGroup key={group.kind} label={label} count={group.favoritos.length}>
+                {group.favoritos.map((fav) => {
+                  const inactive = fav.objectId === null
+
+                  return (
+                    <li
+                      key={fav.id}
+                      title={inactive ? 'El objeto no existe en la base actual' : undefined}
+                      className={cn('group/fav relative ml-3 rounded-sm', isActive(fav) && 'bg-action-hover', inactive && 'opacity-60')}
                     >
-                      {fav.objectName}
-                    </span>
-                  </button>
+                      <button
+                        type="button"
+                        disabled={inactive}
+                        className={cn(
+                          'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-[13px]',
+                          inactive ? 'cursor-not-allowed' : 'hover:bg-action-hover cursor-pointer',
+                        )}
+                        onClick={() => handleClick(fav.objectId, fav.schema, fav.objectName)}
+                      >
+                        {inactive ? (
+                          <CircleOff size={8} className="text-secondary shrink-0" />
+                        ) : (
+                          <Circle
+                            size={8}
+                            className={cn('shrink-0', isActive(fav) ? 'text-primary' : 'text-secondary group-hover/fav:text-primary')}
+                          />
+                        )}
+                        <span
+                          className={cn(
+                            'truncate text-[13px]',
+                            inactive ? 'text-secondary' : isActive(fav) ? 'text-primary' : 'text-primary/60 group-hover/fav:text-primary',
+                          )}
+                        >
+                          {fav.objectName}
+                        </span>
+                      </button>
 
-                  <button
-                    type="button"
-                    title="Quitar de favoritos"
-                    className="text-primary absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer opacity-0 transition-opacity group-hover/fav:opacity-100"
-                    onClick={(e) => handleDelete(e, fav)}
-                  >
-                    <X size={14} />
-                  </button>
-                </li>
-              )
-            })}
-          </FavoritosGroup>
-        )
-      })}
-    </ul>
+                      <button
+                        type="button"
+                        title="Quitar de favoritos"
+                        className="text-primary absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer opacity-0 transition-opacity group-hover/fav:opacity-100"
+                        onClick={(e) => handleDelete(e, fav)}
+                      >
+                        <X size={14} />
+                      </button>
+                    </li>
+                  )
+                })}
+              </FavoritosGroup>
+            )
+          })
+        )}
+      </ul>
+    </div>
   )
 }
