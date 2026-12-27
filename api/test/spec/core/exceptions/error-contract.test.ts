@@ -22,6 +22,7 @@ import { DatabaseTransactionErrorException } from '@platform/exceptions/store/da
 import { SysobjectIdsInconsistencyException } from '@platform/exceptions/store/sysobject-ids-inconsistency.exception'
 import { TechnicalError } from '@platform/exceptions/technical-error'
 import { STATUS_BY_ERROR_TYPE, toHttpStatus } from '@platform/middlewares/error-to-http.mapper'
+import { QueryStoreRangeException } from '@sql-diagnostics/application/exceptions/query-store-range.exception'
 import { QueryStoreUnavailableException } from '@sql-diagnostics/application/exceptions/query-store-unavailable.exception'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
@@ -335,6 +336,17 @@ const errorContractCases: ErrorContractCase[] = [
     type: 'QueryStoreUnavailableException',
     detail: 'No se pudo obtener la configuración de Query Store para la base de datos actual.',
     message: '[sql-diagnostics] Query Store no disponible: missing_configuration',
+  },
+  {
+    name: 'QueryStoreRangeException',
+    nature: 'business',
+    create: () => new QueryStoreRangeException('invalid_range'),
+    status: 422,
+    errorCode: 6002,
+    title: 'Rango de consulta inválido',
+    type: 'QueryStoreRangeException',
+    detail: 'El rango UTC solicitado no es válido: debe ser finito, creciente y provenir de opciones confiables de Query Store.',
+    message: '[sql-diagnostics] Rango de consulta inválido: invalid_range',
   },
 ]
 

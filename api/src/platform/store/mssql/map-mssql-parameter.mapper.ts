@@ -17,6 +17,8 @@ export function toSqlType(type: DatabaseParameterType): (() => sql.ISqlType) | s
       return sql.DateTime
     case 'datetime2':
       return sql.DateTime2
+    case 'datetimeoffset':
+      return sql.DateTimeOffset(7)
   }
 }
 

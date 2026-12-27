@@ -31,6 +31,7 @@ export const STATUS_BY_ERROR_TYPE: Record<string, number> = {
 
   // Validación de entrada (422)
   ValidationException: 422,
+  QueryStoreRangeException: 422,
 }
 
 /**
