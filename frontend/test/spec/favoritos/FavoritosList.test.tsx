@@ -85,6 +85,20 @@ describe('FavoritosList — agrupación por alcance', () => {
     expect(onDelete).toHaveBeenCalledWith('dbo', 'ObjBase', 'V', 'database')
   })
 
+  it('muestra filtro cuando hay muchos favoritos y filtra por nombre', async () => {
+    const user = userEvent.setup()
+    const favoritos = Array.from({ length: 7 }, (_, index) =>
+      makeFavorito({ id: index + 1, objectName: `Objeto${index + 1}`, scope: GLOBAL }),
+    )
+    renderList(favoritos)
+
+    const filter = screen.getByRole('textbox', { name: 'Filtrar favoritos' })
+    await user.type(filter, 'Objeto7')
+
+    expect(screen.getByText('Objeto7')).toBeInTheDocument()
+    expect(screen.queryByText('Objeto1')).not.toBeInTheDocument()
+  })
+
   it('mantiene la selección y el estado deshabilitado de los ítems', async () => {
     const user = userEvent.setup()
     const { onSelect } = renderList([

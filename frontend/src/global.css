@@ -428,6 +428,30 @@
   }
 }
 
+/* Scroll delgado y discreto para listas largas (favoritos / sidebar) */
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 9999px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--secondary);
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
 /* Integración visual de react-day-picker con los tokens del tema */
 .rdp-root {
   --rdp-accent-color: var(--primary);

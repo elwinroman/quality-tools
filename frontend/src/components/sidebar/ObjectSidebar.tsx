@@ -88,7 +88,7 @@ export function ObjectSidebar({
       header={<SidebarHeader showDatabase={showDatabase} isCollapsed={isCollapsed} onToggleSidebar={handleToggleSidebar} />}
       footer={<SidebarFooter />}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
         {/* Navegación entre páginas */}
         {showNav && <SidebarNav className="shrink-0" onNavigate={handleNavigate} />}
 
