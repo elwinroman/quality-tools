@@ -6,6 +6,7 @@ import { FavoritoProvider } from '@/components/favoritos'
 import { DatabaseSwitchOverlay } from '@/components/loader'
 import { DialogSearchProvider } from '@/components/search/context/dialogSearchContext'
 import { ObjectSidebar } from '@/components/sidebar'
+import { PerformanceContent } from '@/components/sql-diagnostics'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Tabs, TabsContent } from '@/components/ui'
 import { AppRoutes } from '@/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -116,6 +117,13 @@ export function SQLDefinitionPage() {
 
                   <TabsContent value={TabOption.Overview} className="flex-1 overflow-hidden">
                     <OverviewContent />
+                  </TabsContent>
+
+                  <TabsContent value={TabOption.Performance} className="flex-1 overflow-hidden">
+                    <PerformanceContent
+                      objectId={sysobject?.id ?? null}
+                      objectLabel={sysobject ? `${sysobject.schemaName}.${sysobject.name}` : null}
+                    />
                   </TabsContent>
 
                   <TabsContent value={TabOption.Script} className="flex-1 overflow-hidden">
