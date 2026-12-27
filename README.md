@@ -176,6 +176,13 @@ Este perfil limita la consola a eventos recuperables o graves, conserva en Loki 
 | `CACHE_PASSWORD` | Contrasena de autenticacion | - |
 | `CACHE_PROVIDER` | Proveedor de cache (`VALKEY`) | `VALKEY` |
 | `BUSQUEDA_RECIENTE_CACHE_TTL` | TTL de cache para busquedas recientes (segundos) | `86400` (24h) |
+| `BUSQUEDA_RECIENTE_CACHE_TIMEOUT_MS` | Tiempo maximo de espera de lectura de cache (ms); `0` = sin timeout | `1000` |
+| `BUSQUEDA_RECIENTE_CACHE_WRITE_TIMEOUT_MS` | Tiempo maximo de espera de escritura de cache (ms); `0` = sin timeout | `250` |
+| `SQL_DIAGNOSTICS_CACHE_TTL_SECONDS` | TTL de cache para las sentencias internas por objeto de Query Store (segundos) | `900` (15 min) |
+| `SQL_DIAGNOSTICS_OPTIONS_CACHE_TTL_SECONDS` | TTL de cache para opciones e intervalos de Query Store (segundos) | `30` |
+| `SQL_DIAGNOSTICS_CACHE_MODE` | Modo de fallo de cache: `fail_open` (degrada y registra) o `fail_closed` (propaga) | `fail_open` |
+| `SQL_DIAGNOSTICS_CACHE_TIMEOUT_MS` | Tiempo maximo de espera de lectura de cache (ms); `0` = sin timeout | `1000` |
+| `SQL_DIAGNOSTICS_CACHE_WRITE_TIMEOUT_MS` | Tiempo maximo de espera de escritura de cache (ms); `0` = sin timeout | `250` |
 
 ### Frontend
 
