@@ -1,20 +1,22 @@
-import { LoggerRequestContext, runWithRequestLogContext } from '@platform/logging/request-log-context.storage'
+import type { RequestContext } from '@platform/context'
+import { runWithRequestContext } from '@platform/context'
 import { randomUUID } from 'crypto'
 import { NextFunction, Request, Response } from 'express'
 
 const CORRELATION_ID_HEADER = 'X-Correlation-Id'
 
 /**
- * Middleware para agregar contexto al logger y su uso para servicios asyncronos
+ * Middleware que abre el contexto de request (AsyncLocalStorage) y le asigna
+ * correlationId/fuente. Toda request inicia sin identidad; auth la promueve al
+ * validar el token.
  */
-export function loggerContextMiddleware(req: Request, res: Response, next: NextFunction) {
+export function requestContextMiddleware(req: Request, res: Response, next: NextFunction) {
   // Genera un nuevo correlation_id
   const correlationId = req.get(CORRELATION_ID_HEADER) || randomUUID()
   req.correlationId = correlationId
   res.set(CORRELATION_ID_HEADER, correlationId)
 
-  // Toda request inicia sin identidad; los middlewares/use-cases de auth promueven este estado al validar tokens.
-  const context: LoggerRequestContext = {
+  const context: RequestContext = {
     correlationId,
     source: {
       method: req.method,
@@ -29,7 +31,7 @@ export function loggerContextMiddleware(req: Request, res: Response, next: NextF
   }
 
   // Al inicio de la petición en middleware se usa "run" para establecer un contexto global que persista incluso con asincronia
-  runWithRequestLogContext(context, () => {
+  runWithRequestContext(context, () => {
     next()
   })
 }

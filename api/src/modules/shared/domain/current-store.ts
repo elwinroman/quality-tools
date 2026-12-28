@@ -8,4 +8,6 @@ import type { StoreCredentials } from './store'
 export interface CurrentStore {
   store: StoreCredentials
   userId: number
+  /** Sesión autenticada que originó la operación (cuando está disponible). */
+  sessionId?: string
 }

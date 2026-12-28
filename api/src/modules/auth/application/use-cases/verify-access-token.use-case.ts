@@ -1,5 +1,5 @@
 import { ForRevokingTokens, ForStoringSessionCredentials, ForVerifyingTokens } from '@auth/domain/ports/driven'
-import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
+import { ForVerifyingAccessToken, type VerifiedAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
 import { AccessTokenDecoded } from '@auth/domain/schemas/token'
 import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException } from '@platform/exceptions/http'
@@ -19,7 +19,7 @@ export class VerifyAccessTokenUseCase implements ForVerifyingAccessToken {
     private readonly storingSessionCredentials: ForStoringSessionCredentials,
   ) {}
 
-  async verifyAccessToken(token: string): Promise<AccessTokenDecoded> {
+  async verifyAccessToken(token: string): Promise<VerifiedAccessToken> {
     const decoded = this.verifyingTokens.verifyAccessToken(token)
 
     // comprobar que el access token no esté revocado
@@ -56,6 +56,6 @@ export class VerifyAccessTokenUseCase implements ForVerifyingAccessToken {
       },
     })
 
-    return decoded
+    return { decoded, store: sessionCredentials }
   }
 }

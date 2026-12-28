@@ -1,17 +1,16 @@
+import { getRequestContext } from '@platform/context'
 import { Context } from '@platform/logging/logger.port'
-
-import { getRequestLogContext } from './request-log-context.storage'
 
 /**
  * Une el contexto tecnico de la request con el contexto puntual del evento.
  * Esto evita pasar correlationId/source/auth/user/session manualmente en cada log.
  */
 export function buildLogContext(context?: Context): Context {
-  const loggerContext = getRequestLogContext()
-  const { request: _request, ...requestContext } = loggerContext ?? {}
+  const requestContext = getRequestContext()
+  const { request: _request, identity: _identity, store: _store, ...contextFromRequest } = requestContext ?? {}
 
   return {
-    ...(requestContext || {}),
+    ...(contextFromRequest || {}),
     ...(context || {}),
   }
 }

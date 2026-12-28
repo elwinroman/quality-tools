@@ -1,6 +1,6 @@
 import '@platform/sentry/instruments'
 
-import { handleErrorMiddleware, loggerContextMiddleware, routeNotFoundMiddleware } from '@platform/middlewares'
+import { handleErrorMiddleware, requestContextMiddleware, routeNotFoundMiddleware } from '@platform/middlewares'
 import { swaggerRouter } from '@platform/swagger/swagger.route'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
@@ -56,7 +56,7 @@ export class Server {
         },
       }),
     )
-    this.app.use(loggerContextMiddleware)
+    this.app.use(requestContextMiddleware)
     this.app.use(json())
     this.app.use(cookieParser())
 

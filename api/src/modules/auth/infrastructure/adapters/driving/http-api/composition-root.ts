@@ -19,14 +19,13 @@ import {
   MssqlRecordingLoginAuditAdapter,
   QueuedRecordingLoginAuditAdapter,
 } from '@auth/infrastructure/adapters/driven'
-import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
 import { cacheRepository as keyValueStore } from '@platform/cache'
 import { FailClosedCache } from '@platform/cache/cache'
 import { credentialCipher } from '@platform/crypto'
 import { loggerContext } from '@platform/logging/logger-context.adapter'
 import { logger } from '@platform/logging/logger-instance'
 import { auditQueuePublisher } from '@platform/queue/composition-root'
-import { mssqlCommandGateway, mssqlQueryGateway } from '@platform/store/composition-root'
+import { mssqlCommandGateway, mssqlQueryGateway, resolvingCurrentStore } from '@platform/store/composition-root'
 
 import { JWT_REFRESH_TOKEN_TTL, REFRESH_COOKIE_SECURE, REFRESH_TOKEN_GRACE_SECONDS } from '@/config/enviroment'
 
@@ -49,7 +48,6 @@ const compositionMock = () => {
   const cache = new FailClosedCache(keyValueStore)
   const revokingTokens = new CacheRevokingTokensAdapter(cache)
   const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(cache, credentialCipher, JWT_REFRESH_TOKEN_TTL)
-  const resolvingCurrentStoreContext = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
   const recordingLoginAudit = new QueuedRecordingLoginAuditAdapter(
     auditQueuePublisher,
     new MssqlRecordingLoginAuditAdapter(mssqlCommandGateway),
@@ -95,13 +93,9 @@ const compositionMock = () => {
   const loginController = new LoginController(authenticatorService, tokens, refreshCookieOptions)
   const logoutController = new LogoutController(authenticatorService, refreshCookieClearOptions)
   const refreshTokenController = new RefreshTokenController(authenticatorService, refreshCookieOptions, refreshCookieClearOptions)
-  const checkSessionController = new CheckSessionController(authenticatorService, resolvingCurrentStoreContext)
-  const listDatabasesController = new ListDatabasesController(
-    databaseManagementService,
-    verifyAccessTokenUseCase,
-    resolvingCurrentStoreContext,
-  )
-  const switchDatabaseController = new SwitchDatabaseController(databaseManagementService, resolvingCurrentStoreContext)
+  const checkSessionController = new CheckSessionController(authenticatorService, resolvingCurrentStore)
+  const listDatabasesController = new ListDatabasesController(databaseManagementService, verifyAccessTokenUseCase)
+  const switchDatabaseController = new SwitchDatabaseController(databaseManagementService, resolvingCurrentStore)
 
   return {
     loginController,

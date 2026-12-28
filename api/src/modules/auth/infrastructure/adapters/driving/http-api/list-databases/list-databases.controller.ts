@@ -1,7 +1,6 @@
-import { ForResolvingCurrentStoreContext } from '@auth/domain/ports/driven/for-resolving-current-store-context.port'
 import { ForManagingDatabases } from '@auth/domain/ports/driving/for-managing-databases.port'
 import { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
-import { setAuthContext } from '@auth/infrastructure/auth-context'
+import { updateRequestContext } from '@platform/context'
 import { extractBearerToken } from '@platform/utils/extract-bearer-token.util'
 import { NextFunction, Request, Response } from 'express'
 
@@ -12,7 +11,6 @@ export class ListDatabasesController {
   constructor(
     private readonly databaseManagement: ForManagingDatabases,
     private readonly verifyAccessToken: ForVerifyingAccessToken,
-    private readonly resolvingCurrentStoreContext: ForResolvingCurrentStoreContext,
   ) {}
 
   async run(req: Request, res: Response, next: NextFunction) {
@@ -32,10 +30,12 @@ export class ListDatabasesController {
 
     // Post-login: credenciales desde la cache del usuario autenticado
     if (accessToken) {
-      const decoded = await this.verifyAccessToken.verifyAccessToken(accessToken)
-      setAuthContext({ userId: decoded.user_id, sessionId: decoded.session_id })
+      const { decoded, store } = await this.verifyAccessToken.verifyAccessToken(accessToken)
+      updateRequestContext({
+        identity: { userId: decoded.user_id, sessionId: decoded.session_id },
+        store,
+      })
 
-      const { store } = await this.resolvingCurrentStoreContext.resolve()
       const { database: _database, ...credentials } = store.credentials
 
       return credentials
