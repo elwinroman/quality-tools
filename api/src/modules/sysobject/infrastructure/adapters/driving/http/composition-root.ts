@@ -1,5 +1,6 @@
 import { resolvingCurrentStore, verifyAccessToken } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
 import { logger } from '@platform/logging/logger-instance'
+import { auditQueuePublisher } from '@platform/queue/composition-root'
 import { mssqlCommandGateway, mssqlQueryGateway } from '@platform/store/composition-root'
 import { SysObjectService } from '@sysobject/application/sysobject.service'
 import { SysObjectRelationsService } from '@sysobject/application/sysobject-relations.service'
@@ -15,6 +16,7 @@ import { MssqlQueryingSysObjectAdapter } from '@sysobject/infrastructure/adapter
 import { MssqlQueryingSysObjectRelationsAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-sysobject-relations.adapter'
 import { MssqlQueryingSysUsertableAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-sysusertable.adapter'
 import { MssqlRecordingSearchAuditAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-recording-search-audit.adapter'
+import { QueuedRecordingSearchAuditAdapter } from '@sysobject/infrastructure/adapters/driven/queued-recording-search-audit.adapter'
 import { RegisterBusquedaRecienteProxyAdapter } from '@sysobject/infrastructure/adapters/driven/register-busqueda-reciente-proxy.adapter'
 
 import { GetProdSysObjectController } from './get-prod-sysobject/get-prod-sysobject.controller'
@@ -32,7 +34,11 @@ const compositionMock = () => {
   const queryingSysObjectRelations = new MssqlQueryingSysObjectRelationsAdapter(mssqlQueryGateway, resolvingCurrentStore)
   const queryingSysUsertable = new MssqlQueryingSysUsertableAdapter(mssqlQueryGateway, resolvingCurrentStore)
   const queryingProdSysObject = new MssqlQueryingProdSysObjectAdapter(mssqlQueryGateway)
-  const recordingSearchAudit = new MssqlRecordingSearchAuditAdapter(mssqlCommandGateway)
+  const recordingSearchAudit = new QueuedRecordingSearchAuditAdapter(
+    auditQueuePublisher,
+    new MssqlRecordingSearchAuditAdapter(mssqlCommandGateway),
+    logger,
+  )
   // proxy
   const registeringBusquedaReciente = new RegisterBusquedaRecienteProxyAdapter()
 
