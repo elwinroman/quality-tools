@@ -1,3 +1,4 @@
+import { traceOperation } from '@platform/observability/trace-operation'
 import type { ForQueryingObjectQueries } from '@sql-diagnostics/domain/ports/driven/for-querying-object-queries.port'
 import type { ForDiagnosingQueryStore } from '@sql-diagnostics/domain/ports/driving/for-diagnosing-query-store.port'
 import type {
@@ -10,6 +11,7 @@ import type { QueryStoreOptionsSnapshot } from '@sql-diagnostics/domain/value-ob
 
 import type { QueryStoreRangeResolver } from '../query-store-range.resolver'
 
+@traceOperation({ exclude: ['response', 'copyRange'] })
 export class GetObjectQueriesUseCase implements ForReportingObjectQueries {
   constructor(
     private readonly queryStoreOptions: Pick<ForDiagnosingQueryStore, 'getQueryStoreOptions'>,

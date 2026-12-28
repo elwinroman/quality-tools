@@ -1,4 +1,5 @@
 import type { Logger } from '@platform/logging/logger.port'
+import { traceOperation } from '@platform/observability/trace-operation'
 import type { ForPublishingQueueMessages } from '@platform/queue/queue.port'
 import { createQueueMessage } from '@platform/queue/queue-message'
 import type { ForRecordingSearchAudit } from '@sysobject/domain/ports/driven/for-recording-search-audit.port'
@@ -10,6 +11,7 @@ export const SEARCH_AUDIT_QUEUE_KIND = 'search-audit'
  * Intenta encolar la auditoría de búsqueda; si el encolado falla, escribe directo
  * en BD. Si el fallback también falla, el error sube al use case (best-effort).
  */
+@traceOperation()
 export class QueuedRecordingSearchAuditAdapter implements ForRecordingSearchAudit {
   constructor(
     private readonly queue: ForPublishingQueueMessages,

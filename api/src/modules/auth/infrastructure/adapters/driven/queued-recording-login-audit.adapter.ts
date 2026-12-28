@@ -1,6 +1,7 @@
 import type { ForRecordingLoginAudit } from '@auth/domain/ports/driven/for-recording-login-audit.port'
 import type { LoginAudit } from '@auth/domain/schemas/login-audit'
 import type { Logger } from '@platform/logging/logger.port'
+import { traceOperation } from '@platform/observability/trace-operation'
 import type { ForPublishingQueueMessages } from '@platform/queue/queue.port'
 import { createQueueMessage } from '@platform/queue/queue-message'
 
@@ -10,6 +11,7 @@ export const LOGIN_AUDIT_QUEUE_KIND = 'login-audit'
  * Intenta encolar la auditoría de acceso; si el encolado falla, escribe directo
  * en BD. Si el fallback también falla, el error sube al use case (best-effort).
  */
+@traceOperation()
 export class QueuedRecordingLoginAuditAdapter implements ForRecordingLoginAudit {
   constructor(
     private readonly queue: ForPublishingQueueMessages,

@@ -33,7 +33,7 @@ const CachedObjectQueriesSchema = z.array(
  * (históricos e inmutables salvo purga); la clave incluye servidor, base, objeto y
  * ventana UTC. La política de fallos y su logging viven en `Cache` y sus estrategias.
  */
-@traceOperation()
+@traceOperation({ exclude: ['buildKey'] })
 export class CacheQueryingObjectQueriesAdapter implements ForQueryingObjectQueries {
   constructor(
     private readonly inner: ForQueryingObjectQueries,

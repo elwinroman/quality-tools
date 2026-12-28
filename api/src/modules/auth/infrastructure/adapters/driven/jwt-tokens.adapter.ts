@@ -25,7 +25,7 @@ interface VerifiedClaims {
   jti: string
 }
 
-@traceOperation()
+@traceOperation({ exclude: ['verifyPayload'] })
 export class JwtTokensAdapter implements ForCreatingTokens, ForVerifyingTokens {
   createAccessToken(id: number, username: string, sessionId: string): string {
     const accessTokenPaylod: AccessTokenPayload = {
