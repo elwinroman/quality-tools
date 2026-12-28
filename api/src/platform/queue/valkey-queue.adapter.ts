@@ -1,4 +1,5 @@
 import type { Logger } from '@platform/logging/logger.port'
+import { traceOperation } from '@platform/observability/trace-operation'
 import type { Redis } from 'ioredis'
 
 import type { ForConsumingQueueMessages, ForPublishingQueueMessages, QueueMessageHandler } from './queue.port'
@@ -14,6 +15,7 @@ function delay(ms: number): Promise<void> {
 }
 
 /** Adaptador Valkey (lista) del puerto de publicación: `LPUSH`. */
+@traceOperation()
 export class ValkeyQueuePublisherAdapter implements ForPublishingQueueMessages {
   constructor(
     private readonly client: Redis,
@@ -26,6 +28,7 @@ export class ValkeyQueuePublisherAdapter implements ForPublishingQueueMessages {
 }
 
 /** Adaptador Valkey (lista) del puerto de consumo: `BRPOP` secuencial. */
+@traceOperation({ exclude: ['loop'] })
 export class ValkeyQueueConsumerAdapter implements ForConsumingQueueMessages {
   private stopping = false
   private loopPromise: Promise<void> | null = null

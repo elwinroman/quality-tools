@@ -63,7 +63,7 @@ function parseCachedContext(value: unknown): QueryStoreOptionsContext | null {
  * el snapshot con intervalos exactos se reconstruye siempre a partir de este contexto.
  * La política de fallos y su logging viven en `Cache` y sus estrategias.
  */
-@traceOperation()
+@traceOperation({ exclude: ['buildKey'] })
 export class CacheQueryingQueryStoreAdapter implements ForQueryingQueryStore {
   constructor(
     private readonly inner: ForQueryingQueryStore,

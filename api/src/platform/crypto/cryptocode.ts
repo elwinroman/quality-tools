@@ -4,7 +4,6 @@
  * https://github.com/gdavid7/cryptocode
  *
  */
-
 import crypto from 'node:crypto'
 
 import { DecryptionException } from '@platform/exceptions'
