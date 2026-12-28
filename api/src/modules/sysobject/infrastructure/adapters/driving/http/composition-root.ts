@@ -1,7 +1,8 @@
-import { resolvingCurrentStore, verifyAccessToken } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
+import { verifyAccessToken } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
+import { registeringBusquedaReciente } from '@busqueda-reciente/infrastructure/adapters/driving/proxies/composition-root'
 import { logger } from '@platform/logging/logger-instance'
 import { auditQueuePublisher } from '@platform/queue/composition-root'
-import { mssqlCommandGateway, mssqlQueryGateway } from '@platform/store/composition-root'
+import { mssqlCommandGateway, mssqlQueryGateway, resolvingCurrentStore } from '@platform/store/composition-root'
 import { SysObjectService } from '@sysobject/application/sysobject.service'
 import { SysObjectRelationsService } from '@sysobject/application/sysobject-relations.service'
 import { GetProdSysObjectUseCase } from '@sysobject/application/use-cases/get-prod-sysobject.use-case'
@@ -17,7 +18,6 @@ import { MssqlQueryingSysObjectRelationsAdapter } from '@sysobject/infrastructur
 import { MssqlQueryingSysUsertableAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-querying-sysusertable.adapter'
 import { MssqlRecordingSearchAuditAdapter } from '@sysobject/infrastructure/adapters/driven/mssql-recording-search-audit.adapter'
 import { QueuedRecordingSearchAuditAdapter } from '@sysobject/infrastructure/adapters/driven/queued-recording-search-audit.adapter'
-import { RegisterBusquedaRecienteProxyAdapter } from '@sysobject/infrastructure/adapters/driven/register-busqueda-reciente-proxy.adapter'
 
 import { GetProdSysObjectController } from './get-prod-sysobject/get-prod-sysobject.controller'
 import { GetSysObjectController } from './get-sysobject/get-sysobject.controller'
@@ -39,9 +39,6 @@ const compositionMock = () => {
     new MssqlRecordingSearchAuditAdapter(mssqlCommandGateway),
     logger,
   )
-  // proxy
-  const registeringBusquedaReciente = new RegisterBusquedaRecienteProxyAdapter()
-
   // USE CASES
   const registerSearchAuditUseCase = new RegisterSearchAuditUseCase(recordingSearchAudit, logger)
 

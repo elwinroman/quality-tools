@@ -1,6 +1,6 @@
 import { TokenExpiredException } from '@auth/application/exceptions'
 import type { ForVerifyingAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
-import { setAuthContext } from '@auth/infrastructure/auth-context'
+import { updateRequestContext } from '@platform/context'
 import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException, UnauthorizedException } from '@platform/exceptions/http'
 import type { LoggerContext } from '@platform/logging/logger-context.port'
@@ -25,7 +25,7 @@ export function createRequireAuthentication(verifyAccessToken: ForVerifyingAcces
     }
 
     try {
-      const decodedToken = await verifyAccessToken.verifyAccessToken(accessToken)
+      const { decoded: decodedToken, store } = await verifyAccessToken.verifyAccessToken(accessToken)
 
       // agregar userId en el contexto del logger y el request
       const user = {
@@ -45,8 +45,11 @@ export function createRequireAuthentication(verifyAccessToken: ForVerifyingAcces
       loggerContext.set({ auth: { status: 'authenticated' }, user, session })
       req.userId = decodedToken.user_id
 
-      // agregar también en el contexto de auth (para la recuperación de las credenciales del usuario desde la cache)
-      setAuthContext({ userId: decodedToken.user_id, sessionId: decodedToken.session_id })
+      // agregar identidad y store al contexto central para el resto de la request
+      updateRequestContext({
+        identity: { userId: decodedToken.user_id, sessionId: decodedToken.session_id },
+        store,
+      })
 
       return next()
     } catch (err) {

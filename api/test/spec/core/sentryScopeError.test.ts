@@ -1,4 +1,4 @@
-import { LoggerRequestContext, requestLogContextStorage } from '@platform/logging/request-log-context.storage'
+import { type RequestContext, runWithRequestContext } from '@platform/context'
 import {
   SENTRY_DATABASE_OPERATION_CONTEXT,
   SENTRY_STATEMENT_MAX_LENGTH,
@@ -39,12 +39,12 @@ vi.mock('@sentry/node', () => {
 vi.mock('@/config/enviroment', () => ({ SENTRY_REPORTING_ENABLED: true }))
 
 /** Contexto mínimo de request con los campos que lee `sentryScopeError`. */
-function crearContextoDeRequest(): LoggerRequestContext {
+function crearContextoDeRequest(): RequestContext {
   return {
     correlationId: 'test-correlation',
     source: { method: 'GET', url: '/list-databases', userAgent: 'vitest', ip: '127.0.0.1' },
     auth: { status: 'authenticated' },
-    request: { headers: {} } as unknown as LoggerRequestContext['request'],
+    request: { headers: {} } as unknown as RequestContext['request'],
   }
 }
 
@@ -58,7 +58,7 @@ describe('sentryScopeError', () => {
     annotateDatabaseError(error, 'query', 'SELECT name FROM sys.databases')
     const contexto = crearContextoDeRequest()
 
-    requestLogContextStorage.run(contexto, () => sentryScopeError(error))
+    runWithRequestContext(contexto, () => sentryScopeError(error))
 
     expect(sentryControl.captureException).toHaveBeenCalledWith(error)
   })
@@ -67,7 +67,7 @@ describe('sentryScopeError', () => {
     const error = new sql.ConnectionError('conexión cerrada', 'ECONNCLOSED')
     const contexto = crearContextoDeRequest()
 
-    requestLogContextStorage.run(contexto, () => sentryScopeError(error))
+    runWithRequestContext(contexto, () => sentryScopeError(error))
 
     expect(sentryControl.captureException).toHaveBeenCalledWith(error)
   })
@@ -78,7 +78,7 @@ describe('sentryScopeError', () => {
     annotateDatabaseError(error, 'query', statementLargo)
     const contexto = crearContextoDeRequest()
 
-    requestLogContextStorage.run(contexto, () => sentryScopeError(error))
+    runWithRequestContext(contexto, () => sentryScopeError(error))
 
     const llamada = sentryControl.setContext.mock.calls.find(([nombre]) => nombre === SENTRY_DATABASE_OPERATION_CONTEXT)
     expect(llamada).toBeDefined()
@@ -97,7 +97,7 @@ describe('sentryScopeError', () => {
     annotateDatabaseError(error, 'execute', 'dbo.Procedimiento')
     const contexto = crearContextoDeRequest()
 
-    requestLogContextStorage.run(contexto, () => sentryScopeError(error))
+    runWithRequestContext(contexto, () => sentryScopeError(error))
 
     const llamada = sentryControl.setContext.mock.calls.find(([nombre]) => nombre === SENTRY_DATABASE_OPERATION_CONTEXT)
     expect(llamada?.[1]).toEqual({ operation: 'execute', statement: 'dbo.Procedimiento' })

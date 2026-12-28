@@ -1,4 +1,4 @@
-import { getAuthContext } from '@auth/infrastructure/auth-context'
+import { getRequestContext } from '@platform/context'
 import { ForResolvingCurrentStore } from '@platform/store/ports/for-resolving-current-store.port'
 import { extractClientMetadata } from '@platform/utils'
 import { ForRetrievingSysObject } from '@sysobject/domain/ports/driving/for-retrieving-sysobject.port'
@@ -23,7 +23,7 @@ export class GetSysUsertableController {
       const log: LogObjectContext = {
         databaseName: store.credentials.database,
         idUser: userId,
-        sessionId: getAuthContext()?.sessionId ?? null,
+        sessionId: getRequestContext()?.identity?.sessionId ?? null,
         ...extractClientMetadata(req),
       }
 

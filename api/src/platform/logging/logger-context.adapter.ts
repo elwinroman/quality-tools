@@ -1,6 +1,5 @@
+import { updateRequestContext } from '@platform/context'
 import { LoggerContext, LoggerContextUpdate } from '@platform/logging/logger-context.port'
-
-import { updateRequestLogContext } from './request-log-context.storage'
 
 /**
  * Adapter del puerto LoggerContext.
@@ -8,7 +7,7 @@ import { updateRequestLogContext } from './request-log-context.storage'
  */
 export class LoggerContextAdapter implements LoggerContext {
   set(context: LoggerContextUpdate): void {
-    updateRequestLogContext(context)
+    updateRequestContext(context)
   }
 }
 

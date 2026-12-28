@@ -1,4 +1,4 @@
-import { getRequestLogContext } from '@platform/logging/request-log-context.storage'
+import { getRequestContext } from '@platform/context'
 import { getDatabaseErrorAnnotation } from '@platform/store/schemas/database-error'
 import * as Sentry from '@sentry/node'
 
@@ -29,7 +29,7 @@ export function sentryScopeError(err: unknown) {
   if (!SENTRY_REPORTING_ENABLED) return
 
   Sentry.withScope(scope => {
-    const context = getRequestLogContext()
+    const context = getRequestContext()
 
     if (!context) throw new Error('No hay contexto activo para logger. Usa el middleware inicial para crear uno.')
 

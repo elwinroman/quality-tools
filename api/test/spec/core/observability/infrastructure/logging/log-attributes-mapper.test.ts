@@ -1,9 +1,9 @@
 import { buildLogContext, flattenLogAttributes } from '@platform/logging/log-attributes.mapper'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { getRequestLogContext } = vi.hoisted(() => ({ getRequestLogContext: vi.fn() }))
+const { getRequestContext } = vi.hoisted(() => ({ getRequestContext: vi.fn() }))
 
-vi.mock('@platform/logging/request-log-context.storage', () => ({ getRequestLogContext }))
+vi.mock('@platform/context', () => ({ getRequestContext }))
 
 describe('flattenLogAttributes', () => {
   it('debería aplastar objetos anidados y omitir los valores undefined', () => {
@@ -53,18 +53,20 @@ describe('flattenLogAttributes', () => {
 describe('buildLogContext', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    getRequestLogContext.mockReturnValue(undefined)
+    getRequestContext.mockReturnValue(undefined)
   })
 
   it('debería devolver el contexto explícito cuando no hay contexto de request', () => {
     expect(buildLogContext({ action: 'save' })).toEqual({ action: 'save' })
   })
 
-  it('debería combinar el contexto de la request y excluir el objeto request', () => {
-    getRequestLogContext.mockReturnValue({
+  it('debería combinar el contexto de la request y excluir request e identity', () => {
+    getRequestContext.mockReturnValue({
       correlationId: 'correlation-1',
       auth: { status: 'authenticated' },
       request: { encabezado: 'no debería propagarse' },
+      identity: { userId: 7, sessionId: 'session-1' },
+      store: { credentials: { host: 'h', database: 'd', user: 'u', password: 'secreto' }, origin: 'user' },
     })
 
     expect(buildLogContext({ action: 'save' })).toEqual({
@@ -75,7 +77,7 @@ describe('buildLogContext', () => {
   })
 
   it('debería priorizar el contexto explícito sobre el de la request', () => {
-    getRequestLogContext.mockReturnValue({ correlationId: 'correlation-1', auth: { status: 'anonymous' } })
+    getRequestContext.mockReturnValue({ correlationId: 'correlation-1', auth: { status: 'anonymous' } })
 
     expect(buildLogContext({ correlationId: 'correlation-2' })).toEqual({
       auth: { status: 'anonymous' },

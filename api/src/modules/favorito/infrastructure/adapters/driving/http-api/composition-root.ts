@@ -1,11 +1,10 @@
-import { resolvingCurrentStore, resolvingUserServer } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
+import { resolvingUserServer } from '@auth/infrastructure/adapters/driving/proxies/composition-root'
 import { FavoritoService } from '@favorito/application/favorito.service'
 import { GetAllFavoritosUseCase } from '@favorito/application/use-cases/get-all-favorito.use-case'
 import { RegisterFavoritoUseCase } from '@favorito/application/use-cases/register-favorito.use-case'
 import { MssqlStoringFavoritosAdapter } from '@favorito/infrastructure/adapters/driven/mssql-storing-favoritos.adapter'
-import { SysobjectIdResolverAdapter } from '@favorito/infrastructure/adapters/driven/sysobject-id-resolver.adapter'
 import { logger } from '@platform/logging/logger-instance'
-import { mssqlCommandGateway, mssqlQueryGateway } from '@platform/store/composition-root'
+import { mssqlCommandGateway, mssqlQueryGateway, resolvingCurrentStore } from '@platform/store/composition-root'
 import { sysobjectIdResolver } from '@sysobject/infrastructure/adapters/driving/proxies/composition-root'
 
 import { GetAllFavoritosController } from './controllers/get-all-favoritos/get-all-favoritos.controller'
@@ -17,7 +16,7 @@ import { RegisterFavoritoController } from './controllers/register-favorito/regi
 const compositionRoot = () => {
   // DRIVEN
   const storingFavoritos = new MssqlStoringFavoritosAdapter(mssqlQueryGateway, mssqlCommandGateway)
-  const resolvingObjectIds = new SysobjectIdResolverAdapter(sysobjectIdResolver)
+  const resolvingObjectIds = sysobjectIdResolver
 
   // USE CASES
   const registerFavoritoUC = new RegisterFavoritoUseCase(storingFavoritos, logger)

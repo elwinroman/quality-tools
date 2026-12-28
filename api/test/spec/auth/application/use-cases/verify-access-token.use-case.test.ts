@@ -8,6 +8,7 @@ import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cac
 import { ForbiddenException } from '@platform/exceptions/http/forbidden.exception'
 import { Logger } from '@platform/logging/logger.port'
 import { LoggerContext, LoggerContextUpdate } from '@platform/logging/logger-context.port'
+import { CredentialOrigin } from '@shared/domain/credential-origin'
 import { describe, expect, it, vi } from 'vitest'
 
 // Guarda invertida: la factory de `vi.mock` solo se ejecuta si algún módulo del grafo
@@ -84,6 +85,26 @@ function createFakeLoggerContext() {
 }
 
 describe('VerifyAccessTokenUseCase', () => {
+  describe('token vigente', () => {
+    it('debería devolver el token decodificado y las credenciales del store', async () => {
+      const store = {
+        credentials: { host: 'database.local', database: 'quality', user: 'user', password: 'pass' },
+        origin: CredentialOrigin.User,
+      }
+      const { logger } = createFakeLogger()
+      const { loggerContext } = createFakeLoggerContext()
+      const useCase = new VerifyAccessTokenUseCase(
+        createFakeVerifyingTokens(),
+        createFakeTokenRevocationStore(),
+        logger,
+        loggerContext,
+        createFakeSessionCredentialStore({ find: async () => store }),
+      )
+
+      await expect(useCase.verifyAccessToken('token-vigente')).resolves.toEqual({ decoded: DECODED, store })
+    })
+  })
+
   describe('token revocado', () => {
     it('debería lanzar ForbiddenException sin llegar a consultar la credencial en caché', async () => {
       const verifyAccessToken = vi.fn(() => DECODED)

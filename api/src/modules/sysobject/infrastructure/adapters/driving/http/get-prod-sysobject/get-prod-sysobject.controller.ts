@@ -25,7 +25,7 @@ export class GetProdSysObjectController {
       const accessToken = extractBearerToken(req.headers.authorization)
       // si existe el token, se válida el token
       if (accessToken) {
-        const decodedToken = await this.verifyAccessToken.verifyAccessToken(accessToken)
+        const { decoded: decodedToken } = await this.verifyAccessToken.verifyAccessToken(accessToken)
         idUser = decodedToken.user_id
         sessionId = decodedToken.session_id
       }
