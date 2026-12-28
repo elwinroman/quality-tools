@@ -17,6 +17,7 @@ import {
   MssqlManagingUsersAdapter,
   MssqlQueryingStoreAdapter,
   MssqlRecordingLoginAuditAdapter,
+  QueuedRecordingLoginAuditAdapter,
 } from '@auth/infrastructure/adapters/driven'
 import { ResolvingCurrentStoreContextAdapter } from '@auth/infrastructure/adapters/driven/resolving-current-store-context.adapter'
 import { cacheRepository as keyValueStore } from '@platform/cache'
@@ -24,6 +25,7 @@ import { FailClosedCache } from '@platform/cache/cache'
 import { credentialCipher } from '@platform/crypto'
 import { loggerContext } from '@platform/logging/logger-context.adapter'
 import { logger } from '@platform/logging/logger-instance'
+import { auditQueuePublisher } from '@platform/queue/composition-root'
 import { mssqlCommandGateway, mssqlQueryGateway } from '@platform/store/composition-root'
 
 import { JWT_REFRESH_TOKEN_TTL, REFRESH_COOKIE_SECURE, REFRESH_TOKEN_GRACE_SECONDS } from '@/config/enviroment'
@@ -48,7 +50,11 @@ const compositionMock = () => {
   const revokingTokens = new CacheRevokingTokensAdapter(cache)
   const storingSessionCredentials = new CacheStoringSessionCredentialsAdapter(cache, credentialCipher, JWT_REFRESH_TOKEN_TTL)
   const resolvingCurrentStoreContext = new ResolvingCurrentStoreContextAdapter(storingSessionCredentials)
-  const recordingLoginAudit = new MssqlRecordingLoginAuditAdapter(mssqlCommandGateway)
+  const recordingLoginAudit = new QueuedRecordingLoginAuditAdapter(
+    auditQueuePublisher,
+    new MssqlRecordingLoginAuditAdapter(mssqlCommandGateway),
+    logger,
+  )
 
   // USE CASES
   const registerLoginAuditUseCase = new RegisterLoginAuditUseCase(recordingLoginAudit, logger)

@@ -19,7 +19,7 @@ export class RegisterSearchAuditUseCase {
         return
       }
 
-      this.logger.info('[sysobject] Log de búsqueda registrada en BD', {
+      this.logger.info('[sysobject] Auditoría de búsqueda aceptada', {
         actionDetails: { search: searchAudit },
       })
     } catch (err) {

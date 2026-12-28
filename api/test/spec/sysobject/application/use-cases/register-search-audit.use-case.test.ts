@@ -71,7 +71,7 @@ describe('RegisterSearchAuditUseCase', () => {
       // El arreglo sólo captura nivel `info`: fija a la vez el nivel, el mensaje y el payload del evento.
       expect(infoCalls).toEqual([
         {
-          message: '[sysobject] Log de búsqueda registrada en BD',
+          message: '[sysobject] Auditoría de búsqueda aceptada',
           context: { actionDetails: { search: SEARCH_AUDIT } },
         },
       ])
