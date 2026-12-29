@@ -35,7 +35,9 @@ export function updateRequestContext(patch: Partial<RequestContext>): void {
 
   if (!currentContext) throw new Error('[context] No hay contexto de request activo. Usa el middleware inicial para crear uno.')
 
-  requestContextStorage.enterWith({ ...currentContext, ...patch })
+  // Se muta el objeto compartido de la request: `enterWith` con un objeto nuevo
+  // no propaga la actualización al caller después de un `await` (otro contexto async).
+  Object.assign(currentContext, patch)
 }
 
 export function getRequestContext(): RequestContext | undefined {

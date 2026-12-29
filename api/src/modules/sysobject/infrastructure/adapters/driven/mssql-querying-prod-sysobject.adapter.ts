@@ -65,9 +65,11 @@ export class MssqlQueryingProdSysObjectAdapter implements ForQueryingProdSysObje
     } catch (err) {
       if (!(err instanceof DatabaseConnectionErrorException) || err.code !== 'ELOGIN') throw err
 
-      if (await this.isServerLoginAvailable()) throw new ProdDatabaseUnavailableException()
+      const { host, database, user } = this.db.credentials
 
-      throw new ProdDatabaseLoginFailedException(err.code, err.driverMessage)
+      if (await this.isServerLoginAvailable()) throw new ProdDatabaseUnavailableException(host, database, user)
+
+      throw new ProdDatabaseLoginFailedException(err.code, err.driverMessage, host, database, user)
     }
   }
 

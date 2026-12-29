@@ -1,3 +1,4 @@
+import { TokenExpiredException } from '@auth/application/exceptions'
 import { VerifyAccessTokenUseCase } from '@auth/application/use-cases/verify-access-token.use-case'
 import { ForRevokingTokens } from '@auth/domain/ports/driven/for-revoking-tokens.port'
 import { ForStoringSessionCredentials } from '@auth/domain/ports/driven/for-storing-session-credentials.port'
@@ -105,6 +106,48 @@ describe('VerifyAccessTokenUseCase', () => {
       await expect(useCase.verifyAccessToken('token-vigente')).resolves.toEqual({ decoded: DECODED, store })
       expect(debugCalls).toEqual(['[auth] Token de acceso verificado'])
       expect(infoCalls).toEqual([])
+    })
+  })
+
+  describe('token inválido o expirado', () => {
+    it('debería marcar auth failed con expired_token cuando el token expiró', async () => {
+      const expired = new TokenExpiredException('access_token')
+      const { logger } = createFakeLogger()
+      const { loggerContext, updates } = createFakeLoggerContext()
+      const useCase = new VerifyAccessTokenUseCase(
+        createFakeVerifyingTokens({
+          verifyAccessToken: () => {
+            throw expired
+          },
+        }),
+        createFakeTokenRevocationStore(),
+        logger,
+        loggerContext,
+        createFakeSessionCredentialStore(),
+      )
+
+      await expect(useCase.verifyAccessToken('token-expirado')).rejects.toBe(expired)
+      expect(updates).toContainEqual({ auth: { status: 'failed', reason: 'expired_token' } })
+    })
+
+    it('debería marcar auth failed con invalid_token cuando el token es inválido', async () => {
+      const invalid = new Error('token invalido')
+      const { logger } = createFakeLogger()
+      const { loggerContext, updates } = createFakeLoggerContext()
+      const useCase = new VerifyAccessTokenUseCase(
+        createFakeVerifyingTokens({
+          verifyAccessToken: () => {
+            throw invalid
+          },
+        }),
+        createFakeTokenRevocationStore(),
+        logger,
+        loggerContext,
+        createFakeSessionCredentialStore(),
+      )
+
+      await expect(useCase.verifyAccessToken('token-invalido')).rejects.toBe(invalid)
+      expect(updates).toContainEqual({ auth: { status: 'failed', reason: 'invalid_token' } })
     })
   })
 

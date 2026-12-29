@@ -33,6 +33,7 @@ describe('MssqlQueryingProdSysObjectAdapter', () => {
 
     await expect(adapter.getByNameAndSchema('vwOrders', 'dbo')).rejects.toMatchObject({
       type: 'ProdDatabaseUnavailableException',
+      message: expect.stringContaining('base: ProdDB, usuario SQL: usuarioSql'),
       publicResponse: { status: 503, reason: 'retry_later', detail: expect.not.stringContaining('ProdDB') },
     })
     expect(query).toHaveBeenCalledWith(

@@ -4,8 +4,7 @@ export class ProdDatabaseUnavailableException extends TechnicalError {
   readonly type = 'ProdDatabaseUnavailableException'
   static readonly title = 'Base de datos de producción no disponible'
   static readonly metadata = { errorCode: 3002 }
-  readonly detail =
-    'La base de datos de producción no está disponible en este momento (es posible que se esté restaurando o actualizando). Intente nuevamente más tarde.'
+  readonly detail: string
   readonly publicResponse = {
     status: 503,
     title: 'Service Unavailable',
@@ -13,7 +12,10 @@ export class ProdDatabaseUnavailableException extends TechnicalError {
     reason: 'retry_later',
   }
 
-  constructor() {
-    super('[sysobject] Base de datos de producción no disponible temporalmente')
+  constructor(host: string, database: string, user: string) {
+    super(
+      `[sysobject] Base de datos de producción no disponible temporalmente (servidor: ${host}, base: ${database}, usuario SQL: ${user})`,
+    )
+    this.detail = `La base de datos de producción '${database}' no está disponible temporalmente en '${host}' para el usuario SQL '${user}'.`
   }
 }

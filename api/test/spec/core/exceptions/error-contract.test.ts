@@ -205,25 +205,28 @@ const errorContractCases: ErrorContractCase[] = [
   {
     name: 'ProdDatabaseUnavailableException',
     nature: 'technical',
-    create: () => new ProdDatabaseUnavailableException(),
+    create: () => new ProdDatabaseUnavailableException('prod-host', 'ProdDB', 'usuarioSql'),
     status: 503,
     errorCode: 3002,
     title: 'Base de datos de producción no disponible',
     type: 'ProdDatabaseUnavailableException',
-    detail:
-      'La base de datos de producción no está disponible en este momento (es posible que se esté restaurando o actualizando). Intente nuevamente más tarde.',
-    message: '[sysobject] Base de datos de producción no disponible temporalmente',
+    detail: "La base de datos de producción 'ProdDB' no está disponible temporalmente en 'prod-host' para el usuario SQL 'usuarioSql'.",
+    message:
+      '[sysobject] Base de datos de producción no disponible temporalmente (servidor: prod-host, base: ProdDB, usuario SQL: usuarioSql)',
   },
   {
     name: 'ProdDatabaseLoginFailedException',
     nature: 'technical',
-    create: () => new ProdDatabaseLoginFailedException('ELOGIN', "Login failed for user 'usuarioSql'."),
+    create: () =>
+      new ProdDatabaseLoginFailedException('ELOGIN', "Login failed for user 'usuarioSql'.", 'prod-host', 'ProdDB', 'usuarioSql'),
     status: 502,
     errorCode: 3003,
     title: 'Error de conexión con la base de datos de producción',
     type: 'ProdDatabaseLoginFailedException',
-    detail: "No se pudo iniciar sesión en el servidor de producción: ELOGIN - Login failed for user 'usuarioSql'.",
-    message: "[sysobject] Error de inicio de sesión en el servidor de producción: ELOGIN - Login failed for user 'usuarioSql'.",
+    detail:
+      "No se pudo iniciar sesión en producción (servidor: prod-host, base: ProdDB, usuario SQL: usuarioSql): ELOGIN - Login failed for user 'usuarioSql'.",
+    message:
+      "[sysobject] Error de inicio de sesión en el servidor de producción (servidor: prod-host, base: ProdDB, usuario SQL: usuarioSql): ELOGIN - Login failed for user 'usuarioSql'.",
   },
   {
     name: 'BusquedaRecienteNotFoundException',

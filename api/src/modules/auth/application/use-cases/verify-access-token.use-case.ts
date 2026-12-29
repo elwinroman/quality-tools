@@ -1,3 +1,4 @@
+import { TokenExpiredException } from '@auth/application/exceptions'
 import { ForRevokingTokens, ForStoringSessionCredentials, ForVerifyingTokens } from '@auth/domain/ports/driven'
 import { ForVerifyingAccessToken, type VerifiedAccessToken } from '@auth/domain/ports/driving/for-verifying-access-token.port'
 import { AccessTokenDecoded } from '@auth/domain/schemas/token'
@@ -20,7 +21,19 @@ export class VerifyAccessTokenUseCase implements ForVerifyingAccessToken {
   ) {}
 
   async verifyAccessToken(token: string): Promise<VerifiedAccessToken> {
-    const decoded = this.verifyingTokens.verifyAccessToken(token)
+    let decoded: AccessTokenDecoded
+
+    try {
+      decoded = this.verifyingTokens.verifyAccessToken(token)
+    } catch (err) {
+      this.loggerContext.set({
+        auth: {
+          status: 'failed',
+          reason: err instanceof TokenExpiredException ? 'expired_token' : 'invalid_token',
+        },
+      })
+      throw err
+    }
 
     // comprobar que el access token no esté revocado
     const isRevoked = await this.revokingTokens.isRevoked(decoded.jti)
