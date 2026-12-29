@@ -302,7 +302,7 @@ const errorContractCases: ErrorContractCase[] = [
     type: 'TokenExpiredException',
     detail: 'El refresh token ha expirado.',
     message: '[auth] Token expirado: refresh token',
-    logLevel: 'debug',
+    logLevel: 'info',
   },
   {
     name: 'UserAlreadyAuthenticatedException',

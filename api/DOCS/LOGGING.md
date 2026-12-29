@@ -87,6 +87,8 @@ El segundo parámetro de `logger.info()` es un objeto con datos relevantes para 
 | `error` | Error que afecta la operación         | Error de BD, servicio externo caído |
 | `fatal` | Error que detiene la aplicación       | No se puede conectar a BD al inicio |
 
+Los tokens expirados (`TokenExpiredException`) se registran en nivel `info` para conservar la trazabilidad con `correlationId` y `auth.reason` sin tratarlos como advertencia.
+
 ## Configuración recomendada para producción
 
 ```env
@@ -159,6 +161,7 @@ Los logs INFO automáticamente incluyen el contexto del request gracias a `Async
 - `correlationId` - ID único del request
 - `method` - Método HTTP
 - `url` - URL del request
+- `httpStatus` - Status HTTP en los logs de error (`401`, `403`, `404`, `422`, `500`, etc.)
 - `auth.status` - Estado de autenticación (`anonymous`, `authenticated` o `failed`)
 - `auth.reason` - Motivo del fallo cuando `auth.status` es `failed`
 - `user.userId` - ID del usuario autenticado
