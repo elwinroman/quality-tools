@@ -52,6 +52,7 @@ describe('Política de errores: BusinessError vs TechnicalError', () => {
     expect(body.error.title).toBe('Objeto no encontrado')
     expect(body.error.detail).toBe('No se ha encontrado el objeto sql: 123.')
     expect(sentryScopeError).not.toHaveBeenCalled()
+    expect(vi.mocked(logger.warn)).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ err: error, httpStatus: 404 }))
   })
 
   it('respeta el logLevel propio de una excepción de negocio en lugar del warning por defecto', () => {
@@ -60,7 +61,7 @@ describe('Política de errores: BusinessError vs TechnicalError', () => {
 
     handleErrorMiddleware(error, req, res, next)
 
-    expect(vi.mocked(logger.debug)).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ err: error }))
+    expect(vi.mocked(logger.info)).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ err: error, httpStatus: 401 }))
     expect(vi.mocked(logger.warn)).not.toHaveBeenCalled()
     expect(vi.mocked(logger.error)).not.toHaveBeenCalled()
   })
@@ -82,7 +83,7 @@ describe('Política de errores: BusinessError vs TechnicalError', () => {
     expect(body.error.errorCode).toBe(1003)
     expect(body.error.detail).toBe('No pudimos completar la operación. Por favor, contacta con el administrador.')
     expect(JSON.stringify(body)).not.toContain('Valkey')
-    expect(vi.mocked(logger.error)).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ err: error }))
+    expect(vi.mocked(logger.error)).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ err: error, httpStatus: 500 }))
     expect(sentryScopeError).toHaveBeenCalledWith(error)
   })
 })
