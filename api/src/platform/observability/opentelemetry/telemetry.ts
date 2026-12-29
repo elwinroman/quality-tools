@@ -2,7 +2,7 @@ import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentation
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-grpc'
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-grpc'
 import { ExpressLayerType } from '@opentelemetry/instrumentation-express'
-import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics'
+import { AggregationType, PeriodicExportingMetricReader, type ViewOptions } from '@opentelemetry/sdk-metrics'
 import { NodeSDK } from '@opentelemetry/sdk-node'
 import { BatchSpanProcessor, type SpanExporter, type SpanProcessor } from '@opentelemetry/sdk-trace'
 
@@ -38,6 +38,7 @@ export function startTelemetry(): void {
       autoDetectResources: false,
       // Un array vacío desactiva la señal sin consultar OTEL_*_EXPORTER del entorno.
       metricReaders: buildMetricReaders(),
+      views: buildMetricViews(),
       spanProcessors: buildSpanProcessors(),
       instrumentations: [
         getNodeAutoInstrumentations({
@@ -89,6 +90,29 @@ function buildMetricReaders(): PeriodicExportingMetricReader[] {
       exportIntervalMillis: OTEL_METRIC_EXPORT_INTERVAL,
       exportTimeoutMillis: OTEL_METRIC_EXPORT_TIMEOUT,
     }),
+  ]
+}
+
+/**
+ * Cortes del histograma `http.server.request.duration` en segundos. Replica los
+ * `HttpServerDurationBoundaries` del SDK de observabilidad en C#: sin vista propia el
+ * instrumento hereda los cortes por defecto del SDK, pensados en milisegundos, que
+ * colapsan casi todo el tráfico en un único bucket. El instrumento cliente ya trae
+ * sus propios cortes desde la instrumentación.
+ */
+export const HTTP_SERVER_DURATION_BOUNDARIES_SECONDS = [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10] as const
+
+function buildMetricViews(): ViewOptions[] {
+  if (!OTEL_METRICS_ENABLED) return []
+
+  return [
+    {
+      instrumentName: 'http.server.request.duration',
+      aggregation: {
+        type: AggregationType.EXPLICIT_BUCKET_HISTOGRAM,
+        options: { boundaries: [...HTTP_SERVER_DURATION_BOUNDARIES_SECONDS] },
+      },
+    },
   ]
 }
 

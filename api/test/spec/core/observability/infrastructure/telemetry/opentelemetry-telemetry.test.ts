@@ -2,6 +2,7 @@ import { ExpressLayerType } from '@opentelemetry/instrumentation-express'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const {
+  AggregationType,
   BatchSpanProcessor,
   NodeSDK,
   OTLPMetricExporter,
@@ -11,6 +12,7 @@ const {
   sdkShutdown,
   sdkStart,
 } = vi.hoisted(() => ({
+  AggregationType: { EXPLICIT_BUCKET_HISTOGRAM: 4 },
   BatchSpanProcessor: vi.fn(),
   NodeSDK: vi.fn(),
   OTLPMetricExporter: vi.fn(),
@@ -24,7 +26,7 @@ const {
 vi.mock('@opentelemetry/auto-instrumentations-node', () => ({ getNodeAutoInstrumentations }))
 vi.mock('@opentelemetry/exporter-metrics-otlp-grpc', () => ({ OTLPMetricExporter }))
 vi.mock('@opentelemetry/exporter-trace-otlp-grpc', () => ({ OTLPTraceExporter }))
-vi.mock('@opentelemetry/sdk-metrics', () => ({ PeriodicExportingMetricReader }))
+vi.mock('@opentelemetry/sdk-metrics', () => ({ AggregationType, PeriodicExportingMetricReader }))
 vi.mock('@opentelemetry/sdk-node', () => ({ NodeSDK }))
 vi.mock('@opentelemetry/sdk-trace', () => ({ BatchSpanProcessor }))
 
@@ -129,6 +131,32 @@ describe('opentelemetry-telemetry', () => {
         metadata: undefined,
       })
       expect(sdkStart).toHaveBeenCalledOnce()
+    })
+
+    it('debería fijar los cortes de endpoints del SDK de C# en http.server.request.duration', async () => {
+      const { startTelemetry } = await loadTelemetry({ OTEL_METRICS_ENABLED: true })
+
+      startTelemetry()
+
+      expect(NodeSDK.mock.calls[0][0].views).toEqual([
+        {
+          instrumentName: 'http.server.request.duration',
+          aggregation: {
+            type: AggregationType.EXPLICIT_BUCKET_HISTOGRAM,
+            options: {
+              boundaries: [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10],
+            },
+          },
+        },
+      ])
+    })
+
+    it('no debería registrar vistas de métricas cuando métricas está desactivado', async () => {
+      const { startTelemetry } = await loadTelemetry({ OTEL_TRACES_ENABLED: true })
+
+      startTelemetry()
+
+      expect(NodeSDK.mock.calls[0][0].views).toEqual([])
     })
 
     it('debería enviar el token como metadata authorization en gRPC', async () => {
