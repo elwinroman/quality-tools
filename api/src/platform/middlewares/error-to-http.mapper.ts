@@ -29,6 +29,10 @@ export const STATUS_BY_ERROR_TYPE: Record<string, number> = {
   // Diagnóstico de SQL Server (409)
   QueryStoreUnavailableException: 409,
 
+  // Producción no disponible temporalmente (503) o login rechazado por el servidor (502)
+  ProdDatabaseUnavailableException: 503,
+  ProdDatabaseLoginFailedException: 502,
+
   // Validación de entrada (422)
   ValidationException: 422,
   QueryStoreRangeException: 422,

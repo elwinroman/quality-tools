@@ -1,6 +1,8 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
 import { registry } from '@platform/swagger/openapi-registry'
 import { errorResponses, registerException, SuccessResponseSchema } from '@platform/swagger/schemas'
+import { ProdDatabaseLoginFailedException } from '@sysobject/domain/exceptions/prod-database-login-failed.exception'
+import { ProdDatabaseUnavailableException } from '@sysobject/domain/exceptions/prod-database-unavailable.exception'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
 import { z } from 'zod'
@@ -17,6 +19,16 @@ extendZodWithOpenApi(z)
 // Registro de excepciones de sysobject para la documentación OpenAPI.
 registerException('SysObjectNotFoundException', SysObjectNotFoundException, 'No se ha encontrado el objeto SQL solicitado.')
 registerException('ProdSysObjectNotFoundException', ProdSysObjectNotFoundException, 'No se ha encontrado el objeto en producción.')
+registerException(
+  'ProdDatabaseUnavailableException',
+  ProdDatabaseUnavailableException,
+  'La base de datos de producción no está disponible en este momento.',
+)
+registerException(
+  'ProdDatabaseLoginFailedException',
+  ProdDatabaseLoginFailedException,
+  'No se pudo iniciar sesión en el servidor de producción.',
+)
 
 // GET /api/v1/sysobject/search
 registry.registerPath({
@@ -53,7 +65,12 @@ registry.registerPath({
       description: 'Definición del objeto SQL de producción',
       content: { 'application/json': { schema: SuccessResponseSchema } },
     },
-    ...errorResponses('ProdSysObjectNotFoundException', 'ValidationException'),
+    ...errorResponses(
+      'ProdSysObjectNotFoundException',
+      'ProdDatabaseUnavailableException',
+      'ProdDatabaseLoginFailedException',
+      'ValidationException',
+    ),
   },
 })
 
