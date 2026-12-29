@@ -20,6 +20,7 @@ describe('mapMSSQLError', () => {
 
     expect(mapped).toBeInstanceOf(DatabaseConnectionErrorException)
     expect(mapped.errorCode).toBe(5000)
+    expect(mapped).toMatchObject({ code: 'ECONNCLOSED', driverMessage: 'conexion cerrada' })
   })
 
   it('mapea sql.RequestError a DatabaseRequestErrorException', () => {

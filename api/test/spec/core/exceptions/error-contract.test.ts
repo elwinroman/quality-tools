@@ -24,6 +24,8 @@ import { TechnicalError } from '@platform/exceptions/technical-error'
 import { STATUS_BY_ERROR_TYPE, toHttpStatus } from '@platform/middlewares/error-to-http.mapper'
 import { QueryStoreRangeException } from '@sql-diagnostics/application/exceptions/query-store-range.exception'
 import { QueryStoreUnavailableException } from '@sql-diagnostics/application/exceptions/query-store-unavailable.exception'
+import { ProdDatabaseLoginFailedException } from '@sysobject/domain/exceptions/prod-database-login-failed.exception'
+import { ProdDatabaseUnavailableException } from '@sysobject/domain/exceptions/prod-database-unavailable.exception'
 import { ProdSysObjectNotFoundException } from '@sysobject/domain/exceptions/prod-sysobject-not-found.exception'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
 import { describe, expect, it } from 'vitest'
@@ -199,6 +201,30 @@ const errorContractCases: ErrorContractCase[] = [
     type: 'ProdSysObjectNotFoundException',
     detail: 'No se ha encontrado el objeto `[dbo].[vwOrders]` en producción.',
     message: '[sysobject] Objeto no encontrado en preprod: [dbo].[vwOrders]',
+  },
+  {
+    name: 'ProdDatabaseUnavailableException',
+    nature: 'business',
+    create: () => new ProdDatabaseUnavailableException(),
+    status: 503,
+    errorCode: 3002,
+    title: 'Base de datos de producción no disponible',
+    type: 'ProdDatabaseUnavailableException',
+    detail:
+      'La base de datos de producción no está disponible en este momento (es posible que se esté restaurando o actualizando). Intente nuevamente más tarde.',
+    message: '[sysobject] Base de datos de producción no disponible temporalmente',
+  },
+  {
+    name: 'ProdDatabaseLoginFailedException',
+    nature: 'business',
+    create: () => new ProdDatabaseLoginFailedException('ELOGIN', "Login failed for user 'usuarioSql'."),
+    status: 502,
+    errorCode: 3003,
+    title: 'Error de conexión con la base de datos de producción',
+    type: 'ProdDatabaseLoginFailedException',
+    detail:
+      "No se pudo iniciar sesión en el servidor de producción con las credenciales configuradas: ELOGIN - Login failed for user 'usuarioSql'.",
+    message: "[sysobject] Error de inicio de sesión en el servidor de producción: ELOGIN - Login failed for user 'usuarioSql'.",
   },
   {
     name: 'BusquedaRecienteNotFoundException',

@@ -6,8 +6,12 @@ export class DatabaseConnectionErrorException extends TechnicalError {
   readonly detail: string
   static readonly metadata = { errorCode: 5000 }
 
-  constructor(code: string, message: string, cause?: Error) {
-    super(`[db] Error de conexión: ${code} - ${message}`, cause)
-    this.detail = `Hubo un error relacionado con la conexión y el pool de conexiones. ${code} - ${message}`
+  constructor(
+    readonly code: string,
+    readonly driverMessage: string,
+    cause?: Error,
+  ) {
+    super(`[db] Error de conexión: ${code} - ${driverMessage}`, cause)
+    this.detail = `Hubo un error relacionado con la conexión y el pool de conexiones. ${code} - ${driverMessage}`
   }
 }
