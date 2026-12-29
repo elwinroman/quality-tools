@@ -20,6 +20,7 @@ export function handleErrorMiddleware(err: unknown, req: Request, res: Response,
     correlationId: req.correlationId,
     error: {
       type: body.type,
+      ...(body.reason && { reason: body.reason }),
       title: body.title,
       status,
       detail: body.detail,

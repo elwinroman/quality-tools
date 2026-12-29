@@ -2,7 +2,6 @@ import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi'
 import { BusinessError } from '@platform/exceptions/business-error'
 import { CacheCredentialNotFoundException } from '@platform/exceptions/cache/cache-credential-not-found.exception'
 import { ForbiddenException, RouteNotFoundException, UnauthorizedException, ValidationException } from '@platform/exceptions/http'
-import { TechnicalError } from '@platform/exceptions/technical-error'
 import { STATUS_BY_ERROR_TYPE } from '@platform/middlewares/error-to-http.mapper'
 import { z } from 'zod'
 
@@ -14,6 +13,10 @@ export const ErrorResponseSchema = z
     correlationId: z.string().uuid(),
     error: z.object({
       type: z.string().openapi({ example: 'ValidationException' }),
+      reason: z.string().optional().openapi({
+        example: 'retry_later',
+        description: 'Motivo estable para casos que comparten status HTTP',
+      }),
       title: z.string().openapi({ example: 'Error de validación' }),
       status: z.number().openapi({ example: 422 }),
       detail: z.string().openapi({ example: 'Los parámetros proporcionados no son válidos' }),
@@ -115,8 +118,8 @@ export function errorResponses(...exceptionNames: string[]): ErrorResponseConfig
     if (!entry) throw new Error(`[swagger] La excepción "${name}" no está registrada.`)
 
     const prototype = entry.class.prototype
-    const status =
-      prototype instanceof TechnicalError ? 500 : prototype instanceof BusinessError ? (STATUS_BY_ERROR_TYPE[name] ?? 400) : 500
+    const defaultStatus = prototype instanceof BusinessError ? 400 : 500
+    const status = STATUS_BY_ERROR_TYPE[name] ?? defaultStatus
 
     const info = {
       status,

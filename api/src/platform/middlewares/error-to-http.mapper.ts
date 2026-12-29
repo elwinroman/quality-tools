@@ -29,7 +29,7 @@ export const STATUS_BY_ERROR_TYPE: Record<string, number> = {
   // Diagnóstico de SQL Server (409)
   QueryStoreUnavailableException: 409,
 
-  // Producción no disponible temporalmente (503) o login rechazado por el servidor (502)
+  // Fallos de dependencia de producción (técnicos con respuesta pública propia)
   ProdDatabaseUnavailableException: 503,
   ProdDatabaseLoginFailedException: 502,
 
@@ -43,7 +43,7 @@ export const STATUS_BY_ERROR_TYPE: Record<string, number> = {
  * Los errores técnicos siempre se enmascaran como 500.
  */
 export function toHttpStatus(error: BaseError): number {
-  if (error instanceof TechnicalError) return 500
+  if (error instanceof TechnicalError) return error.publicResponse?.status ?? 500
   if (error instanceof BusinessError) return STATUS_BY_ERROR_TYPE[error.type] ?? 400
   return 500
 }
@@ -54,6 +54,8 @@ export interface ErrorBody {
   title: string
   detail: string
   errorCode: number
+  /** Motivo estable y accionable para distinguir casos que comparten status HTTP. */
+  reason?: string
 }
 
 /**

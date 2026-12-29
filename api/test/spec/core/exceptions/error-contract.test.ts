@@ -204,7 +204,7 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'ProdDatabaseUnavailableException',
-    nature: 'business',
+    nature: 'technical',
     create: () => new ProdDatabaseUnavailableException(),
     status: 503,
     errorCode: 3002,
@@ -216,14 +216,13 @@ const errorContractCases: ErrorContractCase[] = [
   },
   {
     name: 'ProdDatabaseLoginFailedException',
-    nature: 'business',
+    nature: 'technical',
     create: () => new ProdDatabaseLoginFailedException('ELOGIN', "Login failed for user 'usuarioSql'."),
     status: 502,
     errorCode: 3003,
     title: 'Error de conexión con la base de datos de producción',
     type: 'ProdDatabaseLoginFailedException',
-    detail:
-      "No se pudo iniciar sesión en el servidor de producción con las credenciales configuradas: ELOGIN - Login failed for user 'usuarioSql'.",
+    detail: "No se pudo iniciar sesión en el servidor de producción: ELOGIN - Login failed for user 'usuarioSql'.",
     message: "[sysobject] Error de inicio de sesión en el servidor de producción: ELOGIN - Login failed for user 'usuarioSql'.",
   },
   {

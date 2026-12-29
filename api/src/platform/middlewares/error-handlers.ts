@@ -52,8 +52,23 @@ const technicalErrorHandler: ErrorHandler = {
   canHandle: err => err instanceof TechnicalError,
   handle: err => {
     sentryScopeError(err)
-    logger.error((err as Error).message, { err, 'http.response.status_code': 500 })
-    return { status: 500, body: MASKED_INTERNAL_ERROR_BODY }
+    const technical = err as TechnicalError
+    const publicResponse = technical.publicResponse
+    const status = publicResponse?.status ?? 500
+    logger.error(technical.message, { err, 'http.response.status_code': status })
+
+    if (!publicResponse) return { status, body: MASKED_INTERNAL_ERROR_BODY }
+
+    return {
+      status,
+      body: {
+        type: 'about:blank',
+        title: publicResponse.title,
+        detail: publicResponse.detail,
+        errorCode: MASKED_INTERNAL_ERROR_BODY.errorCode,
+        ...(publicResponse.reason && { reason: publicResponse.reason }),
+      },
+    }
   },
 }
 

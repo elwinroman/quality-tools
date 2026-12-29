@@ -5,6 +5,8 @@ import { TechnicalError } from '@platform/exceptions/technical-error'
 import { logger } from '@platform/logging/logger-instance'
 import { handleErrorMiddleware } from '@platform/middlewares/handle-error.middleware'
 import { sentryScopeError } from '@platform/sentry/sentryScopeError'
+import { ProdDatabaseLoginFailedException } from '@sysobject/domain/exceptions/prod-database-login-failed.exception'
+import { ProdDatabaseUnavailableException } from '@sysobject/domain/exceptions/prod-database-unavailable.exception'
 import { SysObjectNotFoundException } from '@sysobject/domain/exceptions/sysobject-not-found.exception'
 import { Request, Response } from 'express'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -94,5 +96,46 @@ describe('Política de errores: BusinessError vs TechnicalError', () => {
       expect.objectContaining({ err: error, 'http.response.status_code': 500 }),
     )
     expect(sentryScopeError).toHaveBeenCalledWith(error)
+  })
+
+  it('usa la respuesta pública segura de un TechnicalError sin filtrar el detalle interno', () => {
+    const error = new ProdDatabaseLoginFailedException('ELOGIN', "Login failed for user 'usuarioSql'.")
+    const { res, status, json } = crearRespuesta()
+
+    handleErrorMiddleware(error, req, res, next)
+
+    expect(status).toHaveBeenCalledWith(502)
+    const body = json.mock.calls[0]?.[0] as {
+      error: { type: string; reason?: string; status: number; errorCode: number; title: string; detail: string }
+    }
+    expect(body.error.type).toBe('about:blank')
+    expect(body.error.reason).toBe('contact_administrator')
+    expect(body.error.status).toBe(502)
+    expect(body.error.title).toBe('Bad Gateway')
+    expect(body.error.errorCode).toBe(1003)
+    expect(body.error.detail).toBe(
+      'No se pudo conectar con el servicio de producción. Verifique la configuración o contacte con el administrador.',
+    )
+    expect(JSON.stringify(body)).not.toContain('ELOGIN')
+    expect(JSON.stringify(body)).not.toContain('usuarioSql')
+    expect(vi.mocked(logger.error)).toHaveBeenCalledWith(
+      expect.stringContaining('ELOGIN'),
+      expect.objectContaining({ err: error, 'http.response.status_code': 502 }),
+    )
+    expect(sentryScopeError).toHaveBeenCalledWith(error)
+  })
+
+  it('enmascara como 500 la base de producción no disponible conservando detail seguro y reason', () => {
+    const error = new ProdDatabaseUnavailableException()
+    const { res, status, json } = crearRespuesta()
+
+    handleErrorMiddleware(error, req, res, next)
+
+    expect(status).toHaveBeenCalledWith(503)
+    const body = json.mock.calls[0]?.[0] as { error: { type: string; reason?: string; title: string; detail: string } }
+    expect(body.error.type).toBe('about:blank')
+    expect(body.error.title).toBe('Service Unavailable')
+    expect(body.error.reason).toBe('retry_later')
+    expect(body.error.detail).toBe('El servicio de producción no está disponible temporalmente. Intente nuevamente más tarde.')
   })
 })
