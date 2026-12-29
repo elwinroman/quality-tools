@@ -1,11 +1,15 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios'
 
 import { API_URL } from '@/enviroment/enviroment'
+import { isJwtExpiring } from '@/utilities/jwt.util'
 import { getAccessToken, getClearSession, setAccessToken } from '@/zustand/auth.store'
 
 interface RetryAxiosRequestConfig extends AxiosRequestConfig {
   _retry?: boolean
 }
+
+// Renueva antes de que el backend rechace el token por vencimiento; absorbe requests en vuelo.
+const TOKEN_EXPIRY_MARGIN_MS = 10_000
 
 let refreshAccessTokenPromise: Promise<string> | null = null
 
@@ -38,8 +42,18 @@ const api = axios.create({
   baseURL: `${API_URL}/api/v1`,
 })
 
-api.interceptors.request.use((config) => {
-  const token = getAccessToken()
+api.interceptors.request.use(async (config) => {
+  let token = getAccessToken()
+
+  if (token && isJwtExpiring(token, TOKEN_EXPIRY_MARGIN_MS)) {
+    try {
+      token = await refreshAccessToken()
+    } catch {
+      // Si falla el refresh proactivo se intenta con el token actual; el fallback de 401
+      // mantiene la renovación o el cierre de sesión como hasta ahora.
+    }
+  }
+
   if (token) config.headers.set('Authorization', `Bearer ${token}`)
 
   return config
