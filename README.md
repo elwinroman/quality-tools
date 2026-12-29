@@ -149,6 +149,10 @@ El backend local carga solo `.env.local`. No hay fallback silencioso a `.env.bac
 La API no envia logs directamente a Loki. Cuando `OTEL_LOGS_ENABLED=true`, envia logs al OpenTelemetry Collector y el Collector los reenvia a Loki.
 `OTEL_DEPLOYMENT_ENV` es obligatorio para evitar mezclar logs de `development`, `cert` y `production` en Grafana/Loki.
 
+Metricas propias:
+
+- `http.server.request.duration`: se fijan los cortes del histograma del SDK de observabilidad en C# (`0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10` segundos).
+
 ### Perfil recomendado para produccion
 
 ```env
