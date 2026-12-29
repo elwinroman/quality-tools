@@ -1,7 +1,26 @@
 services:
   valkey:
     image: valkey/valkey:8.0.2-alpine3.21
-    command: ["valkey-server", "--save", "60", "1", "--appendonly", "yes", "--loglevel", "notice", "--requirepass", "${VALKEY_PASSWORD}"]
+    # La cola de auditoría comparte esta instancia: noeviction evita que se evicten
+    # sesiones/cola, y maxmemory < mem_limit hace que Valkey rechace escrituras en vez
+    # de que Docker mate el contenedor por OOM.
+    command:
+      - valkey-server
+      - --save
+      - "60"
+      - "1"
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - 200mb
+      - --maxmemory-policy
+      - noeviction
+      - --loglevel
+      - notice
+      - --requirepass
+      - "${VALKEY_PASSWORD}"
     cpus: "0.50"
     mem_limit: 256m
     mem_reservation: 128m
