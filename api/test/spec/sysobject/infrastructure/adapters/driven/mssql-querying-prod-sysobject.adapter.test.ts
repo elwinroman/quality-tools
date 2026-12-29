@@ -31,7 +31,10 @@ describe('MssqlQueryingProdSysObjectAdapter', () => {
     query.mockResolvedValueOnce({ rows: [], recordsets: [], rowsAffected: [] })
     const adapter = new MssqlQueryingProdSysObjectAdapter(queryGateway)
 
-    await expect(adapter.getByNameAndSchema('vwOrders', 'dbo')).rejects.toBeInstanceOf(ProdDatabaseUnavailableException)
+    await expect(adapter.getByNameAndSchema('vwOrders', 'dbo')).rejects.toMatchObject({
+      type: 'ProdDatabaseUnavailableException',
+      publicResponse: { status: 503, reason: 'retry_later', detail: expect.not.stringContaining('ProdDB') },
+    })
     expect(query).toHaveBeenCalledWith(
       expect.objectContaining({
         store: expect.objectContaining({ credentials: expect.objectContaining({ database: 'master' }) }),
@@ -48,7 +51,12 @@ describe('MssqlQueryingProdSysObjectAdapter', () => {
 
     await expect(adapter.getByNameAndSchema('vwOrders', 'dbo')).rejects.toMatchObject({
       type: 'ProdDatabaseLoginFailedException',
-      detail: expect.stringContaining("ELOGIN - Login failed for user 'usuarioSql'."),
+      message: expect.stringContaining("ELOGIN - Login failed for user 'usuarioSql'."),
+      publicResponse: {
+        status: 502,
+        reason: 'contact_administrator',
+        detail: expect.not.stringContaining('usuarioSql'),
+      },
     })
   })
 
