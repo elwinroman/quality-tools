@@ -16,10 +16,13 @@ function createFakeStoreRepository(overrides: Partial<ForQueryingStore> = {}): F
 }
 
 function createFakeLogger() {
+  const debugCalls: string[] = []
   const infoCalls: string[] = []
 
   const logger: Logger = {
-    debug: () => undefined,
+    debug: message => {
+      debugCalls.push(message)
+    },
     info: message => {
       infoCalls.push(message)
     },
@@ -28,7 +31,7 @@ function createFakeLogger() {
     fatal: () => undefined,
   }
 
-  return { logger, infoCalls }
+  return { logger, debugCalls, infoCalls }
 }
 
 const CREDENTIALS: StoreUserSchema = {
@@ -69,15 +72,15 @@ describe('CheckSessionUseCase', () => {
       expect(status.database).toBe('OtraBase')
     })
 
-    it('debería registrar la verificación de sesión', async () => {
+    it('debería registrar la verificación de sesión sólo en nivel debug', async () => {
       const queryingStore = createFakeStoreRepository()
-      const { logger, infoCalls } = createFakeLogger()
+      const { logger, debugCalls, infoCalls } = createFakeLogger()
       const useCase = new CheckSessionUseCase(queryingStore, logger)
 
       await useCase.execute(CREDENTIALS)
 
-      // El arreglo sólo captura nivel `info`: fija a la vez el nivel y el mensaje del evento.
-      expect(infoCalls).toEqual(['[auth] Sesión verificada'])
+      expect(debugCalls).toEqual(['[auth] Sesión verificada'])
+      expect(infoCalls).toEqual([])
     })
   })
 })

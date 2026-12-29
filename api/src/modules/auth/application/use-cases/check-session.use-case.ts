@@ -21,7 +21,7 @@ export class CheckSessionUseCase {
       database: credentials.database,
     }
 
-    this.logger.info('[auth] Sesión verificada')
+    this.logger.debug('[auth] Sesión verificada')
     return status
   }
 }
