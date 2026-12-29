@@ -23,21 +23,21 @@ describe('flattenLogAttributes', () => {
     })
   })
 
-  it('debería exponer name, message y stack de un Error', () => {
+  it('debería exponer exception.type, exception.message y exception.stacktrace de un Error', () => {
     const error = new Error('fallo de negocio')
 
     expect(flattenLogAttributes({ err: error })).toEqual({
-      'err.name': 'Error',
-      'err.message': 'fallo de negocio',
-      'err.stack': error.stack,
+      'exception.type': 'Error',
+      'exception.message': 'fallo de negocio',
+      'exception.stacktrace': error.stack,
     })
   })
 
-  it('debería omitir el stack cuando el Error no lo tiene', () => {
+  it('debería omitir exception.stacktrace cuando el Error no lo tiene', () => {
     const error = new Error('sin stack')
     error.stack = undefined
 
-    expect(flattenLogAttributes({ err: error })).toEqual({ 'err.name': 'Error', 'err.message': 'sin stack' })
+    expect(flattenLogAttributes({ err: error })).toEqual({ 'exception.type': 'Error', 'exception.message': 'sin stack' })
   })
 
   it('debería conservar los primitivos y convertir el resto a texto', () => {
@@ -60,7 +60,7 @@ describe('buildLogContext', () => {
     expect(buildLogContext({ action: 'save' })).toEqual({ action: 'save' })
   })
 
-  it('debería combinar el contexto de la request y excluir request e identity', () => {
+  it('debería combinar el contexto de la request mapeado y excluir request, identity y store', () => {
     getRequestContext.mockReturnValue({
       correlationId: 'correlation-1',
       auth: { status: 'authenticated' },
@@ -69,19 +69,50 @@ describe('buildLogContext', () => {
       store: { credentials: { host: 'h', database: 'd', user: 'u', password: 'secreto' }, origin: 'user' },
     })
 
-    expect(buildLogContext({ action: 'save' })).toEqual({
-      correlationId: 'correlation-1',
-      auth: { status: 'authenticated' },
+    expect(flattenLogAttributes(buildLogContext({ action: 'save' }))).toEqual({
+      'app.correlation_id': 'correlation-1',
+      'app.auth.status': 'authenticated',
       action: 'save',
+    })
+  })
+
+  it('debería mapear source, usuario y sesión a atributos semánticos y app.*', () => {
+    getRequestContext.mockReturnValue({
+      correlationId: 'correlation-1',
+      source: { method: 'GET', url: '/api/v1/sysobject?q=abc', userAgent: 'jest', ip: '127.0.0.1' },
+      auth: { status: 'failed', reason: 'expired_token' },
+      user: { userId: 7, username: 'analista', role: 'admin' },
+      session: { id: 'session-1', jti: 'jti-1', type: 'access_token', expirationCountdown: 300 },
+      request: {},
+      identity: { userId: 7, sessionId: 'session-1' },
+      store: { credentials: { host: 'h', database: 'd', user: 'u', password: 'secreto' }, origin: 'user' },
+    })
+
+    expect(flattenLogAttributes(buildLogContext())).toEqual({
+      'app.correlation_id': 'correlation-1',
+      'http.request.method': 'GET',
+      'url.path': '/api/v1/sysobject',
+      'url.query': 'q=abc',
+      'user_agent.original': 'jest',
+      'client.address': '127.0.0.1',
+      'app.auth.status': 'failed',
+      'app.auth.reason': 'expired_token',
+      'app.user.id': 7,
+      'app.user.name': 'analista',
+      'app.user.role': 'admin',
+      'app.session.id': 'session-1',
+      'app.session.jti': 'jti-1',
+      'app.session.type': 'access_token',
+      'app.session.expiration_seconds': 300,
     })
   })
 
   it('debería priorizar el contexto explícito sobre el de la request', () => {
     getRequestContext.mockReturnValue({ correlationId: 'correlation-1', auth: { status: 'anonymous' } })
 
-    expect(buildLogContext({ correlationId: 'correlation-2' })).toEqual({
-      auth: { status: 'anonymous' },
-      correlationId: 'correlation-2',
+    expect(flattenLogAttributes(buildLogContext({ 'app.correlation_id': 'correlation-2' }))).toEqual({
+      'app.auth.status': 'anonymous',
+      'app.correlation_id': 'correlation-2',
     })
   })
 })

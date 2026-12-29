@@ -156,19 +156,24 @@ La instrumentación automática de `http`, `express` y `tedious (vía mssql)` pr
 
 ## Integración con LoggerRequestContext
 
-Los logs INFO automáticamente incluyen el contexto del request gracias a `AsyncLocalStorage`:
+Los logs INFO automáticamente incluyen el contexto del request gracias a `AsyncLocalStorage`, mapeado a atributos semánticos de OpenTelemetry para HTTP y bajo el prefijo `app.` para los campos propios:
 
-- `correlationId` - ID único del request
-- `method` - Método HTTP
-- `url` - URL del request
-- `httpStatus` - Status HTTP en los logs de error (`401`, `403`, `404`, `422`, `500`, etc.)
-- `auth.status` - Estado de autenticación (`anonymous`, `authenticated` o `failed`)
-- `auth.reason` - Motivo del fallo cuando `auth.status` es `failed`
-- `user.userId` - ID del usuario autenticado
-- `user.username` - Nombre del usuario autenticado
-- `session.id` - ID de sesión/dispositivo (`session_id` del JWT)
-- `session.jti` - JWT ID del token
-- `session.type` - Tipo de token (`access` o `refresh`)
+- `app.correlation_id` - ID único del request
+- `http.request.method` - Método HTTP
+- `url.path` / `url.query` - Ruta y query del request
+- `user_agent.original` - User-Agent del request
+- `client.address` - IP del cliente
+- `http.response.status_code` - Status HTTP en los logs de error (`401`, `403`, `404`, `422`, `500`, etc.)
+- `exception.type`, `exception.message`, `exception.stacktrace` - Atributos semánticos de OpenTelemetry para errores
+- `app.auth.status` - Estado de autenticación (`anonymous`, `authenticated` o `failed`)
+- `app.auth.reason` - Motivo del fallo cuando `app.auth.status` es `failed`
+- `app.user.id` - ID del usuario autenticado
+- `app.user.name` - Nombre del usuario autenticado
+- `app.user.role` - Rol del usuario autenticado
+- `app.session.id` - ID de sesión/dispositivo (`session_id` del JWT)
+- `app.session.jti` - JWT ID del token
+- `app.session.type` - Tipo de token (`access` o `refresh`)
+- `app.session.expiration_seconds` - Segundos restantes de la sesión
 
 Estos campos NO necesitan agregarse manualmente en el contexto del `logger.info()`. Ya están disponibles en cada log.
 

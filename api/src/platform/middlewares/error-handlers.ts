@@ -32,7 +32,7 @@ const zodErrorHandler: ErrorHandler = {
     const zod = err as ZodError
     const validation = new ValidationException(formatZodErrors(zod.issues))
     const status = toHttpStatus(validation)
-    logger.warn(validation.message, { err: validation, httpStatus: status })
+    logger.warn(validation.message, { err: validation, 'http.response.status_code': status })
     return { status, body: toBody(validation), invalidParams: zod.issues }
   },
 }
@@ -43,7 +43,7 @@ const businessErrorHandler: ErrorHandler = {
     const business = err as BusinessError
     const status = toHttpStatus(business)
     const level = business.metadata.logLevel ?? 'warn'
-    logger[level](business.message, { err: business, httpStatus: status })
+    logger[level](business.message, { err: business, 'http.response.status_code': status })
     return { status, body: toBody(business) }
   },
 }
@@ -52,7 +52,7 @@ const technicalErrorHandler: ErrorHandler = {
   canHandle: err => err instanceof TechnicalError,
   handle: err => {
     sentryScopeError(err)
-    logger.error((err as Error).message, { err, httpStatus: 500 })
+    logger.error((err as Error).message, { err, 'http.response.status_code': 500 })
     return { status: 500, body: MASKED_INTERNAL_ERROR_BODY }
   },
 }
@@ -63,9 +63,9 @@ const fallbackErrorHandler: ErrorHandler = {
   handle: err => {
     sentryScopeError(err)
     if (err instanceof Error) {
-      logger.error(`[unhandled] ${err.name}: ${err.message}`, { err, httpStatus: 500 })
+      logger.error(`[unhandled] ${err.name}: ${err.message}`, { err, 'http.response.status_code': 500 })
     } else {
-      logger.error('[unhandled] Error desconocido', { err, httpStatus: 500 })
+      logger.error('[unhandled] Error desconocido', { err, 'http.response.status_code': 500 })
     }
     return { status: 500, body: MASKED_INTERNAL_ERROR_BODY }
   },

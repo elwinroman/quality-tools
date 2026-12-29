@@ -1,4 +1,4 @@
-import { getRequestContext } from '@platform/context'
+import { getRequestContext, type RequestContext } from '@platform/context'
 import { Context } from '@platform/logging/logger.port'
 
 /**
@@ -6,12 +6,40 @@ import { Context } from '@platform/logging/logger.port'
  * Esto evita pasar correlationId/source/auth/user/session manualmente en cada log.
  */
 export function buildLogContext(context?: Context): Context {
-  const requestContext = getRequestContext()
-  const { request: _request, identity: _identity, store: _store, ...contextFromRequest } = requestContext ?? {}
+  return {
+    ...mapRequestContext(getRequestContext()),
+    ...context,
+  }
+}
+
+/**
+ * Contexto de la request organizado por namespaces: HTTP segun la convencion semantica
+ * de OpenTelemetry y los campos propios bajo `app.`. `flattenLogAttributes` lo aplana
+ * a claves con punto (`http.request.method`, `app.auth.status`, ...).
+ */
+function mapRequestContext(requestContext?: RequestContext): Context {
+  if (!requestContext) return {}
+
+  const { correlationId, source, auth, user, session } = requestContext
+  const [path, ...queryParts] = (source?.url ?? '').split('?')
+  const query = queryParts.join('?') || undefined
 
   return {
-    ...(contextFromRequest || {}),
-    ...(context || {}),
+    app: {
+      correlation_id: correlationId,
+      auth,
+      user: user && { id: user.userId, name: user.username, role: user.role },
+      session: session && {
+        id: session.id,
+        jti: session.jti,
+        type: session.type,
+        expiration_seconds: session.expirationCountdown,
+      },
+    },
+    http: source && { request: { method: source.method } },
+    url: source?.url && { path, query },
+    user_agent: source && { original: source.userAgent },
+    client: source && { address: source.ip },
   }
 }
 
@@ -34,11 +62,11 @@ function flattenObject(input: unknown, prefix = ''): LogAttributes {
 
     if (value === undefined) return attributes
 
-    // Error necesita tratamiento explicito para no perder message/stack en serializacion.
+    // Error se expone con los nombres semanticos de excepcion de OpenTelemetry.
     if (value instanceof Error) {
-      attributes[`${attributeKey}.name`] = value.name
-      attributes[`${attributeKey}.message`] = value.message
-      if (value.stack) attributes[`${attributeKey}.stack`] = value.stack
+      attributes['exception.type'] = value.name
+      attributes['exception.message'] = value.message
+      if (value.stack) attributes['exception.stacktrace'] = value.stack
       return attributes
     }
 
