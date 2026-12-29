@@ -46,7 +46,7 @@ export class VerifyAccessTokenUseCase implements ForVerifyingAccessToken {
     // Este use-case emite logs antes de devolver el control; por eso fija aquí el contexto autenticado.
     this.loggerContext.set(toAuthContext(decoded, 'authenticated'))
 
-    this.logger.info('[auth] Token de acceso verificado', {
+    this.logger.debug('[auth] Token de acceso verificado', {
       actionDetails: {
         userId: decoded.user_id,
         sessionId: decoded.session_id,

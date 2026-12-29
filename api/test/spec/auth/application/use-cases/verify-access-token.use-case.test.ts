@@ -63,18 +63,19 @@ function createFakeTokenRevocationStore(overrides: Partial<ForRevokingTokens> = 
 }
 
 function createFakeLogger() {
+  const debugCalls: string[] = []
   const warnCalls: string[] = []
   const infoCalls: string[] = []
 
   const logger: Logger = {
-    debug: () => undefined,
+    debug: message => debugCalls.push(message),
     info: message => infoCalls.push(message),
     warn: message => warnCalls.push(message),
     error: () => undefined,
     fatal: () => undefined,
   }
 
-  return { logger, warnCalls, infoCalls }
+  return { logger, debugCalls, warnCalls, infoCalls }
 }
 
 function createFakeLoggerContext() {
@@ -91,7 +92,7 @@ describe('VerifyAccessTokenUseCase', () => {
         credentials: { host: 'database.local', database: 'quality', user: 'user', password: 'pass' },
         origin: CredentialOrigin.User,
       }
-      const { logger } = createFakeLogger()
+      const { logger, debugCalls, infoCalls } = createFakeLogger()
       const { loggerContext } = createFakeLoggerContext()
       const useCase = new VerifyAccessTokenUseCase(
         createFakeVerifyingTokens(),
@@ -102,6 +103,8 @@ describe('VerifyAccessTokenUseCase', () => {
       )
 
       await expect(useCase.verifyAccessToken('token-vigente')).resolves.toEqual({ decoded: DECODED, store })
+      expect(debugCalls).toEqual(['[auth] Token de acceso verificado'])
+      expect(infoCalls).toEqual([])
     })
   })
 
