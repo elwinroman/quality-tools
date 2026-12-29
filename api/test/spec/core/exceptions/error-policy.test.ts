@@ -99,7 +99,7 @@ describe('Política de errores: BusinessError vs TechnicalError', () => {
   })
 
   it('usa la respuesta pública segura de un TechnicalError sin filtrar el detalle interno', () => {
-    const error = new ProdDatabaseLoginFailedException('ELOGIN', "Login failed for user 'usuarioSql'.")
+    const error = new ProdDatabaseLoginFailedException('ELOGIN', "Login failed for user 'usuarioSql'.", 'prod-host', 'ProdDB', 'usuarioSql')
     const { res, status, json } = crearRespuesta()
 
     handleErrorMiddleware(error, req, res, next)
@@ -126,7 +126,7 @@ describe('Política de errores: BusinessError vs TechnicalError', () => {
   })
 
   it('enmascara como 500 la base de producción no disponible conservando detail seguro y reason', () => {
-    const error = new ProdDatabaseUnavailableException()
+    const error = new ProdDatabaseUnavailableException('prod-host', 'ProdDB', 'usuarioSql')
     const { res, status, json } = crearRespuesta()
 
     handleErrorMiddleware(error, req, res, next)
@@ -137,5 +137,11 @@ describe('Política de errores: BusinessError vs TechnicalError', () => {
     expect(body.error.title).toBe('Service Unavailable')
     expect(body.error.reason).toBe('retry_later')
     expect(body.error.detail).toBe('El servicio de producción no está disponible temporalmente. Intente nuevamente más tarde.')
+    expect(JSON.stringify(body)).not.toContain('ProdDB')
+    expect(JSON.stringify(body)).not.toContain('usuarioSql')
+    expect(vi.mocked(logger.error)).toHaveBeenCalledWith(
+      expect.stringContaining('base: ProdDB, usuario SQL: usuarioSql'),
+      expect.objectContaining({ err: error, 'http.response.status_code': 503 }),
+    )
   })
 })
