@@ -20,6 +20,7 @@ import {
 } from '@/config/enviroment'
 
 import { buildOtlpGrpcMetadata } from './auth'
+import { OPERATION_DURATION_BOUNDARIES_SECONDS, OPERATION_DURATION_INSTRUMENT } from './operation-metrics'
 import { RedactingSpanExporter } from './redacting-span-exporter'
 import { buildOtelResource } from './resource'
 
@@ -111,6 +112,13 @@ function buildMetricViews(): ViewOptions[] {
       aggregation: {
         type: AggregationType.EXPLICIT_BUCKET_HISTOGRAM,
         options: { boundaries: [...HTTP_SERVER_DURATION_BOUNDARIES_SECONDS] },
+      },
+    },
+    {
+      instrumentName: OPERATION_DURATION_INSTRUMENT,
+      aggregation: {
+        type: AggregationType.EXPLICIT_BUCKET_HISTOGRAM,
+        options: { boundaries: [...OPERATION_DURATION_BOUNDARIES_SECONDS] },
       },
     },
   ]
