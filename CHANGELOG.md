@@ -4,6 +4,87 @@ Todos los cambios relevantes del proyecto se documentan en este archivo.
 
 El formato está inspirado en [Keep a Changelog](https://keepachangelog.com/) y el versionado debe mantenerse alineado entre `APP_VERSION`, `api/package.json` y `frontend/package.json` al publicar una versión.
 
+## [2.3.0] - 2026-12-29
+
+### Título de la versión
+
+**Query Store, auditoría en cola, contexto centralizado y observabilidad OpenTelemetry**
+
+### Added
+
+#### Query Store
+
+- Backend `sql-diagnostics`: endpoints `GET /api/v1/sql-diagnostics/query-store/options` y `GET /api/v1/sql-diagnostics/query-store/object-queries`.
+  - Lectura sin ventana fija de la configuración e intervalos retenidos de Query Store; segmentos de intervalos cerrados contiguos y detección de huecos (`gaps`); el intervalo abierto no es seleccionable.
+  - Resolución de rangos solicitados a intervalos reales completos (`effectiveRanges`/`missingRanges`) y consulta de sentencias internas por objeto con métricas consolidadas.
+  - Caché cache-aside en Valkey para opciones (`SQL_DIAGNOSTICS_OPTIONS_CACHE_TTL_SECONDS`, default 30 s) y sentencias internas (`SQL_DIAGNOSTICS_CACHE_TTL_SECONDS`, default 900 s; TTL corto de 60 s para resultados vacíos), con política fail-open/fail-closed, timeout y circuit breaker.
+- Frontend SQLDefinition: pestaña **Query Store** con selector de rango fecha-hora (calendario + horas alineadas a los intervalos reales), heatmap de cobertura, resumen de disponibilidad, tabla ordenable de sentencias internas, loader y scroll fino.
+- `CachePolicy` centralizada en `platform/cache` (estrategia de población, `fail-open`/`fail-closed`, timeout de lectura/escritura y circuit breaker) y `Cache`/`FailOpenCache`/`FailClosedCache`/`createCache` como único punto de acceso resiliente.
+
+#### Auditoría en cola
+
+- Cola de auditoría sobre Valkey (`platform/queue` con puertos `ForPublishingQueueMessages`/`ForConsumingQueueMessages`): publicación con `LPUSH` en `audit:queue`, consumo secuencial con `BRPOP` y consumidor en segundo plano en el mismo proceso.
+- Adaptadores `QueuedRecordingLoginAuditAdapter` y `QueuedRecordingSearchAuditAdapter`: encolan la auditoría y, si la cola falla, escriben directo en BD como fallback best-effort.
+- `docker-compose.yml`: Valkey endurecido con `appendfsync everysec`, `maxmemory 200mb`, `maxmemory-policy noeviction` y `mem_limit`/`mem_reservation` (la cola de auditoría comparte la instancia).
+
+#### Autenticación
+
+- Rotación automática del refresh token en cada `/api/v1/auth/refresh-token`: nuevo `jti` y cookie httpOnly actualizada; el refresh nuevo hereda la expiración restante de la sesión (vida absoluta).
+- Detección de reuso: un refresh que no es el vigente ni el inmediatamente anterior dentro de la ventana de gracia elimina la sesión completa (`auth:session:{userId}:{sessionId}`).
+- Ventana de gracia configurable con `REFRESH_TOKEN_GRACE_SECONDS` (default `10`, `0` la desactiva); solo cubre al `jti` anterior y re-firma el refresh vigente sin rotar ni revocar.
+- Logout compatible con access ausente o expirado: el refresh válido basta para revocar y eliminar la sesión.
+- Frontend: refresh proactivo del access token antes de enviar la request (`jwt.util` + request interceptor) cuando el token expira o falta ≤ 10 s; comparte la renovación single-flight existente y mantiene el fallback reactivo de 401.
+
+#### Observabilidad
+
+- Métrica `core.operation.duration` (histograma en segundos) emitida por `@traceOperation`: mismos cortes y atributos (`operation`, `class`, `status`) que el SDK de observabilidad en C#; clasifica cancelaciones (`cancelled`) sin marcarlas como error.
+- `http.server.request.duration`: cortes del histograma alineados con los `HttpServerDurationBoundaries` del SDK en C#.
+- Alineación de logs a convenciones semánticas de OpenTelemetry: errores con `exception.type`/`exception.message`/`exception.stacktrace`, status con `http.response.status_code` y contexto de request mapeado a `http.request.method`, `url.path`/`url.query`, `user_agent.original`, `client.address` y campos propios bajo `app.*`.
+- Logs de autenticación de alta frecuencia (`Token de acceso verificado`, `Sesión verificada`) bajados a `debug`; `TokenExpiredException` en `info`; los logs de error incluyen `http.response.status_code`.
+- Respuesta pública segura opcional en `TechnicalError` (`publicResponse`): status con título estándar (`about:blank`), `detail` neutro y `reason` opcional (`retry_later`/`contact_administrator`) para que el frontend distinga casos sin exponer internals.
+- Diagnóstico de producción: ante `ELOGIN` se sondea `master` con las mismas credenciales; se distingue base temporalmente no disponible de login real fallido. El servidor, la base y el usuario SQL quedan solo en logs/Sentry; el cliente recibe una respuesta segura.
+
+### Changed
+
+- Contexto de request centralizado en `platform/context` sobre un único `AsyncLocalStorage`; auth escribe `identity`/`store`, y logging/Sentry consumen el contexto. Se eliminaron storages duplicados y wrappers pass-through.
+- Las actualizaciones del contexto de request mutan el objeto compartido de la request para propagarse entre `await` dentro del mismo request.
+- `VerifyAccessTokenUseCase` marca `auth: failed` con `expired_token`/`invalid_token` cuando la verificación del token falla antes de decodificar.
+- Clasificación de errores: `BusinessError` expone su contrato; `TechnicalError` se enmascara por defecto con 500 y puede definir una respuesta pública segura. Respuestas técnicas de producción: `503 Service Unavailable` (base temporalmente no disponible) y `502 Bad Gateway` (login real fallido) con título `about:blank`, sin datos internos.
+- Verificación estricta de tipos de token: `verifyAccessToken` solo acepta `access_token`, `verifyRefreshToken` solo `refresh_token`, ambos con `algorithms: ['HS256']`.
+- Cookie del refresh con `secure` controlado por `REFRESH_COOKIE_SECURE`, `sameSite: 'strict'`, `path: '/'` y `maxAge` derivado de `JWT_REFRESH_TOKEN_TTL`; `clearCookie` con las mismas banderas.
+- El frontend limpia la sesión local cuando el refresh falla.
+- Instrumentación: `@traceOperation` aplicado solo a lógica clave (infraestructura/servicios), excluyendo helpers privados y evitando duplicar spans en use cases ya trazados por su service.
+
+### Fixed
+
+- Propagación del contexto de request entre awaits: antes un error en una ruta con auth opcional (`/api/v1/sysobject/prod`) podía loguearse con `app.auth.status: anonymous` aunque el usuario estuviera autenticado.
+- Comparación con producción: un `ELOGIN` por base no disponible ya no se reporta como credenciales inválidas; se informa como servicio temporalmente no disponible (`retry_later`) o fallo real de conexión (`contact_administrator`) según el sondeo a `master`, sin exponer servidor/base/usuario SQL al cliente.
+- Frontend: favoritos largos ya no colapsan el sidebar; copiado al portapapeles en diálogos corregido; altura y estado activo de tabs ajustados; se evita el doble fetch de favoritos y se limpia la sesión si falla el refresh.
+
+### Security
+
+- Un refresh token ya no puede usarse como Bearer en endpoints protegidos (antes era aceptado por 15 min/30 días según el token).
+- Los refresh rotados no se agregan a la blacklist: la sesión es la fuente de verdad de la rotación.
+- Los errores técnicos no exponen mensajes internos, stack traces, nombres de servidor/base ni usuarios SQL en la respuesta HTTP; esos datos quedan en logs/Sentry con el `correlationId`.
+
+### Operational notes
+
+- **Sin migración de sesiones:** se elimina la clave legacy `auth:credentials:*` y las sesiones sin estado de rotación se descartan. Tras desplegar, todos los usuarios deben iniciar sesión nuevamente.
+- Actualizar `.env.compose`/`.env.backend` si se desea otro valor de `REFRESH_TOKEN_GRACE_SECONDS` (default `10`).
+- `REFRESH_COOKIE_SECURE` queda en `false` por defecto para despliegues HTTP internos; al habilitar HTTPS, definirlo en `true`.
+- **Observabilidad:** actualizar paneles/queries de Loki por los nuevos nombres de atributos (`exception.*`, `http.response.status_code`, `app.*`; Loki normaliza puntos a guiones bajos). Nuevas métricas `core.operation.duration` y `http.server.request.duration` con cortes alineados al SDK en C#.
+- **Valkey:** la cola de auditoría usa `audit:queue`; si se usa una instancia externa, aplicar `appendfsync everysec`, `maxmemory` con `noeviction`. Si falla la cola, la auditoría cae a escritura directa en BD.
+- **Query Store:** los endpoints requieren autenticación y usan caché en Valkey; ajustar `SQL_DIAGNOSTICS_CACHE_TTL_SECONDS`, `SQL_DIAGNOSTICS_OPTIONS_CACHE_TTL_SECONDS`, `SQL_DIAGNOSTICS_CACHE_TIMEOUT_MS`, `SQL_DIAGNOSTICS_CACHE_WRITE_TIMEOUT_MS` y `SQL_DIAGNOSTICS_CACHE_MODE` según necesidad.
+- **Versión:** esta release queda alineada en `APP_VERSION=2.3.0`, `api/package.json` `2.3.0` y `frontend/package.json` `2.3.0`.
+
+### Compatibility and breaking changes
+
+- **Base de datos:** la migración `api/db/v3/01_MD.sql` sigue siendo obligatoria antes de desplegar el backend (renombres de tablas de auditoría y columnas nuevas).
+- **Sesiones:** se elimina la compatibilidad con `auth:credentials:*` y las sesiones sin estado de rotación se descartan; todos los usuarios deben iniciar sesión nuevamente tras desplegar.
+- **Contrato de errores:** los `TechnicalError` pueden devolver una respuesta pública segura distinta del 500 genérico (`503 Service Unavailable` / `502 Bad Gateway` con `about:blank`, `detail` neutro y `reason` opcional); los errores técnicos sin `publicResponse` siguen enmascarados como 500.
+- **Observabilidad:** cambian nombres de atributos de logs (`exception.*`, `http.response.status_code`, `app.*`; Loki normaliza puntos a guiones bajos) y se agregan métricas propias (`core.operation.duration`, cortes de `http.server.request.duration`). Requiere actualizar dashboards/queries.
+- **Dependencias:** majors actualizados (Express 5, TypeScript 6, Zod 4, Vitest 5, ESLint 10); requiere reinstalar dependencias y reconstruir imágenes.
+
 ## [2.2.0] - 2026-12-24
 
 ### Título de la versión
