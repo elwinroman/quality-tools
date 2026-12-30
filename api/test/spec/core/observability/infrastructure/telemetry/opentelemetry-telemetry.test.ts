@@ -133,7 +133,7 @@ describe('opentelemetry-telemetry', () => {
       expect(sdkStart).toHaveBeenCalledOnce()
     })
 
-    it('debería fijar los cortes de endpoints del SDK de C# en http.server.request.duration', async () => {
+    it('debería fijar los cortes del SDK de C# en http.server.request.duration y core.operation.duration', async () => {
       const { startTelemetry } = await loadTelemetry({ OTEL_METRICS_ENABLED: true })
 
       startTelemetry()
@@ -145,6 +145,15 @@ describe('opentelemetry-telemetry', () => {
             type: AggregationType.EXPLICIT_BUCKET_HISTOGRAM,
             options: {
               boundaries: [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10],
+            },
+          },
+        },
+        {
+          instrumentName: 'core.operation.duration',
+          aggregation: {
+            type: AggregationType.EXPLICIT_BUCKET_HISTOGRAM,
+            options: {
+              boundaries: [0.005, 0.01, 0.025, 0.05, 0.1, 0.2, 0.25, 0.4, 0.5, 0.75, 1, 2, 2.5, 4, 5, 7.5, 10, 30],
             },
           },
         },

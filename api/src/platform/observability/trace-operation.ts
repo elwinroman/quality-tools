@@ -1,5 +1,7 @@
 import { tracer } from '@platform/observability/tracer-instance'
 
+import { type OperationStatus, operationStatusFor, recordOperationDuration } from './opentelemetry/operation-metrics'
+
 const INSTRUMENTED = Symbol('traceOperation.instrumented')
 const SKIPPED_METHODS = new Set(['constructor'])
 
@@ -49,11 +51,44 @@ export function traceOperation(options: TraceOperationOptions = {}): ClassDecora
 
       const original = descriptor.value as (this: unknown, ...args: unknown[]) => unknown
       descriptor.value = function (this: unknown, ...args: unknown[]) {
-        return tracer.trace(`${componentName}.${key}`, () => original.apply(this, args))
+        const operation = `${componentName}.${key}`
+        const startedAt = process.hrtime.bigint()
+        const measure = (status: OperationStatus) =>
+          recordOperationDuration(operation, target.name, Number(process.hrtime.bigint() - startedAt) / 1e9, status)
+
+        try {
+          const result = tracer.trace(operation, () => original.apply(this, args))
+
+          // La duración de una promesa se mide al asentarse, no al devolverla.
+          if (isThenable(result)) {
+            return result.then(
+              value => {
+                measure('ok')
+                return value
+              },
+              error => {
+                measure(operationStatusFor(error))
+                throw error
+              },
+            )
+          }
+
+          measure('ok')
+          return result
+        } catch (error) {
+          measure(operationStatusFor(error))
+          throw error
+        }
       }
       Object.defineProperty(prototype, key, descriptor)
     }
 
     Object.defineProperty(target, INSTRUMENTED, { value: true })
   }
+}
+
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return false
+
+  return typeof (value as { then?: unknown }).then === 'function'
 }
