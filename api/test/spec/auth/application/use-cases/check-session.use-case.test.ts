@@ -72,6 +72,21 @@ describe('CheckSessionUseCase', () => {
       expect(status.database).toBe('OtraBase')
     })
 
+    it('debería pedir diagnóstico de disponibilidad al verificar la sesión', async () => {
+      const receivedOptions: unknown[] = []
+      const queryingStore = createFakeStoreRepository({
+        getPermission: async (_credential, options) => {
+          receivedOptions.push(options)
+          return { viewdefinitionPermission: true }
+        },
+      })
+      const useCase = new CheckSessionUseCase(queryingStore, createFakeLogger().logger)
+
+      await useCase.execute(CREDENTIALS)
+
+      expect(receivedOptions).toEqual([{ diagnoseUnavailable: true }])
+    })
+
     it('debería registrar la verificación de sesión sólo en nivel debug', async () => {
       const queryingStore = createFakeStoreRepository()
       const { logger, debugCalls, infoCalls } = createFakeLogger()

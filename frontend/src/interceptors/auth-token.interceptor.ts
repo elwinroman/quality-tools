@@ -1,6 +1,7 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios'
 
 import { API_URL } from '@/enviroment/enviroment'
+import { isAuthTokenError } from '@/utilities/api-error.util'
 import { isJwtExpiring } from '@/utilities/jwt.util'
 import { getAccessToken, getClearSession, setAccessToken } from '@/zustand/auth.store'
 
@@ -64,7 +65,7 @@ api.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryAxiosRequestConfig
 
-    if (error.response?.status === 401 && !originalRequest._retry && !!getAccessToken()) {
+    if (error.response?.status === 401 && !originalRequest._retry && !!getAccessToken() && isAuthTokenError(error)) {
       originalRequest._retry = true
 
       try {

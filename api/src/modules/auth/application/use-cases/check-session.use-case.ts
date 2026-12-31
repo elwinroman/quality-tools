@@ -11,7 +11,7 @@ export class CheckSessionUseCase {
   async execute(
     credentials: StoreUserSchema,
   ): Promise<{ databaseConnection: string; viewdefinitionPermission: boolean; checkedAt: Date | string; database: string }> {
-    const permissionStore = await this.queryingStore.getPermission(credentials)
+    const permissionStore = await this.queryingStore.getPermission(credentials, { diagnoseUnavailable: true })
 
     const status = {
       databaseConnection: 'connected',
