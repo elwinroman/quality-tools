@@ -1,21 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { axiosPost, requestUse, responseUse, getAccessToken, setAccessToken, getClearSession } = vi.hoisted(() => ({
+const { axiosPost, requestUse, responseUse, apiRequest, getAccessToken, setAccessToken, getClearSession } = vi.hoisted(() => ({
   axiosPost: vi.fn(),
   requestUse: vi.fn(),
   responseUse: vi.fn(),
+  apiRequest: vi.fn(),
   getAccessToken: vi.fn(),
   setAccessToken: vi.fn(),
   getClearSession: vi.fn(),
 }))
 
 function createApiInstance() {
-  return {
+  return Object.assign(apiRequest, {
     interceptors: {
       request: { use: requestUse },
       response: { use: responseUse },
     },
-  }
+  })
 }
 
 vi.mock('axios', () => ({
@@ -57,6 +58,21 @@ async function loadRequestHandler() {
   await import('@/interceptors/auth-token.interceptor')
 
   return requestUse.mock.calls[0][0] as (config: ReturnType<typeof createConfig>) => Promise<ReturnType<typeof createConfig>>
+}
+
+async function loadResponseHandler() {
+  vi.resetModules()
+  await import('@/interceptors/auth-token.interceptor')
+
+  return responseUse.mock.calls[0][1] as (error: unknown) => Promise<unknown>
+}
+
+function makeHttpError(status: number, error: Record<string, unknown>) {
+  return {
+    isAxiosError: true,
+    config: { _retry: false, headers: {} as Record<string, string> },
+    response: { status, data: { error: { status, ...error } } },
+  }
 }
 
 describe('auth-token.interceptor', () => {
@@ -138,5 +154,55 @@ describe('auth-token.interceptor', () => {
 
     expect(config.headers.get('Authorization')).toBeUndefined()
     expect(axiosPost).not.toHaveBeenCalled()
+  })
+
+  it('debería refrescar y reintentar cuando el 401 es de un token expirado', async () => {
+    const freshToken = makeToken(Math.floor(Date.now() / 1000) + 900)
+    getAccessToken.mockReturnValue('old-token')
+    axiosPost.mockResolvedValue({ data: { data: { accessToken: freshToken } } })
+    apiRequest.mockResolvedValue({ data: {} })
+    const responseHandler = await loadResponseHandler()
+    const error = makeHttpError(401, { type: 'TokenExpiredException' })
+
+    await responseHandler(error)
+
+    expect(axiosPost).toHaveBeenCalledWith('http://api.test/api/v1/auth/refresh-token', {}, { withCredentials: true })
+    expect(setAccessToken).toHaveBeenCalledWith(freshToken)
+    expect(apiRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: `Bearer ${freshToken}` }) }),
+    )
+  })
+
+  it('no debería refrescar ni limpiar la sesión ante un 401 de credenciales inválidas', async () => {
+    getAccessToken.mockReturnValue('valid-token')
+    const responseHandler = await loadResponseHandler()
+    const error = makeHttpError(401, { type: 'InvalidCredentialsException' })
+
+    await expect(responseHandler(error)).rejects.toBe(error)
+
+    expect(axiosPost).not.toHaveBeenCalled()
+    expect(getClearSession).not.toHaveBeenCalled()
+  })
+
+  it('no debería refrescar ni limpiar la sesión ante un 503 de base de datos no disponible', async () => {
+    getAccessToken.mockReturnValue('valid-token')
+    const responseHandler = await loadResponseHandler()
+    const error = makeHttpError(503, { reason: 'database_unavailable' })
+
+    await expect(responseHandler(error)).rejects.toBe(error)
+
+    expect(axiosPost).not.toHaveBeenCalled()
+    expect(getClearSession).not.toHaveBeenCalled()
+  })
+
+  it('debería limpiar la sesión si el refresh falla ante un 401 de token', async () => {
+    getAccessToken.mockReturnValue('old-token')
+    axiosPost.mockRejectedValue(new Error('refresh failed'))
+    const responseHandler = await loadResponseHandler()
+    const error = makeHttpError(401, { type: 'TokenExpiredException' })
+
+    await expect(responseHandler(error)).rejects.toThrow('refresh failed')
+
+    expect(getClearSession).toHaveBeenCalled()
   })
 })

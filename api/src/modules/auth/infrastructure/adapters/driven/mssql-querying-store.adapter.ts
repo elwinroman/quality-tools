@@ -1,6 +1,10 @@
-import { ForQueryingStore } from '@auth/domain/ports/driven'
+import { InvalidCredentialsException } from '@auth/domain/exceptions/invalid-credentials.exception'
+import { ForQueryingStore, GetPermissionOptions } from '@auth/domain/ports/driven'
 import { PermissionStore, StoreInfo } from '@auth/domain/schemas/store'
+import { DatabaseConnectionErrorException } from '@platform/exceptions/store/database-connection-error.exception'
+import { DatabaseUnavailableException } from '@platform/exceptions/store/database-unavailable.exception'
 import { traceOperation } from '@platform/observability/trace-operation'
+import { diagnoseLoginFailure } from '@platform/store/mssql/diagnose-login-failure'
 import type { ForQuerying } from '@platform/store/ports/for-querying.port'
 import { decodeRow, decodeRows } from '@platform/utils/decode-recordset.util'
 import { CredentialOrigin } from '@shared/domain/credential-origin'
@@ -42,7 +46,7 @@ export class MssqlQueryingStoreAdapter implements ForQueryingStore {
     return storeDetailsRowMapper(row, PREPROD_DBNAME)
   }
 
-  async getPermission(credential: StoreUserSchema): Promise<PermissionStore> {
+  async getPermission(credential: StoreUserSchema, options: GetPermissionOptions = {}): Promise<PermissionStore> {
     const store: StoreCredentials = { credentials: credential, origin: CredentialOrigin.User }
     const stmt = `
         SELECT viewdefinition_permission =
@@ -59,7 +63,8 @@ export class MssqlQueryingStoreAdapter implements ForQueryingStore {
               END
           AS bit)
       `
-    const res = await this.queryGateway.query({ store, statement: stmt })
+    const run = () => this.queryGateway.query({ store, statement: stmt })
+    const res = options.diagnoseUnavailable ? await this.withDatabaseDiagnosis(credential, run) : await run()
 
     const row = decodeRow(res.rows, StorePermissionRowSchema)
 
@@ -85,5 +90,33 @@ export class MssqlQueryingStoreAdapter implements ForQueryingStore {
     if (rows.length === 0) return null
 
     return rows.map(databaseNameRowMapper)
+  }
+
+  /**
+   * En una sesión activa, un fallo de login SQL contra la base seleccionada puede deberse
+   * a que la base ya no es accesible (offline/restauración o pérdida de permisos). Se sondea
+   * `master` con las mismas credenciales: si responde, el problema es la base destino; si no,
+   * son credenciales inválidas.
+   */
+  private async withDatabaseDiagnosis<T>(credential: StoreUserSchema, run: () => Promise<T>): Promise<T> {
+    try {
+      return await run()
+    } catch (err) {
+      const isLoginFailure =
+        err instanceof InvalidCredentialsException || (err instanceof DatabaseConnectionErrorException && err.code === 'ELOGIN')
+      if (!isLoginFailure) throw err
+
+      const store: StoreCredentials = { credentials: credential, origin: CredentialOrigin.User }
+      const diagnosis = await diagnoseLoginFailure(store, masterStore =>
+        this.queryGateway.query({ store: masterStore, statement: 'SELECT 1' }),
+      )
+
+      if (diagnosis === 'database_unavailable') throw new DatabaseUnavailableException(credential.database)
+
+      // credenciales rechazadas (p. ej. contraseña rotada): conservar el 401 que expira la sesión
+      if (err instanceof InvalidCredentialsException) throw err
+
+      throw new InvalidCredentialsException('Verifique sus credenciales.')
+    }
   }
 }

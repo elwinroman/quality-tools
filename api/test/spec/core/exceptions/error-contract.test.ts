@@ -19,6 +19,7 @@ import { DatabaseErrorMappingException } from '@platform/exceptions/store/databa
 import { DatabasePreparedStatementErrorException } from '@platform/exceptions/store/database-prepared-statement-error.exception'
 import { DatabaseRequestErrorException } from '@platform/exceptions/store/database-request-error.exception'
 import { DatabaseTransactionErrorException } from '@platform/exceptions/store/database-transaction-error.exception'
+import { DatabaseUnavailableException } from '@platform/exceptions/store/database-unavailable.exception'
 import { SysobjectIdsInconsistencyException } from '@platform/exceptions/store/sysobject-ids-inconsistency.exception'
 import { TechnicalError } from '@platform/exceptions/technical-error'
 import { STATUS_BY_ERROR_TYPE, toHttpStatus } from '@platform/middlewares/error-to-http.mapper'
@@ -156,6 +157,18 @@ const errorContractCases: ErrorContractCase[] = [
     type: 'DatabaseTransactionErrorException',
     detail: 'Hubo un error relacionado con la creación, confirmación y anulación de transacciones. ETRAN - Invalid transaction',
     message: '[db] Error en transacción: ETRAN - Invalid transaction',
+  },
+  {
+    name: 'DatabaseUnavailableException',
+    nature: 'technical',
+    create: () => new DatabaseUnavailableException('external_db', 'ELOGIN', "Login failed for user 'external_user'."),
+    status: 503,
+    errorCode: 5006,
+    title: 'Base de datos no disponible',
+    type: 'DatabaseUnavailableException',
+    detail:
+      "No se pudo acceder a la base de datos 'external_db'. Puede estar en restauración o se hayan perdido los permisos de acceso. Intenta cambiar a otra base de datos o reintentar más tarde.",
+    message: "[db] Base de datos no disponible (base: external_db): ELOGIN - Login failed for user 'external_user'.",
   },
   {
     name: 'DatabaseErrorMappingException',
